@@ -1,4 +1,4 @@
-// @window 1180,820
+// @window 1180,963
 // Every series preset: 5 simulated races each must finish legally (only deliberate crew short-stops allowed),
 // never run dry, respect max stint and mandatory stop counts. Plus the AER formula against the rulebook's examples.
 __run(() => {

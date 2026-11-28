@@ -1,4 +1,4 @@
-// @window 1180,820
+// @window 1180,963
 // 25 random simulated Lucky Dog days (seeded). The only allowed problems are the auto-crew's deliberate
 // early departures (~3% of stops), which the app must flag. Never run dry, never break a stint/rest rule.
 __run(() => {

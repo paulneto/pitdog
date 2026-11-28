@@ -1,4 +1,4 @@
-// @window 1180,820
+// @window 1180,963
 // Share links are untrusted: hostile fields can't inject markup or crash the app, and a link never
 // silently replaces the active race (the crew is asked; a live race stays on screen).
 __run(() => {

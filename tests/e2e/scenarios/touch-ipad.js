@@ -1,4 +1,4 @@
-// @window 1180,820
+// @window 1180,963
 // Glove-sized targets on the iPad command center: every control on the race screen, on track and in a pit stop, is at least 40 px each way
 // (Apple's minimum is 44; the top-bar buttons fill a 44 px bar). Exceptions: UNDO is deliberately smaller (≥ 28 px) so it
 // isn't hit by accident, and the round help/menu buttons and pill buttons extend their tap area beyond what's drawn.

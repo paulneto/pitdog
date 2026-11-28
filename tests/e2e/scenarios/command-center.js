@@ -1,4 +1,4 @@
-// @window 1180,820
+// @window 1180,963
 // iPad landscape: command center turns on, mirrors race state, and its controls drive the race.
 __run(() => {
   try { localStorage.setItem('pitdog_view', 'auto'); } catch (e) {}

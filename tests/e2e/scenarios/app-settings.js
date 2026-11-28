@@ -1,4 +1,4 @@
-// @window 1180,820
+// @window 1180,963
 // Settings an admin sets in admin.html reach the app: a banner (escaped), per-series rule overrides (only known
 // numeric rule keys), and the crew-set flag note. Applied from an object, as the network fetch would.
 __run(() => {

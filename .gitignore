@@ -5,3 +5,4 @@ tests/e2e/.out/
 .env.*
 .vercel
 tools/.osm/
+*.code-workspace

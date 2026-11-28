@@ -9,7 +9,7 @@ fail=0; n=0
 TO=""; command -v timeout >/dev/null && TO="timeout 180"
 for sc in "$HERE"/scenarios/*.js; do
   name="$(basename "$sc" .js)"; [[ -n "${1:-}" && "$name" != *"$1"* ]] && continue
-  win="$(grep -m1 '^// @window' "$sc" | awk '{print $3}')"; win="${win:-500,900}"
+  win="$(grep -m1 '^// @window' "$sc" | awk '{print $3}')"; win="${win:-500,900}"   # headless Chrome's viewport is ~143 px shorter than the window: add it (1180,963 → an 1180×820 viewport)
   page="$(grep -m1 '^// @page' "$sc" | awk '{print $3}')"; page="${page:-index.html}"   # default: the main app
   budget="$(grep -m1 '^// @budget' "$sc" | awk '{print $3}')"; budget="${budget:-4000}"   # virtual ms the page may run
   python3 -I - "$ROOT/app/$page" "$HERE/harness.js" "$sc" "$OUT/$name.html" <<'PY'

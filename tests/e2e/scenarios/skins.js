@@ -1,4 +1,4 @@
-// @window 1180,820
+// @window 1180,963
 // Skins: the Look list (Log tab and the command-center SKIN sheet), persistence, tokens actually change, bundled fonts.
 __run(() => {
   fresh();

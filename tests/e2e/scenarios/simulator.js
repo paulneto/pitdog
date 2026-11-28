@@ -1,4 +1,4 @@
-// @window 1180,820
+// @window 1180,963
 // Full simulated Lucky Dog day with auto-crew on the command center; real team data must be untouched.
 __run(() => {
   fresh(s => { s.drivers = [{name:'Paul',max:120},{name:'Luc',max:120},{name:'Marco',max:120},{name:'Sam',max:120}]; s.race.track = 'none'; });
