@@ -252,6 +252,11 @@
   .pboard b{font-family:var(--font-head);font-weight:900;line-height:.95;letter-spacing:-.02em;word-break:break-word}
   .pboard small{margin-top:2vh;font-size:13px;opacity:.6}
   .tmap.lg{width:118px;height:82px}
+  .td .tdmap{display:flex;justify-content:center;padding:6px 0 10px}.td .tdmap .tmap{width:100%;max-width:340px;height:150px}
+  .td .tdmap .tl{stroke-width:5px}.td .tdcar{fill:var(--text);stroke:var(--panel);stroke-width:4px;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px var(--text))}
+  .td .tdinfo b{display:block;font-size:17px}.td .tdinfo small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .td .tdq{display:block;width:100%;text-align:left;margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;cursor:pointer;min-height:44px}
+  .td .tdq span{display:block;font-size:15px;font-weight:600;font-style:italic;line-height:1.35}.td .tdq small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
   .tmap .tl{fill:none;stroke:currentColor;stroke-width:3px;stroke-linejoin:round;stroke-linecap:round;opacity:.9}
   .tmap .tp{fill:none;stroke:var(--muted);stroke-width:2px;stroke-dasharray:4 3;stroke-linecap:round}
   #cc .tmap{color:var(--cc-text)}
@@ -2474,6 +2479,38 @@ async function fetchForecast(r){   // race-day forecast (Open-Meteo, no key); ca
     const j=await (await fetch(u)).json(); const d=j.daily||{}; if(!d.time) return;
     FC[key]={at:Date.now(),imp,code:d.weather_code[0],hi:d.temperature_2m_max[0],lo:d.temperature_2m_min[0],rain:d.precipitation_probability_max[0],wind:d.wind_speed_10m_max[0]};
     store.set('pitdog_fc',JSON.stringify(FC)); if($('tab-home').classList.contains('on')) renderHome(); }catch(e){} }
+/* ---- Home: the track day card. Something to look at between races: the next race's circuit with a car lapping it at
+   your planned lap time, the countdown to the green, how far the team has raced, and a racing line to read. All offline. */
+const QUOTES=[['If everything seems under control, you’re just not going fast enough.','Mario Andretti'],['Simplify, then add lightness.','Colin Chapman'],
+  ['Racing is life. Anything before or after is just waiting.','Steve McQueen, Le Mans'],['Straight roads are for fast cars; turns are for fast drivers.','Colin McRae'],
+  ['Aerodynamics are for people who can’t build engines.','Enzo Ferrari'],['To finish first, first you have to finish.','racing saying'],
+  ['You win some, lose some, and wreck some.','Dale Earnhardt'],['Speed has never killed anyone. Suddenly becoming stationary, that’s what gets you.','Jeremy Clarkson'],
+  ['The winner ain’t the one with the fastest car; it’s the one who refuses to lose.','Dale Earnhardt'],['Endurance racing: where “one more lap” means four more hours.','pit-wall saying'],
+  ['Fuel is cheaper than a tow truck. Fill it.','pit-wall saying'],['The race is won in the pits and lost in the pits.','pit-wall saying'],
+  ['Box this lap. Box this lap. Box this lap.','every race engineer'],['Nobody ever won a race from the paddock.','pit-wall saying'],
+  ['Slow is smooth, smooth is fast.','racing saying'],['A yellow flag is a free pit stop for the prepared.','pit-wall saying']];
+let QI=null, TANIM=null;
+const QDAY=()=>{ const d=todayISO().replace(/-/g,''); return (+d)%QUOTES.length; };
+function trackDayHTML(nr){ const T=DB.team, rk=(nr&&nr.rules.track&&TRACKMAP[nr.rules.track])?nr.rules.track:((DB.races.slice().reverse().find(r=>r.rules&&TRACKMAP[r.rules.track])||{}).rules||{}).track||Object.keys(TRACKMAP)[0];
+  const tm=TRACKMAP[rk], tn=TRACKS[rk]?TRACKS[rk][0]:'', car=nr?carById(nr.carId):T.cars[0], lap=car?lapMin(car.lap):0;
+  let when=''; if(nr&&nr.rules.date){ const st=new Date(nr.rules.date+'T'+((SERIES[nr.series]||{}).sched?(nr.rules.start||'10:00'):'10:00')), ms=st-Date.now();
+    const dd=Math.round((new Date(nr.rules.date+'T12:00')-new Date(todayISO()+'T12:00'))/864e5);
+    when=nr.status==='live'?'racing now':ms<=0?'race day':dd>=2?`green in ${dd} days`:`green in ${Math.floor(ms/36e5)}h ${Math.floor(ms%36e5/6e4)}m`; }
+  const km=DB.races.filter(r=>r.status==='done'&&!r.abandoned&&r.summary&&TRACKMAP[r.rules.track]).reduce((a,r)=>a+(r.summary.laps||0)*TRACKMAP[r.rules.track].km,0);
+  const lm=5000, comp=km>0?(km>=lm?`${r1(km/lm)}× a Le Mans winner’s distance`:`${Math.round(km/lm*100)}% of a Le Mans winner’s distance`):'';
+  const q=QUOTES[QI==null?QDAY():QI];
+  return `<div class="card td" data-help="home_trackday"><h2><span>Track day</span><span>${esc(when)}</span></h2>
+    <div class="tdmap">${trackSVG(rk,true)}</div>
+    <div class="tdinfo"><b>${esc(tn)}</b><small>${tm.km} km a lap${lap?` · ${fmt(lap)} at your pace${nr?` · ~${Math.round(lenOfRace(nr)/lap)} laps, ${Math.round(lenOfRace(nr)/lap*tm.km)} km`:''}`:''}</small>${km>0?`<small>Season so far: ${Math.round(km).toLocaleString()} km raced, ${comp}.</small>`:''}</div>
+    <button class="tdq" id="hQuote" aria-label="Another quote"><span>“${esc(q[0])}”</span><small>${esc(q[1])} · tap for another</small></button></div>`; }
+function startTrackAnim(){ cancelAnimationFrame(TANIM); const svg=document.querySelector('#homeBody .td svg.tmap'); if(!svg) return; const path=svg.querySelector('.tl'); if(!path) return;
+  const L=path.getTotalLength(), ns='http://www.w3.org/2000/svg', dot=document.createElementNS(ns,'circle'), vb=svg.viewBox.baseVal, r=Math.max(vb.width,vb.height)/24;
+  dot.setAttribute('r',r); dot.setAttribute('class','tdcar'); const fm=nextRace()&&nextRace().drivers[0]&&member(nextRace().drivers[0].mid); if(fm) dot.style.fill=fm.color; svg.appendChild(dot);
+  const nr=nextRace(), car=nr?carById(nr.carId):DB.team.cars[0], lapS=Math.max(3,Math.min(12,(car?lapMin(car.lap):2)*60/30));   // 30× speed: a 2:20 lap takes ~5 s
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, t0=performance.now();
+  const place=f=>{ const p=path.getPointAtLength(f*L); dot.setAttribute('cx',p.x); dot.setAttribute('cy',p.y); };
+  if(reduce){ place(0); return; }
+  const step=now=>{ if(!dot.isConnected||!$('tab-home').classList.contains('on')) return; place(((now-t0)/1000/lapS)%1); TANIM=requestAnimationFrame(step); }; TANIM=requestAnimationFrame(step); }
 function renderHome(){
   const box=$('homeBody'); if(!box) return;
   if(!DB){ box.innerHTML='<div class="card"><div class="sub">Create a team to get started.</div></div>'; return; }
@@ -2503,9 +2540,11 @@ function renderHome(){
     ${drv.map((m,i)=>`<div class="hseat"><span>${esc(m.name)}</span><i><b style="width:${(seat[m.id]||0)/maxSeat*100}%;background:${safeColor(m.color,i)}"></b></i><em>${fmt(seat[m.id]||0)}</em></div>`).join('')||'<div class="sub">No drivers yet.</div>'}
     <div class="hint">${meas.length?'Measured fuel burn · '+meas.join(' · '):'Measured fuel burn per track appears after your first finished race.'}</div>
     <button class="btn full" id="hRecords" style="margin-top:10px;font-weight:800">${ic('trophy')} Team records ›</button></div>`;
+  if(Object.keys(TRACKMAP).length) h+=trackDayHTML(nr);
   h+=`<div class="card"><h2>Quick actions</h2><div class="row" style="flex-wrap:wrap"><button class="btn" id="hNew2">Plan a race</button><button class="btn" id="hSim">${ic('play')} Practise</button><button class="btn" id="hLab">${ic('lab')} Strategy Lab</button></div></div>`;
-  box.innerHTML=h;
+  box.innerHTML=h; startTrackAnim();
   const on=(id,fn)=>{ const e=$(id); if(e) e.onclick=fn; };
+  on('hQuote',()=>{ QI=((QI==null?QDAY():QI)+1)%QUOTES.length; const q=QUOTES[QI], b=$('hQuote'); b.innerHTML=`<span>“${esc(q[0])}”</span><small>${esc(q[1])} · tap for another</small>`; });
   on('hOpen',()=>{ if(nr.id!==DB.activeRaceId){ dbSave(); DB.activeRaceId=nr.id; reloadActive(); } show(nr.rules.date===todayISO()?'race':'plan'); });
   on('hNow',()=>{ if(liveR||ready){ show('race'); update(); } else raceNow(); }); on('hNew',()=>newRaceSheet(null)); on('hNew2',()=>newRaceSheet(null)); on('hNew3',()=>newRaceSheet(null)); on('hSim',()=>startSim({})); on('hLab',()=>{ show('lab'); renderLab(); });
   on('hDebrief',()=>openDebrief(lr.id)); on('hRecords',openRecords);
@@ -3061,6 +3100,7 @@ const HELP={
   money_totals:{t:'Spending',read:'The total and the split by category for what you’ve chosen to show: the whole season, team costs, one race or one car.',means:'A car includes its own costs plus the costs of races it ran.',can:'Pick a race to see each person’s share of that weekend.',cant:'Amounts are in one currency (set the symbol in “How costs are split”).'},
   money_rule:{t:'How costs are split',read:'Equally, by seat time (minutes in the car), or fixed shares (e.g. the car owner 50%, two renters 25% each).',means:'Most specific wins: an expense’s own choice, then the race’s rule, then the team rule, then equally.',can:'Set a team default, give one race its own rule (e.g. split this weekend by seat time), or choose per expense.',cant:'Seat time counts once the race is finished; until then those costs split equally.'},
   plan_timeline:{t:'Timeline',read:'The race from green to flag: each driver’s stint in their colour, pit stops striped.',means:'The planner spaces the stops within the rules. Drag a stop’s handle to move it (it stops at the limits: max stint, fuel range, the mandatory stop), or tap a stint to pick its driver, nudge its stop by 5 minutes, split it or remove a stop. That makes it a manual plan.',can:'“Automatic” goes back to the planner’s plan. During the race your stop times stay as targets; stops already made are fixed.',cant:'Rule breaks aren’t silently fixed: they show as warnings under the timeline.'},
+  home_trackday:{t:'Track day',read:'The next race’s circuit with a car lapping it (30× your planned lap time), the countdown to the green, the race distance at your pace, and how far the team has raced this season.',means:'Just for fun, and a reminder of what’s coming. Track outlines are from OpenStreetMap.',can:'Tap the quote for another. A different racing line each day.',cant:'It isn’t live timing.'},
   home_device:{t:'This device',read:'Checks this phone or iPad can run the race with no signal: the app saved for offline use, opened from the home-screen icon (iPhone), sound alerts on, and synced with the team.',means:'Amber items need fixing before you lose signal at the track. On iPhone the home-screen icon and Safari keep separate data, so always use the same one.',can:'Follow the hint under each amber item.'},
   home_prep:{t:'Prep checklist',read:'What to bring and know, worked out from this race’s plan: fuel for the day, the first driver and rotation, stops and minimum stop time.',means:'Fuel assumes a full tank at the start plus every planned fill.',can:'Tick items off; ticks are saved with the race.',cant:'It can’t know the event supplementals: read them, they override the rulebook.'},
   home_last:{t:'Last race',read:'Your most recent finished race: laps, stops and the fuel burn measured that day.',means:'',can:'Open its full debrief.',cant:''},
