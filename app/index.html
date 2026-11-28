@@ -2147,17 +2147,18 @@ function teamSheet(){
 function newRaceSheet(base){
   if(!planGate()) return; dbSave();
   const series=base?base.series:DB.team.series; const sched0=!!(SERIES[series]||{}).sched;
-  const drivers=DB.team.members.filter(m=>isDriverRole(m.role));
+  let drivers=DB.team.members.filter(m=>isDriverRole(m.role));
   let sel=base?base.drivers.map(d=>d.mid).filter(id=>member(id)):drivers.map(m=>m.id);
   const R0=base?base.rules:Object.assign(clone(DEFAULT.race),SERIES[series].race||{});
   const nm=base?(/saturday/i.test(R0.name)?'Sunday':(R0.name||'Race')+' (day 2)'):'Race '+(DB.races.filter(r=>!r.sim).length+1);
-  const draw=()=>{ $('rPick').innerHTML=drivers.map(m=>{ const k=sel.indexOf(m.id); return `<button class="${k>=0?'sel':''}" style="--c:${m.color}" data-m="${m.id}">${esc(m.name)}${k>=0?`<span class="n">${k+1}</span>`:''}</button>`; }).join('')||'<span class="hint">No drivers on the team yet. Add people first.</span>';
+  const draw=()=>{ $('rPick').innerHTML=drivers.map(m=>{ const k=sel.indexOf(m.id); return `<button class="${k>=0?'sel':''}" style="--c:${m.color}" data-m="${m.id}">${esc(m.name)}${k>=0?`<span class="n">${k+1}</span>`:''}</button>`; }).join('')||'<span class="hint">No drivers on the team yet: add them below.</span>';
     $('rPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const id=b.dataset.m; sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id]; draw(); }); };
   openSheet(base?'Same team, new day':'New race',fld('Race name',`<input id="rName" type="text" value="${esc(nm)}">`)+fld('Series',`<select id="rSeries">${seriesOpts(series)}</select>`)+`<div id="rGlance" style="margin-top:8px">${glanceHTML((SERIES[series]||{}).glance)}</div>`+fld('Track',`<select id="rTrack">${trackOpts(R0.track||'none')}</select>`)+
     fld('Date',`<input id="rDate" type="date" value="${base&&R0.date?addDaysISO(R0.date,1):todayISO()}">`)+
     `<div id="rSched" style="display:${sched0?'block':'none'}">`+fld('Start',`<input id="rStart" type="time" value="${R0.start||'10:00'}">`)+fld('End',`<input id="rEnd" type="time" value="${R0.end||'17:00'}">`)+`</div><div id="rLenBox" style="display:${sched0?'none':'block'}">`+fld('Length (min)',`<input id="rLen" type="number" inputmode="numeric" step="5" value="${R0.len||120}">`)+`</div>`+
     fld('Car',`<select id="rCar">${DB.team.cars.map(c=>`<option value="${c.id}" ${base&&base.carId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`)+
-    `<div class="sub" style="margin:14px 0 8px">Who's driving? Tap in rotation order.</div><div class="pick" id="rPick"></div>`,
+    `<div class="sub" style="margin:14px 0 8px">Who's driving? Tap in rotation order.</div><div class="pick" id="rPick"></div>`+
+    `<div class="row" style="gap:8px;margin-top:10px"><input id="rAddName" type="text" maxlength="40" placeholder="Add a driver: name" style="flex:1;min-width:0;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel2);color:var(--text);font:inherit"><button class="btn" id="rAddBtn" style="min-height:44px;font-weight:800">+ Add</button></div>`,
     [{label:'Cancel',fn:closeSheet},{label:base?'Create day 2':'Create race',cls:'pri',fn:()=>{
       if(!sel.length){ alert('Pick at least one driver.'); return; }
       const s=val('rSeries'); const rules=base?clone(base.rules):Object.assign(clone(DEFAULT.race),SERIES[s].race||{});
@@ -2165,6 +2166,11 @@ function newRaceSheet(base){
       Object.assign(rules,{name:val('rName').trim()||'Race',date:/^\d{4}-\d{2}-\d{2}$/.test(val('rDate'))?val('rDate'):'',track:val('rTrack'),start:val('rStart'),end:val('rEnd'),len:parseFloat(val('rLen'))||120});
       const r=newRaceObj({series:s,rules,carId:val('rCar'),drivers:sel.map(id=>{ const prev=base&&base.drivers.find(d=>d.mid===id); return {mid:id,max:prev?prev.max:Math.min(member(id).maxStint||120,rules.maxStint||999)}; })});
       DB.races.push(r); DB.activeRaceId=r.id; closeSheet(); reloadActive(); show('plan'); }}]);
+  // add drivers right here (a new team may have none yet): they join the team and the rotation
+  const addDrv=()=>{ const n=str(val('rAddName'),40); if(!n){ $('rAddName').focus(); return; }
+    const m={id:uid(),name:n,role:'driver',maxStint:(SERIES[val('rSeries')]||SERIES.luckydog).race.maxStint||120,color:COLORS[DB.team.members.length%COLORS.length]};
+    DB.team.members.push(m); drivers=DB.team.members.filter(x=>isDriverRole(x.role)); sel=[...sel,m.id]; $('rAddName').value=''; draw(); dbSave(); pushSoon(); $('rAddName').focus(); };
+  $('rAddBtn').onclick=addDrv; $('rAddName').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); addDrv(); } };
   $('rSeries').onchange=()=>{ const sc=!!(SERIES[val('rSeries')]||{}).sched; $('rGlance').innerHTML=glanceHTML((SERIES[val('rSeries')]||{}).glance); $('rSched').style.display=sc?'block':'none'; $('rLenBox').style.display=sc?'none':'block'; };
   draw();
 }
