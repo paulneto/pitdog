@@ -2978,6 +2978,14 @@ async function joinTeam(code){ const sb=sbClient(); if(!sb||!SYNC.user) return; 
   if(DB){ dbSave(); backupDB('before joining a team'); }
   DB={v:2,team:{id:uid(),sid:tid,name:'Team',series:'luckydog',members:[],cars:[clone(Object.assign({id:uid(),name:'Car 1',measured:{}},DEFAULT.car))]},races:[],activeRaceId:null,ledger:{items:[],voids:[],outbox:[]}};
   await pull(true); startSync(); toast2('Joined '+DB.team.name+'.'); }
+// The owner replaces the join code (e.g. it was posted somewhere public). Everyone already on the team stays on;
+// only the old code and old invite links stop working.
+async function rotateCode(){ if(!teamOnline()||DB.team.role!=='owner') return;
+  if(!confirm('Make a new join code? The current code and invite links stop working. Everyone already on the team stays on.')) return;
+  const sb=sbClient(); if(!sb||!SYNC.user||navigator.onLine===false){ toast2('A new code needs signal.'); return; }
+  const {data,error}=await sb.rpc('rotate_join_code',{p_team:DB.team.sid});
+  if(error||!data){ toast2('Couldn’t make a new code: '+(error?error.message:'try again')); return; }
+  DB.team.joinCode=String(data); dbSave(); renderSyncCard(); toast2('New join code: '+data); }
 async function leaveTeam(){ if(!teamOnline()) return; const n=pendingCount();
   if(!confirm('Stop syncing on this device? The team stays online for everyone else; this device keeps its copy.'+(n?`\n\n${n} entr${n===1?'y hasn’t':'ies haven’t'} reached the team yet and will stay only on this device.`:''))) return;
   const sb=sbClient();
@@ -3088,11 +3096,12 @@ function renderSyncCard(){ const box=$('syncBody'); if(!box) return;
   const role=DB.team.role||'?', link=location.origin+location.pathname+'?join='+(DB.team.joinCode||''), n=pendingCount();
   box.innerHTML=`<div class="lrow" style="cursor:default"><div class="lmain"><b>${esc(DB.team.name)}</b><small>${who} · ${esc({owner:'Owner',pitwall:'Pit wall',crew:'Crew (can log)',viewer:'Viewer (read-only)'}[role]||role)} · ${esc(DEVICE)}</small></div><span class="syncpill ${SYNC.status==='live'&&!n?'ok':SYNC.status==='error'?'bad':'warn'}">${SYNC.status==='live'?(n?n+' waiting':'live'):esc(SYNC.status)}</span></div>
     ${['owner','pitwall'].includes(role)&&DB.team.joinCode?`<div class="sub" style="margin:10px 0 4px">Invite your crew: join code</div><div class="code" style="font-size:28px;letter-spacing:6px;font-weight:900">${esc(DB.team.joinCode)}</div>
-      <button class="btn full" id="syncInvite">Send the invite link</button>`:''}
+      <button class="btn full" id="syncInvite">Send the invite link</button>${role==='owner'?`<button class="btn full" id="syncRotate" style="color:var(--muted)">New code (the old one stops working)</button>`:''}`:''}
     ${SYNC.err&&SYNC.status!=='live'?`<div class="w w-warn">${esc(SYNC.err)}</div>`:''}${Math.abs(SYNC.skew||0)>2000?`<div class="w w-warn">This device’s clock is ${Math.round(Math.abs(SYNC.skew)/1000)} s ${SYNC.skew>0?'behind':'ahead of'} the server; PitDog corrects for it, but check the phone’s date &amp; time settings.</div>`:''}
     <div class="row" style="margin-top:10px;gap:8px"><button class="btn" id="syncNow">Sync now</button><button class="btn" id="syncLeave">Stop syncing here</button><button class="btn" id="syncOut2">Sign out</button></div>
     <div id="syncMembers">${membersHTML()}</div>
     <div class="hint">Roles: owner and pit wall can change the plan; crew can log pit stops and flags; viewers watch.${role==='owner'?' Change anyone’s role above.':''}</div>`;
+  const rot=$('syncRotate'); if(rot) rot.onclick=()=>rotateCode();
   const inv=$('syncInvite'); if(inv) inv.onclick=()=>{ const txt='Join our PitDog team: '+link; try{ if(navigator.share){ navigator.share({title:'PitDog team',text:txt,url:link}).catch(()=>{}); return; } navigator.clipboard.writeText(link).then(()=>toast2('Invite link copied'),()=>prompt('Invite link:',link)); }catch(e){ prompt('Invite link:',link); } };
   $('syncNow').onclick=()=>pushAll().then(()=>pull(false)); $('syncLeave').onclick=leaveTeam; $('syncOut2').onclick=signOut;
   bindMembers(); if(Date.now()-(SYNC.membersAt||0)>30000) loadMembers(); }

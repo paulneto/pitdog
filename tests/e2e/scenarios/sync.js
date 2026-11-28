@@ -59,6 +59,7 @@ window.PITDOG_SB = {
       const cur = SRV.memberships.filter(m => m.team_id === a.p_team).map(m => ({ user_id: m.user_id, name: em(m.user_id).split('@')[0], email: own || m.user_id === SRV.user.id ? em(m.user_id) : null, role: m.role, device: 'phone', removed: false, is_me: m.user_id === SRV.user.id }));
       const gone = own ? Object.values(last).filter(h => h.removed && !cur.some(c => c.user_id === h.user_id)).map(h => ({ user_id: h.user_id, name: em(h.user_id).split('@')[0], email: em(h.user_id), role: h.last_role, removed: true, is_me: false })) : [];
       return { data: cur.concat(gone), error: null }; }
+    if (fn === 'rotate_join_code') { if (roleOf(a.p_team) !== 'owner') return { data: null, error: { message: 'owner only' } }; const c = SRV.team_codes.find(x => x.team_id === a.p_team); c.join_code = 'N3WC0DE9'; return { data: c.join_code, error: null }; }
     if (fn === 'set_member_role') { if (roleOf(a.p_team) !== 'owner') return { data: null, error: { message: 'owner only' } }; SRV.memberships.find(m => m.team_id === a.p_team && m.user_id === a.p_user).role = a.p_role; return { data: null, error: null }; }
     if (fn === 'allow_rejoin') { if (roleOf(a.p_team) !== 'owner') return { data: null, error: { message: 'owner only' } }; SRV.history.filter(h => h.team_id === a.p_team && h.user_id === a.p_user).forEach(h => { h.removed = false; }); return { data: null, error: null }; }
   },
@@ -216,6 +217,7 @@ setTimeout(async () => {
     SRV.memberships.find(m => m.team_id === tid && m.user_id === U.B.id).role = 'crew'; await pull(false);
     const nRaces = DB.races.length; raceNow();
     expect(DB.races.length === nRaces && !(/Race now/.test(txt('sheetT')) && $('sheetBg').classList.contains('on')), 'crew can’t create a private race with Race now');
+    show('team'); renderTeamTab(); expect(!$('syncRotate'), 'crew don’t get New code');
     closeSheet(); click('menuBtn'); const its = [...document.querySelectorAll('#sheetB .mrow b')].map(x => x.textContent);
     expect(!its.includes('End the race now') && !its.includes('Abandon this race') && !its.includes('Race now'), 'crew menu: no end / abandon / race now: ' + its.join(', '));
     // --- team money: crew (B) adds expenses; they reach the owner; crew can't touch the owner's; deletions sync as voids
@@ -268,6 +270,11 @@ setTimeout(async () => {
     become('A'); const evN = SRV.events.length; delete DB.team.sid; delete DB.team.role; dbSave(); hydrate();
     await putTeamOnline(); await wait(20);
     expect(SRV.teams.length === 2 && SYNC.status === 'live' && pendingCount() === 0 && SRV.events.length > evN, 'putting a team online again gives fresh ids: no clash, everything uploads');
+    // --- the owner replaces the join code: old code refused, team members unaffected
+    show('team'); renderTeamTab(); expect($('syncRotate'), 'the owner sees New code');
+    const oldCode = DB.team.joinCode; click('syncRotate'); await wait(30);
+    expect(DB.team.joinCode === 'N3WC0DE9' && /N3WC0DE9/.test(txt('syncBody')) && oldCode !== 'N3WC0DE9', 'New code replaces the join code on screen');
+    expect(!SRV.team_codes.some(c => c.join_code === oldCode), 'the old code no longer works');
     // --- the owner deletes the team for everyone (typed name); a wrong name deletes nothing
     window.prompt = () => 'nope'; await deleteTeam(); expect(SRV.teams.length === 2 && teamOnline(), 'a mistyped name deletes nothing');
     window.prompt = () => DB.team.name; await deleteTeam();
