@@ -640,6 +640,8 @@
   .helpcard{display:none;position:fixed;z-index:91;left:50%;transform:translateX(-50%);bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 10px);width:min(540px,calc(100vw - 20px));max-height:55vh;overflow:auto;
     background:var(--panel);color:var(--text);border:2px solid var(--text);border-radius:var(--r-card);padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.45);font-size:14px;line-height:1.45}
   body.cc-on .helpcard{bottom:16px}
+  /* on the phone race screen the card opens at the top, so YELLOW / RED / UNDO and the big button stay tappable to explain next */
+  body[data-tab="race"]:not(.land):not(.cc-on) .helpcard{bottom:auto;top:calc(env(safe-area-inset-top) + 52px);max-height:calc(100vh - var(--tab) - 230px - env(safe-area-inset-top))}
   .helpcard.on{display:block}
   .helpcard h3{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
   .helpcard h3 button{margin-left:auto;background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer}
