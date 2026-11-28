@@ -33,6 +33,23 @@
   .pill.done{background:var(--text);color:var(--bg)}
   main{max-width:720px;margin:0 auto;padding:14px 14px calc(var(--tab) + 156px + env(safe-area-inset-bottom))}
   .tab{display:none}.tab.on{display:block}
+  /* race analytics charts */
+  .achart{width:100%;min-height:40px}.ach{display:block;overflow:visible}
+  .ach .agrid{stroke:var(--line);stroke-width:1}.ach .atick{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+  .ach .alabel{fill:var(--text);font-size:12px;font-weight:600}.ach .avalue{fill:var(--text);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+  .ach .aonfill{fill:var(--on-fill);font-size:11px;font-weight:700;pointer-events:none}
+  .ach .ayel{fill:var(--yellow)}.ach .ared{fill:var(--red)}.ach .arain{fill:var(--blue);opacity:.75}
+  .ach .astop{fill:var(--panel);stroke:var(--muted);stroke-width:1}
+  .ach .afuel{fill:none;stroke:var(--text);stroke-width:2;stroke-linejoin:round}.ach .atruth{fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:5 4;opacity:.9}
+  .ach .ares{stroke:var(--amber);stroke-width:1;opacity:.7}.ach .alow{fill:var(--panel);stroke:var(--text);stroke-width:2}
+  .ach .alim{stroke:var(--text);stroke-width:2}.ach .aover{fill:var(--amber)}.ach .abad{fill:var(--red)}
+  .alegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}.alegend span{display:inline-flex;align-items:center;gap:6px}
+  .alegend i{width:12px;height:12px;border-radius:3px;display:inline-block}.alegend .lg-stop{background:var(--panel);border:1px solid var(--muted)}.alegend .lg-yel{background:var(--yellow)}.alegend .lg-red{background:var(--red)}.alegend .lg-rain{background:var(--blue)}
+  .alegend .lg-fuel{height:2px;background:var(--text);border-radius:1px}.alegend .lg-truth{height:0;border-top:2px dashed var(--blue);border-radius:0}
+  .aninsights{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:24px}
+  .aninsight{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}.aninsight:last-child{border-bottom:0}.aninsight svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--muted)}
+  .atable{margin-top:8px}.atable summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:700;padding:6px 0;min-height:32px}
+  .achtip{position:fixed;z-index:96;pointer-events:none;background:var(--text);color:var(--bg);font-size:12px;font-weight:600;padding:7px 10px;border-radius:8px;max-width:260px;opacity:0;transition:opacity .1s}.achtip.on{opacity:1}
   /* ---- welcome (new device): a page, not a dialog */
   .welcome{position:fixed;inset:0;z-index:75;display:none;overflow-y:auto;background:radial-gradient(1200px 600px at 85% -10%,color-mix(in srgb,var(--brand) 16%,transparent),transparent 60%),var(--bg);color:var(--text);-webkit-overflow-scrolling:touch}
   .welcome.on{display:block}
@@ -501,16 +518,16 @@
   .drv2 .dn{padding:8px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .drv2 .dn b{color:var(--muted);margin-right:4px}
   /* simulator: a slim pill, not a loud bar. Purple = "this is a simulation" (not a status colour). */
-  #simHud{position:fixed;top:0;left:0;right:0;z-index:70;height:calc(36px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0;display:none;align-items:center;justify-content:center;background:var(--bar)}
+  #simHud{position:fixed;top:0;left:0;right:0;z-index:70;height:calc(48px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0;display:none;align-items:center;justify-content:center;background:var(--bar)}
   body.sim-on #simHud{display:flex}
-  body.sim-on{padding-top:calc(36px + env(safe-area-inset-top))}
-  body.sim-on .appbar{top:calc(36px + env(safe-area-inset-top))}
-  body.sim-on #cc{top:calc(36px + env(safe-area-inset-top))}
-  .simpill{display:flex;align-items:center;gap:4px;height:28px;padding:0 3px;max-width:100%;overflow-x:auto;white-space:nowrap;border-radius:999px;background:var(--sim-bg);border:1px solid var(--sim-line);color:var(--sim-ink);font-size:12px;font-weight:700;scrollbar-width:none}
+  body.sim-on{padding-top:calc(48px + env(safe-area-inset-top))}
+  body.sim-on .appbar{top:calc(48px + env(safe-area-inset-top))}
+  body.sim-on #cc{top:calc(48px + env(safe-area-inset-top))}
+  .simpill{display:flex;align-items:center;gap:6px;height:42px;padding:0 4px;max-width:100%;overflow-x:auto;white-space:nowrap;border-radius:999px;background:var(--sim-bg);border:1px solid var(--sim-line);color:var(--sim-ink);font-size:12px;font-weight:700;scrollbar-width:none}
   .simpill b{background:var(--sim);color:var(--on-fill);padding:2px 9px;border-radius:999px;letter-spacing:1px}
-  .simpill button{flex:none;height:22px;min-width:30px;padding:0 9px;border-radius:999px;border:0;background:var(--sim-btn);color:var(--sim-ink);font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .simpill button{flex:none;height:36px;min-width:44px;padding:0 12px;border-radius:999px;border:0;background:var(--sim-btn);color:var(--sim-ink);font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
   .simpill button.on{background:var(--sim);color:var(--on-fill)}
-  .simpill .tr{color:var(--sim-dim);font-weight:600;padding:0 4px;font-variant-numeric:tabular-nums}
+  .simpill .tr{color:var(--sim-dim);font-weight:600;padding:0 4px;font-variant-numeric:tabular-nums;flex:0 0 auto;width:min(36ch,42vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* fixed width: the buttons never slide under a finger */
   .simpill .oof{color:var(--on-fill);background:var(--red);padding:2px 8px;border-radius:999px}
   .btn.sim{background:var(--sim-bg);border-color:var(--sim-line);color:var(--sim-ink);font-weight:800}
 
@@ -2537,6 +2554,121 @@ function computeDebrief(r){
       seriesLabel:(SERIES[S.series]||{}).label||'', names:S.drivers.map(d=>d.name), colors:S.drivers.map((d,i)=>safeColor(d.color,i))};
   });
 }
+/* ================= RACE ANALYTICS ================= */
+// The visual half of the debrief, for any finished race (and a simulation at the flag). Inline SVG sized to the screen,
+// tokens only. Identity = the driver's colour, always with the name beside it (two of the eight driver colours sit close
+// for colour-blind readers). Status colours only where they mean status: amber = time given away, red = a rule break,
+// yellow/red bands = the flags, blue = rain. Every mark has a tooltip (hover, or tap on a phone); tables stay below.
+const AX={pl:40,pr:10};
+const svgEl=(w,h,inner,label)=>`<svg class="ach" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${inner}</svg>`;
+const tipA=t=>` data-tip="${esc(t)}"`;
+function drawCharts(){ if(!AN) return; document.querySelectorAll('#debriefBody .achart[data-ch]').forEach(el=>{ const f=AN.charts[el.dataset.ch]; if(!f) return; const w=Math.max(260,Math.floor(el.getBoundingClientRect().width)); if(el.dataset.w==w) return; el.dataset.w=w; el.innerHTML=f(w); }); bindTips($('debriefBody')); }
+window.addEventListener('resize',()=>{ clearTimeout(drawCharts.h); drawCharts.h=setTimeout(()=>{ if($('tab-debrief').classList.contains('on')) drawCharts(); },150); });
+function anW(){ const b=$('debriefBody'); const w=b?b.getBoundingClientRect().width:480; return Math.max(280,Math.min(1240,Math.round(w-34))); }
+// race story: flags and weather on top, stints, then the fuel in the tank
+function storySVG(d,W,trace){
+  const L=d.L, x=t=>AX.pl+Math.max(0,Math.min(L,t))/L*(W-AX.pl-AX.pr), col=i=>d.colors[i]||'var(--muted)';
+  const P2=d.P2, st=P2.stints, cap=d.C.cap, res=d.C.reserve*P2.burn;
+  const yF=70, hF=120, yv=f=>yF+hF-Math.max(0,Math.min(cap,f))/cap*hF;
+  let g='';
+  // grid: fuel quarters, solid hairlines
+  [0,.5,1].forEach(q=>{ const y=yv(cap*q); g+=`<line x1="${AX.pl}" x2="${W-AX.pr}" y1="${y}" y2="${y}" class="agrid"/><text x="${AX.pl-6}" y="${y+4}" class="atick" text-anchor="end">${Math.round(cap*q)}</text>`; });
+  g+=`<text x="${AX.pl-6}" y="${yF-10}" class="atick" text-anchor="end">${esc(d.unit)}</text>`;
+  // flags and rain bands
+  d.yellows.forEach(y=>{ g+=`<rect x="${x(y.from)}" y="0" width="${Math.max(2,x(y.to)-x(y.from))}" height="9" rx="2" class="ayel"${tipA(`Yellow ${fmt(y.from)} for ${fmt(y.dur)}${y.offer?(y.took?' · cheap stop taken':' · cheap stop not taken'):''}`)}/>`; });
+  d.lv.flags.filter(f=>f.type==='red').forEach(f=>{ const to=f.to==null?L:f.to; g+=`<rect x="${x(f.from)}" y="0" width="${Math.max(2,x(to)-x(f.from))}" height="9" rx="2" class="ared"${tipA(`Red flag ${fmt(f.from)} for ${fmt(to-f.from)}`)}/>`; });
+  (trace&&trace.rain||[]).forEach(p=>{ g+=`<rect x="${x(p.at)}" y="12" width="${Math.max(2,x(p.end)-x(p.at))}" height="6" rx="2" class="arain"${tipA(`Rain ${fmt(Math.max(0,p.at))}–${fmt(Math.min(L,p.end))}`)}/>`; });
+  // stints (2px surface gap between neighbours) with names, stops between them
+  d.actual.forEach(a=>{ if(a.start>=L) return; const x0=x(a.start)+1, x1=x(Math.min(a.end,L))-1, w=Math.max(1,x1-x0), nm=d.names[a.driver]||'';
+    g+=`<rect x="${x0}" y="24" width="${w}" height="30" rx="4" fill="${col(a.driver)}"${tipA(`${nm}: ${fmt(Math.min(a.end,L)-a.start)} (${fmt(a.start)}–${fmt(Math.min(a.end,L))})`)}/>`;
+    if(w>36) g+=`<text x="${x0+w/2}" y="43" class="aonfill" text-anchor="middle">${esc(nm.split(' ')[0].slice(0,Math.floor(w/7)))}</text>`; });
+  d.stops.forEach(s=>{ if(s.len==null) return; g+=`<rect x="${x(s.in)}" y="22" width="${Math.max(3,x(s.in+s.len)-x(s.in))}" height="34" class="astop"${tipA(`Stop ${s.i+1} at ${fmt(s.in)}: ${fmt(s.len)}${s.over>0.5?' · +'+Math.round(s.over*60)+' s over the minimum':''}${s.fuel?' · '+r1(s.fuel)+' '+d.unit:''}`)}/>`; });
+  // fuel: the app's estimate from the log (and the true tank in a simulation)
+  const pts=[]; st.forEach((s,i)=>{ if(s.start>=L) return; pts.push([s.start,s.fuelStart],[Math.min(s.end,L),s.end>L?s.fuelStart-(s.fuelStart-s.fuelEnd)*(L-s.start)/Math.max(1e-6,s.end-s.start):s.fuelEnd]); });
+  const line=pts.map((p,i)=>`${i?'L':'M'}${x(p[0]).toFixed(1)},${yv(p[1]).toFixed(1)}`).join('');
+  g+=`<line x1="${AX.pl}" x2="${W-AX.pr}" y1="${yv(res)}" y2="${yv(res)}" class="ares"/><text x="${W-AX.pr}" y="${yv(res)-4}" class="atick" text-anchor="end">reserve</text>`;
+  if(trace&&trace.pts&&trace.pts.length>1) g+=`<path d="${trace.pts.map((p,i)=>`${i?'L':'M'}${x(p.t).toFixed(1)},${yv(p.f).toFixed(1)}`).join('')}" class="atruth"/>`;
+  g+=`<path d="${line}" class="afuel"/>`;
+  // closest to empty: the lowest point of the estimate, marked and labelled
+  const low=st.filter(s=>s.start<L).reduce((a,s)=>s.fuelEnd<a.f?{f:s.fuelEnd,t:Math.min(s.end,L)}:a,{f:Infinity,t:0});
+  if(isFinite(low.f)){ const lx=x(low.t), ly=yv(low.f); g+=`<circle cx="${lx}" cy="${ly}" r="5" class="alow"${tipA(`Closest to empty: ${r1(Math.max(0,low.f))} ${d.unit} at ${fmt(low.t)}`)}/><text x="${Math.min(W-AX.pr-4,Math.max(AX.pl+4,lx))}" y="${ly-10}" class="alabel" text-anchor="${lx>W*0.8?'end':lx<W*0.2?'start':'middle'}">lowest ${r1(Math.max(0,low.f))} ${esc(d.unit)}</text>`; }
+  // x axis
+  [0,.25,.5,.75,1].forEach(f=>{ g+=`<text x="${x(L*f)}" y="${yF+hF+16}" class="atick" text-anchor="${f===0?'start':f===1?'end':'middle'}">${fmt(L*f)}</text>`; });
+  // crosshair hit strips: time, driver, estimated fuel
+  const N=Math.min(120,Math.max(30,Math.round(W/8))); for(let k=0;k<N;k++){ const t=(k+.5)/N*L, s=st.find(q=>t>=q.start&&t<q.end); if(!s) continue;
+    const f=s.fuelStart-(s.fuelStart-s.fuelEnd)*(t-s.start)/Math.max(1e-6,s.end-s.start), tf=trace&&trace.pts?trace.pts.reduce((a,p)=>Math.abs(p.t-t)<Math.abs(a.t-t)?p:a,trace.pts[0]):null;
+    g+=`<rect x="${x(k/N*L)}" y="${yF}" width="${(W-AX.pl-AX.pr)/N}" height="${hF}" fill="transparent"${tipA(`${fmt(t)} · ${d.names[s.driver]||''} · fuel ≈ ${r1(Math.max(0,f))} ${d.unit}${tf?` (true ${r1(tf.f)})`:''}`)}/>`; }
+  return svgEl(W,yF+hF+22,g,'Race story: flags, stints, stops and fuel over the race');
+}
+// horizontal bars, one per row: [label, value, color, text, tip, limit?]
+function barsSVG(rows,W,max,opt={}){ const lw=Math.min(120,Math.round(W*0.28)), rw=78, bw=W-lw-rw-8, h=26, gap=8; let g='';
+  rows.forEach((r,i)=>{ const y=i*(h+gap), v=Math.max(0,r[1]), w=Math.max(2,v/max*bw), lim=r[5];
+    g+=`<text x="${lw-8}" y="${y+h/2+4}" class="alabel" text-anchor="end">${esc(r[0])}</text>`;
+    const over=lim&&v>lim+1e-6, wl=over?Math.max(2,lim/max*bw):w;
+    g+=`<rect x="${lw}" y="${y+4}" width="${wl}" height="${h-8}" rx="4" fill="${r[2]}"${tipA(r[4]||r[3])}/>`;
+    if(over) g+=`<rect x="${lw+wl+2}" y="${y+4}" width="${Math.max(2,w-wl-2)}" height="${h-8}" rx="4" class="abad"${tipA((r[4]||r[3])+' · over the limit')}/>`;
+    if(lim) g+=`<line x1="${lw+lim/max*bw}" x2="${lw+lim/max*bw}" y1="${y}" y2="${y+h}" class="alim"/>`;
+    g+=`<text x="${lw+w+8}" y="${y+h/2+4}" class="avalue">${esc(r[3])}</text>`; });
+  return svgEl(W,rows.length*(h+gap),g,opt.label||'Bar chart'); }
+// pit stops: one column per stop; the minimum is a tick, the time over it is amber, a short stop red
+function stopsSVG(d,W){ const S2=d.stops.filter(s=>s.len!=null); if(!S2.length) return ''; const H=150, b=26, top=14, maxV=Math.max(...S2.map(s=>Math.max(s.len,s.need||0)))*1.15, n=S2.length;
+  const cw=(W-AX.pl-AX.pr)/n, bw=Math.min(46,cw*0.6), y=v=>top+H-v/maxV*H; let g='';
+  [0,.5,1].forEach(q=>{ const v=maxV/1.15*q; g+=`<line x1="${AX.pl}" x2="${W-AX.pr}" y1="${y(v)}" y2="${y(v)}" class="agrid"/><text x="${AX.pl-6}" y="${y(v)+4}" class="atick" text-anchor="end">${fmt(v)}</text>`; });
+  S2.forEach((s,k)=>{ const cx=AX.pl+cw*(k+.5), x0=cx-bw/2, base=Math.min(s.len,s.need||s.len), short=s.over!=null&&s.over<-1e-6;
+    g+=`<rect x="${x0}" y="${y(base)}" width="${bw}" height="${H+top-y(base)}" rx="4" fill="var(--muted)" opacity=".55"${tipA(`Stop ${s.i+1} (${KINDS[s.kind].t}) at ${fmt(s.in)}: ${fmt(s.len)}${s.need?' · minimum '+fmt(s.need):''}${s.fuel?' · '+r1(s.fuel)+' '+d.unit+(s.full?' (full)':''):''}`)}/>`;
+    if(s.over>0.05) g+=`<rect x="${x0}" y="${y(s.len)}" width="${bw}" height="${Math.max(2,y(base)-y(s.len)-2)}" rx="4" class="aover"${tipA(`Stop ${s.i+1}: +${Math.round(s.over*60)} s over the minimum`)}/>`;
+    if(short) g+=`<rect x="${x0}" y="${y(s.len)}" width="${bw}" height="${H+top-y(s.len)}" rx="4" class="abad" opacity=".85"${tipA(`Stop ${s.i+1}: ${Math.round(-s.over*60)} s under the minimum`)}/>`;
+    if(s.need) g+=`<line x1="${x0-4}" x2="${x0+bw+4}" y1="${y(s.need)}" y2="${y(s.need)}" class="alim"/>`;
+    if(s.over>0.5||short) g+=`<text x="${cx}" y="${y(s.len)-5}" class="avalue" text-anchor="middle">${short?'−':'+'}${Math.round(Math.abs(s.over)*60)}s</text>`;
+    g+=`<text x="${cx}" y="${top+H+16}" class="atick" text-anchor="middle">${s.i+1}</text>`; });
+  return svgEl(W,top+H+b,g,'Pit stops: length against the minimum'); }
+// plan at the green vs what happened: two lanes on one time axis
+function planSVG(d,W){ if(!d.plan0||!d.plan0.length) return ''; const L=d.L, x=t=>AX.pl+Math.max(0,Math.min(L,t))/L*(W-AX.pl-AX.pr), col=i=>d.colors[i]||'var(--muted)'; let g='';
+  const lane=(y,items,lbl)=>{ g+=`<text x="${AX.pl-6}" y="${y+18}" class="atick" text-anchor="end">${lbl}</text>`; items.forEach(it=>{ const x0=x(it.s)+1, w=Math.max(1,x(Math.min(it.e,L))-x(it.s)-2), nm=d.names[it.d]||'';
+    g+=`<rect x="${x0}" y="${y}" width="${w}" height="26" rx="4" fill="${col(it.d)}"${tipA(`${lbl}: ${nm} ${fmt(Math.min(it.e,L)-it.s)} (${fmt(it.s)}–${fmt(Math.min(it.e,L))})`)}/>`; if(w>34) g+=`<text x="${x0+w/2}" y="${y+17}" class="aonfill" text-anchor="middle">${esc(nm.split(' ')[0].slice(0,Math.floor(w/7)))}</text>`; }); };
+  lane(0,d.plan0.map(p=>({s:p.s,e:p.e,d:p.d})),'Plan'); lane(34,d.actual.filter(a=>a.start<L).map(a=>({s:a.start,e:a.end,d:a.driver})),'Actual');
+  [0,.5,1].forEach(f=>{ g+=`<text x="${x(L*f)}" y="80" class="atick" text-anchor="${f===0?'start':f===1?'end':'middle'}">${fmt(L*f)}</text>`; });
+  return svgEl(W,86,g,'Plan at the green against what happened'); }
+// one tooltip for every chart: hover on a desktop, tap on a phone
+function bindTips(root){ if(!root||root.dataset.tips) return; root.dataset.tips='1'; let tip=$('achTip'); if(!tip){ tip=document.createElement('div'); tip.id='achTip'; tip.className='achtip'; document.body.appendChild(tip); }
+  const show=e=>{ const t=e.target.closest&&e.target.closest('[data-tip]'); if(!t||!root.contains(t)){ tip.classList.remove('on'); return; } tip.textContent=t.dataset.tip; tip.classList.add('on');
+    const w=tip.offsetWidth, h=tip.offsetHeight; tip.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX-w/2))+'px'; tip.style.top=Math.max(8,e.clientY-h-14)+'px'; };
+  root.addEventListener('pointermove',show); root.addEventListener('pointerdown',show); root.addEventListener('pointerleave',()=>tip.classList.remove('on')); }
+// the findings worth reading first, as sentences with numbers
+function insights(d,trace){ const out=[], sec=x=>Math.round(x*60)+' s';
+  const top=[...d.drivers].sort((a,b)=>b.seat-a.seat)[0]; if(top&&top.seat>0) out.push(['user',`${esc(top.name)} drove the most: ${fmt(top.seat)}, ${Math.round(top.seat/d.L*100)}% of the race.`]);
+  const done=d.stops.filter(s=>s.len!=null&&s.kind==='fuel'); if(done.length){ const avg=done.reduce((a,s)=>a+s.len,0)/done.length; out.push(['fuel',`${done.length} fuel stop${done.length===1?'':'s'} averaged ${fmt(avg)}${d.overMin>0.5?`; ${sec(d.overMin)} given away over the minimums (~${r1(d.lapsLost)} lap${r1(d.lapsLost)===1?'':'s'})`:', right on the minimum'}.`]); }
+  const low=d.P2.stints.filter(s=>s.start<d.L).reduce((a,s)=>Math.min(a,s.fuelEnd),Infinity); if(isFinite(low)) out.push([low<d.C.reserve*d.P2.burn?'alert':'drop',`Closest to empty: ${r1(Math.max(0,low))} ${esc(d.unit)} left${low<d.C.reserve*d.P2.burn?' (into the reserve)':''}.`]);
+  if(d.plan0&&d.plan0.length){ const diffs=d.plan0.map((p,i)=>d.actual[i]?Math.abs((Math.min(d.actual[i].end,d.L)-d.actual[i].start)-(p.e-p.s)):0); const mx=Math.max(...diffs), at=diffs.indexOf(mx);
+    out.push(['plan',mx<5?`The plan held: every stint within ${Math.max(1,Math.round(mx))} min of the plan at the green.`:`Biggest change from the plan: stint ${at+1} ran ${fmt(mx)} ${((Math.min(d.actual[at].end,d.L)-d.actual[at].start)>(d.plan0[at].e-d.plan0[at].s))?'long':'short'}.`]); }
+  const yt=d.yellows.reduce((a,y)=>a+y.dur,0); if(d.yellows.length) out.push(['flag',`${d.yellows.length} yellow${d.yellows.length===1?'':'s'}, ${fmt(yt)} in all${d.yellows.filter(y=>y.offer&&y.took).length?`; ${d.yellows.filter(y=>y.offer&&y.took).length} cheap stop${d.yellows.filter(y=>y.offer&&y.took).length===1?'':'s'} taken`:''}${d.missed.length?`; ${d.missed.length} missed`:''}.`]);
+  if(trace&&trace.rainMin>0) out.push(['rain',`Rain for ${fmt(trace.rainMin)}: about ${r1(trace.rainMin*(1-1/1.08)/d.lap)} lap${r1(trace.rainMin*(1-1/1.08)/d.lap)===1?'':'s'} lost to the wet.`]);
+  if(d.mb) out.push(['check',`Fuel burn measured at ${Math.round(d.mb.v*1000)/1000} ${esc(d.unit)}/lap (${d.mb.v>d.planned?'+':''}${Math.round((d.mb.v/d.planned-1)*100)}% vs the plan).`]);
+  return out; }
+// the analytics cards, placed between the headline and the tables of the debrief
+let AN=null;
+function analyticsHTML(d,r){ const col=i=>d.colors[i]||'var(--muted)';
+  const trace=SIM.on&&r.sim&&SIM.trace?{pts:SIM.trace,rain:(SIM.wx||[]).filter(p=>p.end>0&&p.at<d.L),rainMin:(SIM.wx||[]).reduce((a,p)=>a+Math.max(0,Math.min(d.L,p.end)-Math.max(0,p.at)),0)}:null;
+  const ins=insights(d,trace);
+  const leg=`<div class="alegend">${d.names.map((n,i)=>`<span><i style="background:${col(i)}"></i>${esc(n)}</span>`).join('')}<span><i class="lg-stop"></i>stop</span><span><i class="lg-yel"></i>yellow</span>${d.lv.flags.some(f=>f.type==='red')?'<span><i class="lg-red"></i>red</span>':''}${trace&&trace.rain.length?'<span><i class="lg-rain"></i>rain</span>':''}<span><i class="lg-fuel"></i>fuel (app)</span>${trace?'<span><i class="lg-truth"></i>true fuel</span>':''}</div>`;
+  const maxSeat=Math.max(1,...d.drivers.map(o=>o.seat));
+  const seatRows=d.drivers.filter(o=>o.seat>0).sort((a,b)=>b.seat-a.seat).map(o=>[o.name,o.seat,col(o.i),`${fmt(o.seat)} · ${Math.round(o.seat/d.L*100)}%`,`${o.name}: ${fmt(o.seat)} in ${o.stints} stint${o.stints===1?'':'s'}, longest ${fmt(o.longest)}`]);
+  const lims=d.actual.filter(a=>a.start<d.L).map((a,i)=>{ const len=Math.min(a.end,d.L)-a.start, dm=(S2drv(d,a.driver)||{}).max||Infinity, lim=Math.min(dm,d.R.maxStint||Infinity); return [`${i+1} · ${(d.names[a.driver]||'').split(' ')[0]}`,len,col(a.driver),fmt(len),`Stint ${i+1}: ${d.names[a.driver]||''} ${fmt(len)}${isFinite(lim)?' (limit '+fmt(lim)+')':''}`,isFinite(lim)?lim:null]; });
+  const maxLen=Math.max(1,...lims.map(l=>Math.max(l[1],l[5]||0)))*1.05;
+  AN={d,r,trace,charts:{story:w=>storySVG(d,w,trace),seat:w=>barsSVG(seatRows,w,maxSeat,{label:'Seat time per driver'}),stints:w=>barsSVG(lims,w,maxLen,{label:'Stint lengths against their limits'}),stops:w=>stopsSVG(d,w),plan:w=>planSVG(d,w)}};
+  return `<div class="card wide an-ins" data-help="an_insights"><h2>Insights</h2><div class="aninsights">${ins.map(([i,t])=>`<div class="aninsight">${ic(i)}<span>${t}</span></div>`).join('')}</div></div>
+  <div class="card wide an-story" data-help="debrief_tl"><h2><span>Race story</span><span class="sub" style="margin:0">tap or hover for detail</span></h2><div class="achart" data-ch="story"></div>${leg}</div>
+  <div class="card" data-help="an_seat"><h2>Seat time</h2><div class="achart" data-ch="seat"></div></div>
+  <div class="card" data-help="an_stints"><h2><span>Stints vs limits</span><span class="sub" style="margin:0">tick = limit</span></h2><div class="achart" data-ch="stints"></div></div>
+  ${trace?simTruthHTML(d,trace):''}`; }
+const S2drv=(d,i)=>{ const r=d.r; const dd=r.drivers[i]; return dd?{max:dd.max}:null; };
+function simTruthHTML(d,trace){ const x=simReport(), errs=trace.pts.filter(p=>p.est!=null).map(p=>p.est-p.f), mx=errs.length?Math.max(...errs.map(Math.abs)):null;
+  return `<div class="card" data-help="an_sim"><h2>Simulator truth</h2><div class="kpis">
+    <div class="stat"><div class="v">${x.oof?'DRY':'OK'}</div><div class="l">${x.oof?'ran out of fuel':'never ran dry'}</div></div>
+    <div class="stat"><div class="v">${x.measErr!=null?(x.measErr>0?'+':'')+Math.round(x.measErr*100)+'%':'–'}</div><div class="l">measured burn vs true</div></div>
+    <div class="stat"><div class="v">${mx!=null?r1(mx):'–'}</div><div class="l">${esc(d.unit)} worst fuel estimate error</div></div>
+    <div class="stat"><div class="v">${trace.rainMin?fmt(trace.rainMin):'dry'}</div><div class="l">rain</div></div></div>
+    <div class="hint">The simulated crew follows the app and never sees the true tank, so these numbers grade the app itself.</div></div>`; }
 /* ================= TEAM RECORDS ================= */
 // Season records from finished races: each race goes through computeDebrief (log-based, no network), cached per race.
 const REC_CACHE={};
@@ -2613,25 +2745,26 @@ function renderDebrief(){
   const planRows=d.plan0?d.plan0.map((p,i)=>{ const a=d.actual[i]; const dur=p.e-p.s, ad=a?Math.min(a.end,d.L)-a.start:null;
     return `<tr><td>${i+1}</td><td class="l"><span class="dot" style="background:${col(p.d)}"></span>${nm(p.d)}${a&&a.driver!==p.d?` → <b>${nm(a.driver)}</b>`:''}</td><td>${fmt(dur)}</td><td>${ad!=null?fmt(ad):'–'}</td><td>${ad!=null?(ad-dur>=0?'+':'−')+fmt(Math.abs(ad-dur)):''}</td></tr>`; }).join(''):'';
   box.innerHTML=`
-  <div class="card" data-help="debrief"><h2><span>Debrief</span><span>${r.date?new Date(r.date).toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}):''}</span></h2>
+  <div class="card wide" data-help="debrief"><h2><span>Debrief</span><span>${r.date?new Date(r.date).toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}):''}</span></h2>
     <div class="hname">${esc(r.rules.name||'Race')}</div><div class="sub" style="margin:2px 0 12px">${esc(d.seriesLabel)}${TRACKS[d.R.track]&&d.R.track!=='none'?' · '+esc(TRACKS[d.R.track][0]):''} · ${fmt(d.L)}</div>
     <div class="kpis"><div class="stat"><div class="v">~${d.laps}</div><div class="l">laps (est)</div></div><div class="stat"><div class="v">${d.stops.length}</div><div class="l">stops</div></div><div class="stat"><div class="v">${fmt(d.pitTime)}</div><div class="l">in the pits</div></div>
       <div class="stat"><div class="v">${d.overMin>0.5?'+'+sec(d.overMin):'0 s'}</div><div class="l">over minimums</div></div><div class="stat"><div class="v">${r1(d.lv.added)}</div><div class="l">${esc(d.unit)} added</div></div><div class="stat"><div class="v">${d.yellows.length}</div><div class="l">yellows</div></div></div>
     ${lessons.map(([k,m])=>`<div class="w w-${k}">${m}</div>`).join('')}</div>
-  <div class="card" data-help="debrief_tl"><h2>Race</h2><div class="timeline">${tl}</div><div class="axis">${[0,.25,.5,.75,1].map(f=>`<span>${fmt(d.L*f)}</span>`).join('')}</div><div class="hint">Driver stints, stops hatched, yellows and reds along the top.</div></div>
-  <div class="card" data-help="debrief_stops"><h2>Pit stops</h2><div style="overflow-x:auto"><table><tr><th>#</th><th class="l">Type</th><th>At</th><th>Length</th><th>Minimum</th><th>Over</th><th>Fuel</th><th class="l">Out</th></tr>
-    ${d.stops.map(s=>`<tr><td>${s.i+1}</td><td class="l">${ic(KINDS[s.kind].ic)} ${KINDS[s.kind].t}</td><td>${fmt(s.in)}</td><td>${s.len!=null?fmt(s.len):'–'}</td><td>${s.need?fmt(s.need):'–'}</td><td style="color:${s.over==null?'':s.over<0?'var(--red)':s.over>0.5?'var(--amber)':'var(--green)'}">${s.over==null?'–':s.over<0?'SHORT '+sec(-s.over):'+'+sec(s.over)}</td><td>${s.kind==='fuel'?r1(s.fuel)+(s.full?' full':''):'–'}</td><td class="l">${s.next!=null?nm(s.next):''}</td></tr>`).join('')||'<tr><td colspan="8">No stops logged.</td></tr>'}</table></div></div>
+  ${analyticsHTML(d,r)}
+  <div class="card" data-help="debrief_stops"><h2><span>Pit stops</span><span class="sub" style="margin:0">tick = minimum</span></h2><div class="achart" data-ch="stops"></div><details class="atable"><summary>Table</summary><div style="overflow-x:auto"><table><tr><th>#</th><th class="l">Type</th><th>At</th><th>Length</th><th>Minimum</th><th>Over</th><th>Fuel</th><th class="l">Out</th></tr>
+    ${d.stops.map(s=>`<tr><td>${s.i+1}</td><td class="l">${ic(KINDS[s.kind].ic)} ${KINDS[s.kind].t}</td><td>${fmt(s.in)}</td><td>${s.len!=null?fmt(s.len):'–'}</td><td>${s.need?fmt(s.need):'–'}</td><td style="color:${s.over==null?'':s.over<0?'var(--red)':s.over>0.5?'var(--amber)':'var(--green)'}">${s.over==null?'–':s.over<0?'SHORT '+sec(-s.over):'+'+sec(s.over)}</td><td>${s.kind==='fuel'?r1(s.fuel)+(s.full?' full':''):'–'}</td><td class="l">${s.next!=null?nm(s.next):''}</td></tr>`).join('')||'<tr><td colspan="8">No stops logged.</td></tr>'}</table></div></details></div>
   <div class="card" data-help="debrief_drivers"><h2>Drivers</h2><table><tr><th class="l">Driver</th><th>Seat time</th><th>Stints</th><th>Longest</th><th>Max</th></tr>
     ${d.drivers.map(o=>`<tr><td class="l"><span class="dot" style="background:${col(o.i)}"></span>${nm(o.i)}</td><td>${fmt(o.seat)}</td><td>${o.stints}</td><td style="color:${o.max&&o.longest>o.max+1e-6?'var(--red)':''}">${fmt(o.longest)}</td><td>${o.max?fmt(o.max):'–'}</td></tr>`).join('')}</table>
     <div class="hint">Pace and consistency per driver need lap times (coming with the GPS beacon or a timing import).</div></div>
-  ${d.plan0?`<div class="card" data-help="debrief_plan"><h2>Plan at the green vs what happened</h2><div style="overflow-x:auto"><table><tr><th>#</th><th class="l">Driver</th><th>Planned</th><th>Actual</th><th>Diff</th></tr>${planRows}</table></div></div>`:''}
+  ${d.plan0?`<div class="card wide" data-help="debrief_plan"><h2>Plan at the green vs what happened</h2><div class="achart" data-ch="plan"></div><details class="atable"><summary>Table</summary><div style="overflow-x:auto"><table><tr><th>#</th><th class="l">Driver</th><th>Planned</th><th>Actual</th><th>Diff</th></tr>${planRows}</table></div></details></div>`:''}
   <div class="card" data-help="debrief_yellows"><h2>Yellows</h2>${d.yellows.length?d.yellows.map(y=>`<div class="lrow" style="cursor:default"><span class="dot" style="background:var(--yellow)"></span><div class="lmain"><b>${fmt(y.from)} · ${fmt(y.dur)}</b><small>${y.inPit?'Car was already in the pits.':y.offer?(y.took?`Stop was due in ${fmt(y.due)}: you pitted under it. ✓`:`Stop was due in ${fmt(y.due)}: a cheap stop you didn’t take.`):y.due!=null?`Next stop was ${fmt(y.due)} away: too early to use it.`:'Last stint: nothing to gain.'}</small></div></div>`).join(''):'<div class="sub">No yellows logged.</div>'}
     <div class="hint">* The saving from a yellow stop is an estimate (${Math.round(YELLOW_STOP_SAVING*100)}% of your pit-lane loss).</div></div>
   ${d.rules.length?`<div class="card"><h2>Rule checks</h2>${d.rules.map(([k,m])=>`<div class="w w-${k}">${m}</div>`).join('')}</div>`:''}
   <div class="card" data-help="debrief_notes"><h2>Notes</h2><textarea id="dbNotes" rows="4" placeholder="What went well, what to change next time…" style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit">${esc(r.notes||'')}</textarea></div>
-  <div class="card"><div class="row" style="flex-wrap:wrap"><button class="btn" id="dbCopy">Copy summary</button><button class="btn pri2" id="dbNext">Race now</button><button class="btn" id="dbHome">${ic('race')} Home</button></div></div>`;
-  $('dbNotes').oninput=()=>{ r.notes=$('dbNotes').value.slice(0,4000); dbSave(); };
-  $('dbNext').onclick=()=>raceNow(); $('dbHome').onclick=()=>{ show('home'); renderHome(); };
+  <div class="card"><div class="row" style="flex-wrap:wrap"><button class="btn" id="dbCopy">Copy summary</button>${SIM.on?'<button class="btn pri2" id="dbEndSim">End simulation</button>':'<button class="btn pri2" id="dbNext">Race now</button>'}<button class="btn" id="dbHome">${ic('race')} Home</button></div></div>`;
+  drawCharts();
+  $('dbNotes').oninput=()=>{ r.notes=$('dbNotes').value.slice(0,4000); if(!SIM.on) dbSave(); };
+  if($('dbNext')) $('dbNext').onclick=()=>raceNow(); if($('dbEndSim')) $('dbEndSim').onclick=()=>endSim(); $('dbHome').onclick=()=>{ show('home'); renderHome(); };
   $('dbCopy').onclick=()=>{ const t=[`PitDog debrief: ${r.rules.name||'Race'} (${d.seriesLabel})`,`~${d.laps} laps · ${d.stops.length} stops · ${fmt(d.pitTime)} in the pits · ${d.overMin>0.5?sec(d.overMin)+' over minimums':'no time over minimums'}`,...lessons.map(l=>'• '+l[1].replace(/<[^>]+>/g,'')),...d.drivers.map(o=>`${d.names[o.i]}: ${fmt(o.seat)} in ${o.stints} stint${o.stints===1?'':'s'}`),r.notes?'Notes: '+r.notes:''].filter(Boolean).join('\n');
     try{ navigator.clipboard.writeText(t).then(()=>{ $('dbCopy').textContent='Copied ✓'; },()=>prompt('Copy:',t)); }catch(e){ prompt('Copy:',t); } };
 }
@@ -2663,7 +2796,7 @@ function startSim(opt){
   // weather: its own random stream, so the same seed gives the same yellows with or without rain (the Lab compares fairly)
   const wr=mulberry((seed*7919+13)|0), mode=opt.wx||cond.wx||(!HL&&!opt.strat&&cond===CONDS.normal?'random':'dry');
   const pick=mode==='random'?(()=>{ const x=wr(); return x<0.5?'dry':x<0.85?'showers':'wet'; })():mode;
-  SIM.wx=[]; SIM.wxMode=pick;
+  SIM.wx=[]; SIM.wxMode=pick; SIM.trace=[];
   if(pick==='wet') SIM.wx=[{at:-10,end:L+10}];
   if(pick==='showers'){ const n=1+(wr()<0.45?1:0); for(let k=0;k<n;k++){ const at=20+wr()*Math.max(10,L-80), dur=20+wr()*50; if(!SIM.wx.some(p=>at<p.end+20&&at+dur>p.at-20)) SIM.wx.push({at,end:Math.min(L,at+dur)}); } SIM.wx.sort((a,b)=>a.at-b.at); }
   // rain starting: a spin or two, so a yellow is likely within ~10 minutes
@@ -2701,6 +2834,7 @@ function simStep(dtMin,headless){
     // the crew
     if(SIM.auto) simCrew(lv);
     P=plan(live());
+    { const l2=live(); if(l2.started&&!l2.finished){ const tr=SIM.trace||(SIM.trace=[]); if(!tr.length||l2.now-tr[tr.length-1].t>=1) tr.push({t:l2.now,f:T.fuel,est:simAppEst(l2)}); } }
   }
   if(!headless){ update(); simHud(); renderCCWx(); }
 }
@@ -2735,14 +2869,18 @@ function simCrew(lv){
 }
 function simHud(){
   if(!SIM.on) return;
-  const paused=SIM.speed===0; $('simPlay').innerHTML=ic(paused?'play':'pause'); $('simPlay').setAttribute('aria-label',paused?'Play':'Pause'); $('simPlay').classList.toggle('on',paused);
-  $('simSpeed').textContent=(paused?SIM.resume||30:SIM.speed)+'×';
-  $('simAutoBtn').classList.toggle('on',SIM.auto); $('simAutoBtn').textContent=SIM.auto?'auto-crew ✓':'auto-crew off';
+  // only touch what changed: replacing a button's contents between press and release swallows the tap
+  const put=(el,k,v)=>{ if(el&&el[k]!==v) el[k]=v; };
+  const paused=SIM.speed===0; if($('simPlay').dataset.st!==String(paused)){ $('simPlay').innerHTML=ic(paused?'play':'pause'); $('simPlay').dataset.st=String(paused); } $('simPlay').setAttribute('aria-label',paused?'Play':'Pause'); $('simPlay').classList.toggle('on',paused);
+  put($('simSpeed'),'textContent',(paused?SIM.resume||30:SIM.speed)+'×');
+  $('simAutoBtn').classList.toggle('on',SIM.auto); put($('simAutoBtn'),'textContent',SIM.auto?'auto-crew ✓':'auto-crew off');
   const lv=live(); let est='';
   if(P&&!P.err&&lv.started){ const ci=curIdx(P), s=P.stints[ci]||P.stints[P.stints.length-1]; const e=lv.inPit?(P.stints[ci-1]||{}).fuelEnd:s.fuelStart-Math.max(0,lv.now-s.start)/P.lapOf(s.driver)*P.burnOf(s.driver); if(e!=null) est=` · app est ${r1(Math.max(0,e))}`; }
   const wn=SIM.wx&&SIM.wx.length?simWxNext(lv.started?lv.now:0):null, wxs=wn?` · ${wn.now?'☔ rain':'dry'}${wn.in!=null&&wn.in<45?(wn.now?', dry in ':', rain in ')+Math.round(wn.in)+'m':''}`:'';
-  $('simTruth').innerHTML=SIM.t.oof?'<span class="oof">OUT OF FUEL</span>':`truth ${r1(SIM.t.fuel)} ${S.car.unit}${est} · ${Math.floor(SIM.t.laps)} laps${wxs}`;
+  const tt=SIM.t.oof?'<span class="oof">OUT OF FUEL</span>':`truth ${r1(SIM.t.fuel)} ${S.car.unit}${est} · ${Math.floor(SIM.t.laps)} laps${wxs}`; if($('simTruth').dataset.h!==tt){ $('simTruth').innerHTML=tt; $('simTruth').dataset.h=tt; $('simTruth').title=$('simTruth').textContent; }
 }
+// what the app thinks is in the tank right now (the simulator compares it with the truth)
+function simAppEst(lv){ if(!P||P.err||!lv.started) return null; const ci=curIdx(P), s=P.stints[ci]||P.stints[P.stints.length-1]; if(!s) return null; const e=lv.inPit?(P.stints[ci-1]||{}).fuelEnd:s.fuelStart-Math.max(0,lv.now-s.start)/P.lapOf(s.driver)*P.burnOf(s.driver); return e==null?null:Math.max(0,e); }
 function simReport(){
   const lv=live(); const P2=plan(lv); const bad=P2.W.filter(w=>w[0]==='bad').map(w=>w[1]);
   const shortStops=P2.W.filter(w=>w[0]==='bad'&&/under the .* minimum/.test(w[1])).length; const counted=countedStops(lv);
@@ -2759,7 +2897,7 @@ function simSummary(){
     <div class="w ${x.overStints?'w-bad':'w-ok'}">${x.overStints} stint(s) over the ${S.race.maxStint||'∞'}-min max</div>
     <div class="w ${x.measErr!=null&&Math.abs(x.measErr)>0.15?'w-warn':'w-ok'}">True burn ${Math.round(x.trueBurn*1000)/1000}/lap · app measured ${x.meas?Math.round(x.meas*1000)/1000:'–'}${x.measErr!=null?` (${x.measErr>0?'+':''}${Math.round(x.measErr*100)}%)`:''}</div>
     ${x.bad.map(b=>`<div class="w w-bad">${b}</div>`).join('')}`,
-    [{label:'Run again',fn:()=>startSim({demo:DB&&DB.team.name==='Demo team',speed:SIM.speed,auto:SIM.auto})},{label:'End simulation',cls:'pri',fn:()=>endSim()}]);
+    [{label:'Run again',fn:()=>startSim({demo:DB&&DB.team.name==='Demo team',speed:SIM.speed,auto:SIM.auto})},{label:'Race analytics',id:'simAnalytics',fn:()=>{ closeSheet(); openDebrief(activeRace().id); }},{label:'End simulation',cls:'pri',fn:()=>endSim()}]);
 }
 function endSim(quiet){
   clearInterval(SIM.timer); SIM.on=false; SIM.done=false; document.body.classList.remove('sim-on'); if(!quiet) closeSheet();
@@ -2914,6 +3052,10 @@ const HELP={
   cc_fuel:{t:'Fuel and weather',read:'Tank gauge (dashed line = reserve), estimated fuel, range, next fill and race total. Below: track weather and rain chance.',means:'All fuel figures are estimates from the log.',can:'Pick your track in Setup → Race for weather.',cant:'Weather needs signal; offline it shows the last reading and its age.'},
   cc_stops:{t:'Next stops',read:'The next four stops: time, countdown, fuel to add and who goes out. Extra alerts sit above.',means:'',can:'',cant:''},
   home_next:{t:'Next race',read:'Your next planned race: day, series, track, times, car, driver order, the rules at a glance and (with a track set) the race-day forecast.',means:'On race day the app opens straight to the race screen instead of here.',can:'Open the race screen or the plan. Change the date in Plan → Race.',cant:'The forecast needs signal and is only available up to 15 days ahead.'},
+  an_insights:{t:'Insights',read:'The findings worth reading first, each a sentence with its number: who drove most, pit-stop time given away, closest to empty, how far the race strayed from the plan, yellows, rain (in a simulation) and the measured fuel burn.',means:'Worked out from the race log and the plan at the green; nothing is typed in.',can:'Tap the charts below for the detail behind each one.',cant:'Lap times per driver need timing data (not there yet).'},
+  an_seat:{t:'Seat time',read:'Minutes in the car per driver, with their share of the race.',means:'From the logged stops: who went out at each PIT OUT.',can:'Hover or tap a bar for stints and the longest one.',cant:'It counts time, not laps.'},
+  an_stints:{t:'Stints vs limits',read:'Each stint’s length; the tick is its limit (the driver’s max or the series max, whichever is lower). Red past the tick = over the limit.',means:'An over-limit stint is a likely penalty.',can:'Hover or tap for the exact numbers.',cant:'—'},
+  an_sim:{t:'Simulator truth',read:'How the app did against the simulated car it couldn’t see: ran dry or not, measured burn vs the true burn, the worst gap between the app’s fuel estimate and the real tank, and the rain.',means:'The simulated crew only follows the app, so this grades the app.',can:'Run more seeds or conditions in the Strategy Lab.',cant:'Only for simulated races.'},
   money:{t:'Team money',read:'Who paid what for the team: parts, fuel, tyres, repairs, entry fees, accommodation, travel. Each expense is for the team, a race or a car.',means:'PitDog works out each person’s share and the fewest payments that square everyone up. Shared with the whole team when it’s online; works with no signal.',can:'Anyone on the team can add an expense. Edit or delete your own (the owner and pit wall can fix anyone’s).',cant:'It doesn’t move money: record payments when people actually pay each other.'},
   money_bal:{t:'Balances',read:'Paid = what someone spent for the team; share = their part of the costs. A + means the team owes them; a − means they owe.',means:'“Settle up” lists the fewest payments that make everyone square.',can:'Tap Paid when a settle-up payment happens: it’s recorded and both balances move.',cant:'Balances cover everything logged, whatever the Show filter says.'},
   money_totals:{t:'Spending',read:'The total and the split by category for what you’ve chosen to show: the whole season, team costs, one race or one car.',means:'A car includes its own costs plus the costs of races it ran.',can:'Pick a race to see each person’s share of that weekend.',cant:'Amounts are in one currency (set the symbol in “How costs are split”).'},
