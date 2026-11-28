@@ -24,7 +24,8 @@ setTimeout(async () => {
       DB.team.name = 'Changed'; dbSave();
       ui('#importDb');                                     // opens the file picker; choose the export:
       const inp = $('importFile'), dt = new DataTransfer(); dt.items.add(new File([file], dl.name, { type: 'application/json' })); inp.files = dt.files; inp.dispatchEvent(new Event('change'));
-      await wait(80); if (DB.team.name !== 'Test team') throw new Error('import did not replace the team: ' + DB.team.name);
+      for (let k = 0; k < 40 && DB.team.name !== 'Test team'; k++) await wait(50);   /* reading the file takes longer on a slow machine (CI) */
+      if (DB.team.name !== 'Test team') throw new Error('import did not replace the team: ' + DB.team.name);
     });
     await astep('Restore a backup: the copy taken before the import', async () => {
       renderTeamTab(); ui('#restoreBk'); if (!/Restore a backup/.test(txt('sheetT'))) throw new Error(txt('sheetT'));
