@@ -1302,6 +1302,7 @@ function bind(){
   $('series').onchange=()=>{ S.series=$('series').value; Object.assign(S.race,SERIES[S.series].race||{}); bind(); update(); };
   raceFields.forEach(f=>{ $(f).value=S.race[f]??''; $(f).onchange=$(f).oninput=()=>{ S.race[f]=num(f,$(f).value); if(f==='track'){ document.querySelectorAll('.trk-custom').forEach(e=>e.style.display=S.race.track==='custom'?'flex':'none'); fetchWx(true); } update(); }; });
   carFields.forEach(f=>{ $(f).value=S.car[f]; $(f).onchange=$(f).oninput=()=>{ S.car[f]=num(f,$(f).value); update(); }; });
+  $('unit').onchange=$('unit').oninput=()=>{ const to=$('unit').value; if(to===S.car.unit) return; convertCarUnit(S.car,to); bind(); update(); dbSave(); };
   $('useMeasured').value=S.car.useMeasured?'1':'0'; $('useMeasured').onchange=()=>{ S.car.useMeasured=+$('useMeasured').value; update(); };
   document.querySelectorAll('.trk-custom').forEach(e=>e.style.display=S.race.track==='custom'?'flex':'none');
   document.querySelectorAll('.sched').forEach(e=>e.style.display=sched()?'flex':'none');
@@ -2055,12 +2056,23 @@ function closeWelcome(){ const w=$('welcome'); if(w) w.classList.remove('on'); d
 function skipToHome(){ SHEET_LOCK=false; closeSheet(); closeWelcome();
   DB={v:2,team:{id:uid(),name:'My team',series:'luckydog',members:[],cars:[Object.assign({id:uid(),name:'Car 1',measured:{}},clone(DEFAULT.car))]},races:[],activeRaceId:null,ledger:{items:[],voids:[],outbox:[]}};
   ensureActiveRace(); reloadActive(); if(typeof applyView==='function') applyView(); go('home'); }
+// Switching a car between US gallons and litres converts its volume numbers (tank, burn, fill rate, jug, measured burn),
+// so 16.4 gal doesn't become 16.4 L. Rounded to what a crew would type.
+const GAL_L=3.785411784;
+const VOL_RND={cap:v=>Math.round(v*10)/10,burn:v=>Math.round(v*1000)/1000,fillRate:v=>Math.round(v*10)/10,jug:(v,to)=>to==='L'?Math.round(v):Math.round(v*10)/10};
+function convVol(k,v,from,to){ v=+v; if(from===to||!isFinite(v)||!(from==='gal'||from==='L')||!(to==='gal'||to==='L')) return v; const x=v*(to==='L'?GAL_L:1/GAL_L); return (VOL_RND[k]||(y=>Math.round(y*1000)/1000))(x,to); }
+function convertCarUnit(c,to){ const from=c.unit; if(!c||from===to) return; ['cap','burn','fillRate','jug'].forEach(k=>{ if(isFinite(+c[k])&&+c[k]>0) c[k]=convVol(k,c[k],from,to); });
+  if(c.measured) Object.keys(c.measured).forEach(t=>{ c.measured[t]=convVol('burn',c.measured[t],from,to); }); c.unit=to; }
+// in a form: when the unit select changes, convert the numbers already typed
+function watchUnit(selId,ids){ const sel=$(selId); if(!sel) return; let prev=sel.value;
+  sel.addEventListener('change',()=>{ const to=sel.value; Object.entries(ids).forEach(([k,id])=>{ const el=$(id); if(el&&el.value!==''&&isFinite(parseFloat(el.value))) el.value=convVol(k,parseFloat(el.value),prev,to); }); prev=to; }); }
 function onbStep(){
   SHEET_LOCK=true; const st=`<div class="steps"><i class="on"></i><i class="${ONB.step>=2?'on':''}"></i><i class="${ONB.step>=3?'on':''}"></i></div>`;
   if(ONB.step===1) openSheet('Your team',st+fld('Team name',`<input id="oName" type="text" placeholder="Dawg Days" value="${esc(ONB.name)}">`)+fld('Series',`<select id="oSeries">${seriesOpts(ONB.series)}</select>`),
     [{label:'Back',fn:()=>startOnboarding()},{label:'Next →',cls:'pri',fn:()=>{ ONB.name=val('oName').trim()||'My team'; ONB.series=val('oSeries'); ONB.step=2; onbStep(); }}]);
   if(ONB.step===2) openSheet('Your car',st+fld('Car name',`<input id="oCar" type="text" placeholder="E30 #42" value="${esc(ONB.car.name)}">`)+fld('Fuel unit',`<select id="oUnit"><option value="gal">US gal</option><option value="L" ${ONB.car.unit==='L'?'selected':''}>litres</option></select>`)+fld('Usable fuel (tank)',`<input id="oCap" type="number" inputmode="decimal" step="0.1" value="${ONB.car.cap}">`)+fld('Burn per lap',`<input id="oBurn" type="number" inputmode="decimal" step="0.01" value="${ONB.car.burn}">`)+fld('Race lap time',`<input id="oLap" type="text" value="${esc(ONB.car.lap)}">`)+'<div class="hint">Best guesses are fine. PitDog learns the real burn from your fuel stops.</div>',
     [{label:'← Back',fn:()=>{ ONB.step=1; onbStep(); }},{label:'Next →',cls:'pri',fn:()=>{ Object.assign(ONB.car,{name:val('oCar').trim()||'Car 1',unit:val('oUnit'),cap:parseFloat(val('oCap'))||16,burn:parseFloat(val('oBurn'))||0.4,lap:val('oLap')||'2:20'}); ONB.step=3; onbStep(); }}]);
+  if(ONB.step===2) watchUnit('oUnit',{cap:'oCap',burn:'oBurn'});
   if(ONB.step===3){
     const list=ONB.people.map((p,i)=>`<div class="lrow" style="cursor:default"><span class="dot" style="background:${COLORS[i%COLORS.length]}"></span><div class="lmain"><b>${esc(p.name)}</b><small>${ROLES[p.role]}</small></div><button class="mini" data-rm="${i}">✕</button></div>`).join('');
     openSheet('Your people',st+`<div class="sub" style="margin:0 0 8px">Add everyone: drivers and crew. You'll choose who drives each race.</div>${list}<div class="row" style="margin-top:10px;gap:8px"><input id="oPerson" type="text" placeholder="Name" style="flex:2;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;font-size:16px"><select id="oRole" style="flex:1;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit"><option value="driver">Driver</option><option value="crew">Crew</option></select><button class="mini" id="oAdd" style="flex:0 0 auto;padding:10px 14px">Add</button></div>`,
@@ -2138,7 +2150,8 @@ function carSheet(id){
   const inUse=id&&DB.races.some(r=>r.status!=='done'&&r.carId===id);
   openSheet(id?'Edit car':'Add car',fld('Name',`<input id="cName" type="text" value="${esc(c.name)}">`)+F.map(([k,l,t])=>fld(l,t==='sel'?`<select id="c_${k}"><option value="gal">US gal</option><option value="L" ${c[k]==='L'?'selected':''}>litres</option></select>`:`<input id="c_${k}" type="${t==='txt'?'text':'number'}" inputmode="decimal" step="any" value="${esc(c[k])}">`)).join('')+(ms.length?`<div class="hint">Measured burn: ${ms.map(([k,v])=>`${trackName(k)} ${Math.round(v*1000)/1000}/lap`).join(' · ')}</div>`:''),
     [...(id&&!inUse&&DB.team.cars.length>1?[{label:'Remove',cls:'dng',fn:()=>{ if(confirm('Remove '+c.name+'?')){ DB.team.cars=DB.team.cars.filter(x=>x.id!==id); closeSheet(); reloadActive(); } }}]:[]),
-     {label:'Save',cls:'pri',fn:()=>{ c.name=val('cName').trim()||'Car'; F.forEach(([k,,t])=>{ c[k]=t==='sel'||t==='txt'?val('c_'+k):(parseFloat(val('c_'+k))||0); }); if(!id){ c.id=uid(); c.useMeasured=1; DB.team.cars.push(c); } closeSheet(); hydrate(); bind(); update(); dbSave(); }}]);
+     {label:'Save',cls:'pri',fn:()=>{ if(c.measured&&c.unit&&val('c_unit')!==c.unit) Object.keys(c.measured).forEach(t=>{ c.measured[t]=convVol('burn',c.measured[t],c.unit,val('c_unit')); }); c.name=val('cName').trim()||'Car'; F.forEach(([k,,t])=>{ c[k]=t==='sel'||t==='txt'?val('c_'+k):(parseFloat(val('c_'+k))||0); }); if(!id){ c.id=uid(); c.useMeasured=1; DB.team.cars.push(c); } closeSheet(); hydrate(); bind(); update(); dbSave(); }}]);
+  watchUnit('c_unit',{cap:'c_cap',burn:'c_burn',fillRate:'c_fillRate',jug:'c_jug'});
 }
 function teamSheet(){
   openSheet('Team',fld('Team name',`<input id="tName" type="text" value="${esc(DB.team.name)}">`)+fld('Default series',`<select id="tSeries">${seriesOpts(DB.team.series)}</select>`),
@@ -2214,7 +2227,7 @@ function raceNow(){
   function drawCar(){ const c=car0();
     if(!needCar&&c){ $('nCar').innerHTML=`${T.cars.length>1?`<select id="nCarSel" ${inp('width:100%')}>${T.cars.map(x=>`<option value="${x.id}" ${x.id===st.carId?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}<div class="hint" style="margin-top:6px">${esc(c.name)} · ${c.cap} ${esc(c.unit)} tank · ${c.burn} ${esc(c.unit)}/lap · ${esc(c.lap)} laps. Change it in Team → Cars.</div>`;
       const s=$('nCarSel'); if(s) s.onchange=()=>{ st.carId=s.value; drawCar(); }; return; }
-    $('nCar').innerHTML=fld('Car name',`<input id="nCarName" type="text" placeholder="Car 1" value="${esc(c&&c.name||'')}">`)+fld('Fuel unit',`<select id="nUnit"><option value="gal">US gal</option><option value="L" ${C0.unit==='L'?'selected':''}>litres</option></select>`)+fld('Usable fuel (tank)',`<input id="nCap" type="number" inputmode="decimal" step="0.1" value="${C0.cap}">`)+fld('Burn per lap',`<input id="nBurn" type="number" inputmode="decimal" step="0.01" value="${C0.burn}">`)+fld('Race lap time (m:ss)',`<input id="nLap" type="text" value="${esc(C0.lap)}">`)+'<div class="hint">Best guesses are fine: PitDog measures the real burn from your fuel stops.</div>'; }
+    $('nCar').innerHTML=fld('Car name',`<input id="nCarName" type="text" placeholder="Car 1" value="${esc(c&&c.name||'')}">`)+fld('Fuel unit',`<select id="nUnit"><option value="gal">US gal</option><option value="L" ${C0.unit==='L'?'selected':''}>litres</option></select>`)+fld('Usable fuel (tank)',`<input id="nCap" type="number" inputmode="decimal" step="0.1" value="${C0.cap}">`)+fld('Burn per lap',`<input id="nBurn" type="number" inputmode="decimal" step="0.01" value="${C0.burn}">`)+fld('Race lap time (m:ss)',`<input id="nLap" type="text" value="${esc(C0.lap)}">`)+'<div class="hint">Best guesses are fine: PitDog measures the real burn from your fuel stops.</div>'; watchUnit('nUnit',{cap:'nCap',burn:'nBurn'}); }
   const addName=()=>{ const n=val('nName').trim(); if(!n) return; st.names.push(n); st.sel.push('new'+(st.names.length-1)); $('nName').value=''; drawPick(); $('nName').focus(); };
   $('nAdd').onclick=addName; $('nName').onkeydown=e=>{ if(e.key==='Enter') addName(); };
   $('nHrs').oninput=()=>{ const v=parseFloat($('nHrs').value); if(v>0){ st.hours=v; $('nHours').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.h===v)); } };
