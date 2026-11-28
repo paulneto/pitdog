@@ -110,6 +110,18 @@ isn't on screen, is covered or is disabled, so a dead end shows up as a failing 
 already made stay fixed.
 **Test:** `tests/e2e/scenarios/wt-a-plan-edit.js`
 
+### A8. Lay out the season, then plan one race at a time
+**Who / goal:** the team owner putting the year's races in, then planning each weekend.
+1. Tap **Team**, then **Calendar ›** on the Season card (or **Home → Season**).
+2. Races coming up are listed by date, finished ones below. Tap **+ Add race** to add one.
+3. On a race, tap **Plan this race**. The Plan tab opens with "Plan for" and the race's name, date and track.
+4. Follow the numbered steps: **Drivers**, **Race & rules**, **Car**, then **Fine-tune stints** on the timeline.
+   Changes save as you make them; there's nothing to apply.
+5. Tap **Switch race** to plan a different one. A finished race's card opens its **Debrief**.
+
+**Expected:** each race keeps its own plan; the Plan tab always says which race it's showing.
+**Test:** `tests/e2e/scenarios/wt-a-season.js`
+
 ## B. Race day
 
 ### B1. A whole race day on a phone

@@ -33,6 +33,20 @@
   .pill.done{background:var(--text);color:var(--bg)}
   main{max-width:720px;margin:0 auto;padding:14px 14px calc(var(--tab) + 156px + env(safe-area-inset-bottom))}
   .tab{display:none}.tab.on{display:block}
+  /* plan context + season */
+  .pctx-top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.pctx-main{min-width:0;flex:1 1 240px}
+  .pctx-lbl{font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}.pctx-name{font-size:24px;font-weight:900;line-height:1.15;margin-top:2px}
+  .pctx-act{display:flex;gap:8px;flex-wrap:wrap}.pctx-act .btn{min-height:44px;font-weight:700}
+  .pctx-how{margin:12px 0 10px;font-size:14px;line-height:1.45;color:var(--text)}
+  .pctx-steps{display:flex;gap:8px;flex-wrap:wrap}.pctx-steps button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .pctx-steps i{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--text);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+  .card.pflash{box-shadow:0 0 0 2px var(--text)}
+  .slbl{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:14px 2px 6px}
+  .scard{display:flex;gap:14px;align-items:flex-start}.scard.sact{box-shadow:inset 0 0 0 2px var(--text)}
+  .sdate{flex:0 0 58px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px 4px;background:var(--panel2)}.sdate b{display:block;font-size:24px;line-height:1}.sdate small{display:block;font-size:12px;font-weight:800;text-transform:uppercase;margin-top:2px}.sdate i{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+  .sbody{flex:1;min-width:0}.stitle{font-size:17px;font-weight:800}
+  .sdrv{display:flex;flex-wrap:wrap;gap:6px}.sdrv span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+  .sbtns{gap:8px;margin-top:10px;flex-wrap:wrap}.sbtns .btn{min-height:44px;font-weight:700}
   /* race analytics charts */
   .achart{width:100%;min-height:40px}.ach{display:block;overflow:visible}
   .ach .agrid{stroke:var(--line);stroke-width:1}.ach .atick{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
@@ -92,10 +106,10 @@
   @media (min-width:1000px){
     body:not(.land) main{max-width:min(1360px,100%)}
     /* a grid, not CSS columns: card tops line up in rows in every browser (Safari offsets column tops) */
-    #homeBody,#moneyBody,#recordsBody,#debriefBody,#tab-team,#tab-plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:stretch}
+    #homeBody,#moneyBody,#recordsBody,#debriefBody,#seasonBody,#tab-team,#tab-plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:stretch}
     #tab-team:not(.on),#tab-plan:not(.on){display:none}
-    #homeBody>*,#moneyBody>*,#recordsBody>*,#debriefBody>*,#tab-team>*,#tab-plan>*{margin:0;min-width:0}
-    #homeBody>.racenow,#tab-plan>#kpis,#tab-plan>#warnings,#tab-plan>.card:has(#timeline),#tab-plan>.card:has(#plan),#recordsBody>.wide,#debriefBody>.wide{grid-column:1/-1}
+    #homeBody>*,#moneyBody>*,#recordsBody>*,#debriefBody>*,#seasonBody>*,#tab-team>*,#tab-plan>*{margin:0;min-width:0}
+    #homeBody>.racenow,#tab-plan>#planCtx,#seasonBody>.ssec,#tab-plan>#kpis,#tab-plan>#warnings,#tab-plan>.card:has(#timeline),#tab-plan>.card:has(#plan),#recordsBody>.wide,#debriefBody>.wide{grid-column:1/-1}
     #homeBody>.racenow{width:100%;max-width:720px;justify-self:center}
     #tab-plan>#warnings:empty{display:none}
     #tab-plan>#kpis{grid-template-columns:repeat(6,1fr)}
@@ -808,6 +822,7 @@
 <section class="tab" id="tab-home"><div id="homeBody"></div></section>
 <!-- ================= DEBRIEF (opened from Home, a finished race, or the end of a race) ================= -->
 <section class="tab" id="tab-records"><div class="backbar"><button class="btn" data-back="home">‹ Home</button><b>Team records</b></div><div id="recordsBody"></div></section>
+<section class="tab" id="tab-season"><div class="backbar"><button class="btn" data-back="team">‹ Team</button><b>Season</b><button class="btn pri2" id="seasonAdd" style="margin-left:auto;min-height:44px">+ Add race</button></div><div id="seasonBody"></div></section>
 <section class="tab" id="tab-money"><div class="backbar"><button class="btn" data-back="team">‹ Team</button><b>Team money</b></div><div id="moneyBody"></div></section>
 <section class="tab" id="tab-debrief"><div class="backbar"><button class="btn" data-back="home">‹ Home</button><b>Debrief</b></div><div id="debriefBody"></div></section>
 <!-- ================= RACE ================= -->
@@ -885,7 +900,7 @@
     <div id="carList"></div>
   </div>
   <div class="card">
-    <h2><span>Races</span><button class="mini" id="newRaceBtn">+ New race</button></h2>
+    <h2><span>Season</span><span class="row" style="gap:6px"><button class="mini" id="seasonOpen">Calendar ›</button><button class="mini" id="newRaceBtn">+ New race</button></span></h2>
     <div id="raceList"></div>
   </div>
   <div class="card" id="moneyCard" data-help="money">
@@ -921,8 +936,9 @@
 
 <!-- ================= PLAN ================= -->
 <section class="tab" id="tab-plan">
+  <div class="card pctx" id="planCtx" data-help="plan_ctx"></div>
   <div class="kpis" id="kpis"></div>
-  <div class="card" data-help="plan_timeline">
+  <div class="card" data-help="plan_timeline" id="pcTimeline">
     <h2><span>Timeline</span><span id="tlHead" class="row" style="gap:8px;align-items:center"></span></h2>
     <div class="timeline" id="timeline"></div>
     <div class="axis" id="axis"></div>
@@ -933,14 +949,14 @@
     <h2>Stints</h2>
     <div style="overflow-x:auto"><table id="plan"></table></div>
   </div>
-  <div class="card">
+  <div class="card" id="pcDrivers">
     <h2>Drivers this race</h2>
     <div id="drivers"></div>
     <div class="hint" id="drvHint"></div>
     <div class="sub" style="margin:12px 0 6px">Add from team</div>
     <div class="chips" id="addFromTeam"></div>
   </div>
-  <div class="card">
+  <div class="card" id="pcRace">
     <h2>Race</h2>
     <label class="f">Series rules
       <select id="series"></select></label>
@@ -969,7 +985,7 @@
     <label class="f">"On deck" warning (min before) <input id="onDeck" type="number" inputmode="numeric" min="0"></label>
     </details>
   </div>
-  <div class="card">
+  <div class="card" id="pcCar">
     <h2>Car</h2>
     <label class="f">Car <select id="carSel"></select></label>
     <details class="pdet" id="carDet"><summary><span>Fuel and pit numbers</span><small id="carSum"></small></summary>
@@ -1390,7 +1406,7 @@ function planSummaries(){ const R=S.race, C=S.car, rs=$('raceRulesSum'), cs=$('c
   const meas=P&&!P.err&&P.meas&&C.useMeasured;
   cs.textContent=`${C.cap} ${C.unit} tank · ${meas?'measured '+Math.round(P.meas*1000)/1000:C.burn} ${C.unit}/lap · ${C.lap||'?'} lap time · ${C.fill==='need'?'only what’s needed':'fill to full'} · +${C.margin||0}% margin`;
   if(P&&P.err&&/lap time/i.test(P.err)) $('carDet').open=true; }
-function renderPlan(P,lv){ if(PLAN_DRAG) return; planSummaries();
+function renderPlan(P,lv){ if(PLAN_DRAG) return; planSummaries(); renderPlanCtx();
   if(P.err){ $('warnings').innerHTML=`<div class="w w-bad">${P.err}</div>`; $('plan').innerHTML=''; $('timeline').innerHTML=''; $('kpis').innerHTML=''; return; }
   const {stints,W,L,laps,stopDur,refuel,fuelRangeMin}=P;
   const add=stints.reduce((a,s)=>a+(s.stop?s.stop.add:0),0);
@@ -1756,7 +1772,7 @@ const lv0=()=>live();
 document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-act="fix"]'); if(b){ ev.stopPropagation(); fixStopSheet(); return; } const rd=ev.target.closest('[data-radar]'); if(rd){ ev.stopPropagation(); if(rd.closest('#homeBody')){ const nr=nextRace(); if(nr&&nr.id!==DB.activeRaceId){ dbSave(); DB.activeRaceId=nr.id; reloadActive(); } } radarSheet(); } });
 const TAB_PARENT={lab:'plan',log:'race',debrief:'home',records:'home'};
 function show(tab){ const par=TAB_PARENT[tab]||tab; document.body.dataset.tab=tab; document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+tab)); document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===par)); $('actionBar').style.display=tab==='race'?'block':'none'; window.scrollTo(0,0); }
-function go(tab){ show(tab); if(tab==='records') renderRecords(); if(tab==='lab') renderLab(); if(tab==='home') renderHome(); if(tab==='log') renderLog(); if(tab==='team') renderTeamTab(); if(tab==='money') renderMoney(); }
+function go(tab){ show(tab); if(tab==='records') renderRecords(); if(tab==='lab') renderLab(); if(tab==='home') renderHome(); if(tab==='log') renderLog(); if(tab==='team') renderTeamTab(); if(tab==='money') renderMoney(); if(tab==='season') renderSeason(); if(tab==='plan') renderPlanCtx(true); }
 document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{ buzz(8); go(b.dataset.tab); });
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.back));
 // the plan as text for the team chat: stints in order with each stop's fuel, then each driver's times
@@ -2378,6 +2394,46 @@ function raceNow(){
     else { const r=newRaceObj({series:st.series,rules,carId:car.id,drivers,anchor:true}); DB.races.push(r); DB.activeRaceId=r.id; }
     SHEET_LOCK=false; closeSheet(); reloadActive(); if(typeof applyView==='function') applyView(); show('race'); pushSoon(); }
 }
+/* ---- the Plan tab says what it is: which race, what PitDog does with what's below, and that nothing needs applying */
+function relDay(d){ if(!d) return 'no date set'; const n=Math.round((new Date(d+'T12:00')-new Date(todayISO()+'T12:00'))/864e5); return n===0?'today':n===1?'tomorrow':n===-1?'yesterday':n>1?`in ${n} days`:`${-n} days ago`; }
+let PCTX_H='';
+function renderPlanCtx(force){ const box=$('planCtx'); if(!box||!DB) return; const r=activeRace(); if(!r){ box.innerHTML=''; return; }
+  const car=carById(r.carId), lv=live(), liveR=lv.started&&!lv.finished, fin=r.status==='done'||lv.finished, ser=(SERIES[r.series]||{}).label||'';
+  const dt=r.rules.date?new Date(r.rules.date+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'';
+  const n=DB.races.filter(x=>!x.sim&&!x.abandoned&&x.status!=='done').length;
+  const h=`<div class="pctx-top"><div class="pctx-main"><div class="pctx-lbl">${SIM.on?'Simulation':liveR?'Live plan':fin?'Finished race':'Plan for'}</div><div class="pctx-name">${esc(r.rules.name||'Race')}</div>
+      <div class="sub" style="margin:2px 0 0">${esc(ser)}${TRACKS[r.rules.track]&&r.rules.track!=='none'?' · '+esc(TRACKS[r.rules.track][0]):''}${dt?' · '+dt+' ('+relDay(r.rules.date)+')':''}${car?' · '+esc(car.name):''}</div></div>
+    ${SIM.on?'':`<div class="pctx-act"><button class="btn" id="pcSwitch">${n>1?'Switch race ('+n+')':'Races'}</button><button class="btn" id="pcNew">+ New race</button></div>`}</div>
+    <div class="pctx-how">${liveR?'The race is running: the plan re-works itself from the log after every stop and flag.':fin?'This race is over: the plan shows what was planned and what happened.':'PitDog works out the stints, stops and fuel from the <b>drivers</b>, <b>race rules</b> and <b>car</b> below. Changes save as you make them and reach the team: there’s nothing to apply. On race day the race screen follows this plan.'}</div>
+    <div class="pctx-steps"><button data-pgo="pcDrivers"><i>1</i>Drivers</button><button data-pgo="pcRace"><i>2</i>Race &amp; rules</button><button data-pgo="pcCar"><i>3</i>Car</button><button data-pgo="pcTimeline"><i>4</i>Fine-tune stints</button></div>`;
+  if(!force&&h===PCTX_H) return; PCTX_H=h; box.innerHTML=h;   // only redrawn when something changed (it sits in a tab that updates twice a second)
+  box.querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>{ const t=$(b.dataset.pgo); if(t){ t.scrollIntoView({behavior:'smooth',block:'start'}); t.classList.add('pflash'); setTimeout(()=>t.classList.remove('pflash'),1200); } });
+  if($('pcSwitch')) $('pcSwitch').onclick=()=>switchRaceSheet(); if($('pcNew')) $('pcNew').onclick=()=>newRaceSheet(null); }
+function planRace(id){ if(!DB) return; if(DB.activeRaceId!==id){ dbSave(); DB.activeRaceId=id; reloadActive(); } closeSheet(); show('plan'); renderPlanCtx(true); update(); }
+function switchRaceSheet(){ const rs=DB.races.filter(r=>!r.sim&&!r.abandoned&&r.status!=='done').sort((a,b)=>(a.rules.date||'9999')<(b.rules.date||'9999')?-1:1);
+  openSheet('Which race are you planning?',`<div class="sub" style="margin:0 0 10px">One plan per race. Pick one to plan it; the others keep theirs.</div>`+rs.map(r=>`<div class="lrow" data-pr="${r.id}"><div class="lmain"><b>${esc(r.rules.name||'Race')}${r.id===DB.activeRaceId?' <span class="st active">PLANNING</span>':''}</b><small>${esc((SERIES[r.series]||{}).label||'')}${TRACKS[r.rules.track]&&r.rules.track!=='none'?' · '+esc(TRACKS[r.rules.track][0]):''} · ${relDay(r.rules.date)}</small></div><span class="chev">›</span></div>`).join(''),
+    [{label:'Season',fn:()=>{ closeSheet(); go('season'); }},{label:'+ New race',fn:()=>{ closeSheet(); newRaceSheet(null); }},{label:'Close',cls:'pri',fn:closeSheet}]);
+  $('sheetB').querySelectorAll('[data-pr]').forEach(e=>e.onclick=()=>planRace(e.dataset.pr)); }
+/* ---- Season: every race of the year in one place, each with its own plan. Pick one to plan or race it. */
+function renderSeason(){ const box=$('seasonBody'); if(!box||!DB) return;
+  const rs=DB.races.filter(r=>!r.sim&&!r.abandoned), by=(a,b)=>((a.rules.date||'9999')<(b.rules.date||'9999')?-1:(a.rules.date||'9999')>(b.rules.date||'9999')?1:(a.created||0)-(b.created||0));
+  const up=rs.filter(r=>r.status!=='done').sort(by), done=rs.filter(r=>r.status==='done').sort((a,b)=>by(b,a));
+  const spent=id=>moneyItems().filter(i=>i.k==='exp'&&i.race===id).reduce((a,e)=>a+e.amt,0);
+  const card=r=>{ const d=r.rules.date?new Date(r.rules.date+'T12:00'):null, car=carById(r.carId), mt=spent(r.id), act=r.id===DB.activeRaceId;
+    const len=(SERIES[r.series]||{}).sched?`${r.rules.start}–${r.rules.end}`:fmt(r.rules.len||0);
+    return `<div class="card scard${act?' sact':''}" data-sr="${r.id}"><div class="sdate">${d?`<b>${d.getDate()}</b><small>${d.toLocaleDateString(undefined,{month:'short'})}</small><i>${d.toLocaleDateString(undefined,{weekday:'short'})}</i>`:'<b>–</b><small>no date</small>'}</div>
+      <div class="sbody"><div class="stitle">${esc(r.rules.name||'Race')}${act&&r.status!=='done'?' <span class="st active">PLANNING</span>':''}${r.status==='live'?' <span class="st live">LIVE</span>':''}${r.manual?' <span class="mpill">MANUAL</span>':''}</div>
+        <div class="sub" style="margin:2px 0 6px">${esc((SERIES[r.series]||{}).label||'')}${TRACKS[r.rules.track]&&r.rules.track!=='none'?' · '+esc(TRACKS[r.rules.track][0]):''} · ${len}${car?' · '+esc(car.name):''}${r.status!=='done'?' · '+relDay(r.rules.date):''}</div>
+        <div class="sdrv">${r.drivers.map(x=>member(x.mid)).filter(Boolean).map(m=>`<span style="--c:${m.color}">${esc(m.name)}</span>`).join('')||'<small class="sub">no drivers yet</small>'}</div>
+        ${r.summary?`<div class="sub" style="margin:6px 0 0">${r.summary.stops} stops · ~${r.summary.laps} laps${mt?' · '+money(mt)+' spent':''}</div>`:mt?`<div class="sub" style="margin:6px 0 0">${money(mt)} spent</div>`:''}
+        <div class="row sbtns">${r.status==='done'?`<button class="btn pri2" data-sdb="${r.id}">Debrief</button>`:`<button class="btn pri2" data-spl="${r.id}">${act?'Open the plan':'Plan this race'}</button>`}<button class="btn" data-smore="${r.id}">More</button></div></div></div>`; };
+  box.innerHTML=`<div class="card ssec"><div class="sub" style="margin:0">${up.length} coming up · ${done.length} finished. Each race keeps its own plan (drivers, rules, car, stints). Pick one to plan it; on race day it opens on the race screen.</div></div>`+
+    (up.length?`<div class="ssec slbl">Coming up</div>`+up.map(card).join(''):`<div class="card ssec"><div class="sub" style="margin:0 0 10px">No races planned.</div><button class="btn full" id="seasonAdd2">+ Add race</button></div>`)+
+    (done.length?`<div class="ssec slbl">Finished</div>`+done.map(card).join(''):'');
+  box.querySelectorAll('[data-spl]').forEach(b=>b.onclick=()=>planRace(b.dataset.spl));
+  box.querySelectorAll('[data-sdb]').forEach(b=>b.onclick=()=>openDebrief(b.dataset.sdb));
+  box.querySelectorAll('[data-smore]').forEach(b=>b.onclick=()=>raceSheet(b.dataset.smore));
+  if($('seasonAdd2')) $('seasonAdd2').onclick=()=>newRaceSheet(null); }
 function raceSheet(id){
   const r=DB.races.find(x=>x.id===id); if(!r) return; const isAct=id===DB.activeRaceId; const car=carById(r.carId);
   const sum=r.summary?`<div class="sub">${r.summary.stops} stops · ${Math.round(r.summary.fuel)} ${car?car.unit:''} added · ~${r.summary.laps} laps${r.summary.meas?' · measured '+Math.round(r.summary.meas*1000)/1000+'/lap':''}</div><div style="margin-top:8px">${Object.entries(r.summary.seat||{}).map(([mid,t])=>`<div class="lrow" style="cursor:default;padding:8px 2px"><span class="dot" style="background:${(member(mid)||{}).color||'var(--muted)'}"></span><div class="lmain"><b style="font-size:14px">${esc((member(mid)||{}).name||'?')}</b></div><span class="sub" style="margin:0">${fmt(t)}</span></div>`).join('')}</div>`:'';
@@ -2396,7 +2452,7 @@ function finishRace(sure){
   if(P.meas){ const car=carById(r.carId); car.measured=car.measured||{}; car.measured[r.rules.track||'none']=P.meas; }
   r.status='done'; r.date=(greenEv()||{t:nowMs()}).t; dbSave(); update(); openDebrief(r.id);
 }
-$('teamEdit').onclick=()=>DB&&teamSheet(); $('addMember').onclick=()=>DB&&memberSheet(null); $('addCar').onclick=()=>DB&&carSheet(null); $('newRaceBtn').onclick=()=>DB&&newRaceSheet(null);
+$('teamEdit').onclick=()=>DB&&teamSheet(); $('addMember').onclick=()=>DB&&memberSheet(null); $('addCar').onclick=()=>DB&&carSheet(null); $('newRaceBtn').onclick=()=>DB&&newRaceSheet(null); $('seasonOpen').onclick=()=>DB&&go('season'); $('seasonAdd').onclick=()=>DB&&newRaceSheet(null);
 
 /* ================= PIT BOARD ================= */
 // A giant, high-contrast message to hold over the pit wall for the driver. Suggestions come from the plan.
@@ -2541,9 +2597,10 @@ function renderHome(){
     <div class="hint">${meas.length?'Measured fuel burn · '+meas.join(' · '):'Measured fuel burn per track appears after your first finished race.'}</div>
     <button class="btn full" id="hRecords" style="margin-top:10px;font-weight:800">${ic('trophy')} Team records ›</button></div>`;
   if(Object.keys(TRACKMAP).length) h+=trackDayHTML(nr);
-  h+=`<div class="card"><h2>Quick actions</h2><div class="row" style="flex-wrap:wrap"><button class="btn" id="hNew2">Plan a race</button><button class="btn" id="hSim">${ic('play')} Practise</button><button class="btn" id="hLab">${ic('lab')} Strategy Lab</button></div></div>`;
+  h+=`<div class="card"><h2>Quick actions</h2><div class="row" style="flex-wrap:wrap"><button class="btn" id="hSeason">Season</button><button class="btn" id="hNew2">Plan a race</button><button class="btn" id="hSim">${ic('play')} Practise</button><button class="btn" id="hLab">${ic('lab')} Strategy Lab</button></div></div>`;
   box.innerHTML=h; startTrackAnim();
   const on=(id,fn)=>{ const e=$(id); if(e) e.onclick=fn; };
+  on('hSeason',()=>go('season'));
   on('hQuote',()=>{ QI=((QI==null?QDAY():QI)+1)%QUOTES.length; const q=QUOTES[QI], b=$('hQuote'); b.innerHTML=`<span>“${esc(q[0])}”</span><small>${esc(q[1])} · tap for another</small>`; });
   on('hOpen',()=>{ if(nr.id!==DB.activeRaceId){ dbSave(); DB.activeRaceId=nr.id; reloadActive(); } show(nr.rules.date===todayISO()?'race':'plan'); });
   on('hNow',()=>{ if(liveR||ready){ show('race'); update(); } else raceNow(); }); on('hNew',()=>newRaceSheet(null)); on('hNew2',()=>newRaceSheet(null)); on('hNew3',()=>newRaceSheet(null)); on('hSim',()=>startSim({})); on('hLab',()=>{ show('lab'); renderLab(); });
@@ -3095,6 +3152,7 @@ const HELP={
   an_seat:{t:'Seat time',read:'Minutes in the car per driver, with their share of the race.',means:'From the logged stops: who went out at each PIT OUT.',can:'Hover or tap a bar for stints and the longest one.',cant:'It counts time, not laps.'},
   an_stints:{t:'Stints vs limits',read:'Each stint’s length; the tick is its limit (the driver’s max or the series max, whichever is lower). Red past the tick = over the limit.',means:'An over-limit stint is a likely penalty.',can:'Hover or tap for the exact numbers.',cant:'—'},
   an_sim:{t:'Simulator truth',read:'How the app did against the simulated car it couldn’t see: ran dry or not, measured burn vs the true burn, the worst gap between the app’s fuel estimate and the real tank, and the rain.',means:'The simulated crew only follows the app, so this grades the app.',can:'Run more seeds or conditions in the Strategy Lab.',cant:'Only for simulated races.'},
+  plan_ctx:{t:'Which plan this is',read:'The race you’re planning: its name, series, track, date and car. Each race has its own plan.',means:'PitDog works out the stints, stops and fuel from the drivers, race rules and car further down. Every change saves straight away and reaches the team; there’s no apply or save button. On race day the race screen follows this plan.',can:'Switch race to plan another one, or open the Season to see them all. The numbered steps jump to each section.',cant:'One plan per race (copy a race with “Same team, new day”).'},
   money:{t:'Team money',read:'Who paid what for the team: parts, fuel, tyres, repairs, entry fees, accommodation, travel. Each expense is for the team, a race or a car.',means:'PitDog works out each person’s share and the fewest payments that square everyone up. Shared with the whole team when it’s online; works with no signal.',can:'Anyone on the team can add an expense. Edit or delete your own (the owner and pit wall can fix anyone’s).',cant:'It doesn’t move money: record payments when people actually pay each other.'},
   money_bal:{t:'Balances',read:'Paid = what someone spent for the team; share = their part of the costs. A + means the team owes them; a − means they owe.',means:'“Settle up” lists the fewest payments that make everyone square.',can:'Tap Paid when a settle-up payment happens: it’s recorded and both balances move.',cant:'Balances cover everything logged, whatever the Show filter says.'},
   money_totals:{t:'Spending',read:'The total and the split by category for what you’ve chosen to show: the whole season, team costs, one race or one car.',means:'A car includes its own costs plus the costs of races it ran.',can:'Pick a race to see each person’s share of that weekend.',cant:'Amounts are in one currency (set the symbol in “How costs are split”).'},
