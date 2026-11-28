@@ -249,6 +249,13 @@ setTimeout(async () => {
     park('B'); become('A');
     closeSheet(); raceNow(); sheetBtn('RACE NOW'); adv(1); TAP_AT = 0; click('bigBtn'); await pushAll();     // A back on a live shared race
 
+    // --- a manual plan (stops moved by hand) syncs, and so does going back to Automatic
+    { P = plan(live()); const m = manualFromPlan(P); const k = m.ends.length - 1; m.ends[k] = Math.round(m.ends[k] - 7); S.manual = m; save(); await pushAll();
+      const rid = activeRace().sid; park('A'); become('B'); await pull(false); const rb = DB.races.find(r => r.sid === rid);
+      expect(rb && rb.manual && Math.abs(rb.manual.ends[k] - m.ends[k]) < 0.2, 'a manual plan reaches the crew phone');
+      park('B'); become('A'); await pull(false); S.manual = null; save(); await pushAll(); park('A'); become('B'); await pull(false);
+      expect(!DB.races.find(r => r.sid === rid).manual, '…and going back to Automatic does too');
+      park('B'); become('A'); await pull(false); }
     // --- restoring a backup on a synced device: unsent entries carry over and still go up
     await pushAll(); backupDB('test: before the yellow');
     SRV.down = true; adv(0.5); click('yBtn'); const unsent = S.events[S.events.length - 1]; await pushAll();

@@ -259,9 +259,15 @@
   .btn.full{width:100%;margin-top:8px}
   .hint{font-size:12px;color:var(--muted);margin-top:8px}
   .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-  .timeline{position:relative;height:50px;border-radius:10px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}
+  .timeline{position:relative;height:56px;border-radius:10px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}
   .seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:10px;white-space:nowrap;overflow:hidden;color:var(--on-fill);font-weight:600}
   .stopseg{background:repeating-linear-gradient(45deg,var(--muted) 0 4px,var(--panel2) 4px 8px)}
+  .timeline .seg[data-st]{cursor:pointer}
+  .stopseg.grab{cursor:ew-resize;touch-action:none;z-index:2;overflow:visible;min-width:6px}
+  .stopseg.grab::before{content:'';position:absolute;top:0;bottom:0;left:-16px;right:-16px}
+  .stopseg.grab::after{content:'';position:absolute;top:10px;bottom:10px;left:50%;width:4px;margin-left:-2px;border-radius:2px;background:var(--text);box-shadow:0 0 0 2px var(--panel2)}
+  .mpill{font-size:11px;font-weight:800;letter-spacing:1px;padding:3px 9px;border-radius:999px;border:1px solid var(--text);color:var(--text)}
+  .tlhint{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0;text-transform:none}
   .closed{position:absolute;top:0;height:5px;background:var(--amber);opacity:.8}
   .now{position:absolute;top:0;bottom:0;width:3px;background:var(--text)}
   .axis{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px}
@@ -276,6 +282,7 @@
   .w-bad{background:color-mix(in srgb,var(--red) 12%,transparent);border:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
   .w-warn{background:color-mix(in srgb,var(--amber) 10%,transparent);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent)}
   .dvrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.dvrow:last-child{border-bottom:0}.dvrow .i{flex:none;width:20px;height:20px;margin-top:1px}.dvrow.ok .i{color:var(--green)}.dvrow.no .i{color:var(--amber)}.dvrow small{display:block;color:var(--muted);margin-top:2px;font-size:13px}.dv-warn{color:var(--amber)}.dv-ok{color:var(--green)}
+  .w-info{background:var(--panel);border:1px solid var(--line)}
   .w-ok{background:color-mix(in srgb,var(--green) 10%,transparent);border:1px solid color-mix(in srgb,var(--green) 35%,transparent)}
   .log{list-style:none;padding:0;margin:0}
   .log li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
@@ -893,10 +900,11 @@
 <!-- ================= PLAN ================= -->
 <section class="tab" id="tab-plan">
   <div class="kpis" id="kpis"></div>
-  <div class="card">
-    <h2>Timeline</h2>
+  <div class="card" data-help="plan_timeline">
+    <h2><span>Timeline</span><span id="tlHead" class="row" style="gap:8px;align-items:center"></span></h2>
     <div class="timeline" id="timeline"></div>
     <div class="axis" id="axis"></div>
+    <div class="hint" id="tlLbl" style="min-height:18px;margin:6px 0 0"></div>
   </div>
   <div id="warnings"></div>
   <div class="card">
@@ -1196,7 +1204,7 @@ function plan(lv){
     di = a.next!=null ? a.next : (di+1)%nd;
   });
   const remMand=Math.max(0,mandCount(R,L)-(['mand','mandfuel'].includes(R.minApplies)?countedStops(lv):lv.stops.length));
-  const Rm=L-t;
+  const Rm=L-t; let t0=t, di0=di;
   if(Rm>0){
     let n=remMand+1; while(n<80 && (Rm-(n-1)*stopCost)/n > cap+1e-9) n++;
     let green=(Rm-(n-1)*stopCost)/n;
@@ -1212,6 +1220,7 @@ function plan(lv){
       if(R2<=0){ const toEmpty=refuel?fuelT/burnOf(d0)*lapOf(d0):Infinity; if(toEmpty>=Rm||Rm-stopCost-1<1){ n=1; first=Rm; } else { n=2; first=Rm-stopCost-1; green=1; } }   // finish on reserve if it truly lasts, else a short stop
       else { let m=Math.max(1,remMand); while(m<80&&(R2-(m-1)*stopCost)/m>cap+1e-9) m++; n=m+1; green=(R2-(m-1)*stopCost)/m; }
     }
+    t0=t; di0=di;   // where the not-yet-run part of the race starts (a manual plan takes over from here)
     // driver rotation that respects rest
     const lastEnd=new Array(nd).fill(-1e9); stints.forEach(s=>{ lastEnd[s.driver]=Math.max(lastEnd[s.driver],s.end); });
     for(let k=0;k<n;k++){
@@ -1223,7 +1232,7 @@ function plan(lv){
       lastEnd[pick]=t+len; t+=len+(k<n-1?stopCost:0); di=(pick+1)%nd;
     }
     // "Favour faster drivers": resize the not-yet-started stints by pace, within each driver's caps
-    if(R.weighting==='pace'){
+    if(R.weighting==='pace'&&!S.manual){
       // includes the stint being driven, so the weighting survives re-planning every tick
       const adj=stints.map((x,i)=>i).filter(i=>!stints[i].locked);
       if(adj.length>1){
@@ -1238,6 +1247,21 @@ function plan(lv){
       }
     }
   }
+  // A manual plan (stops dragged on the timeline, drivers picked per stint) replaces the automatic stints that haven't run.
+  // Its stop times are absolute targets; stops already passed drop out.
+  // Rule breaks aren't silently fixed: the checks below flag them, so the crew sees what the manual plan costs.
+  const manual=!!(S.manual&&Rm>0);
+  if(manual){ const M=S.manual, k=lv.stops.length, tStart=t0, dStart=di0;
+    const ends=M.ends.slice(k).filter(e=>e>tStart+1&&e<L-1).sort((a,b)=>a-b), idx=mid=>S.drivers.findIndex(d=>d.mid===mid);
+    stints.splice(lv.stops.length); let tt=tStart, dn=dStart%nd;
+    ends.concat([L]).forEach((e,j)=>{ let d=j===0?dStart%nd:idx(M.drv[k+j]);   // the stint in the car (or the first) keeps its driver
+      if(d<0) d=dn; const end=Math.max(e,tt+1); stints.push({start:tt,end,driver:d,locked:false}); dn=(d+1)%nd; tt=end+stopCost; });
+    const mandNeed=mandCount(R,L), have=stints.length-1;
+    if(have<mandNeed) W.push(['bad',`Manual plan: ${have} stop${have===1?'':'s'}, but this race needs at least ${mandNeed}.`]);
+    stints.forEach((s,i)=>{ if(!s.locked&&s.end-s.start<5-1e-6&&i<stints.length-1) W.push(['warn',`Manual plan: stint ${i+1} is only ${fmt(s.end-s.start)}.`]);
+      if(!s.locked&&R.mandEvery&&s.end-s.start>R.mandEvery-1+1e-6) W.push(['bad',`Manual plan: stint ${i+1} is ${fmt(s.end-s.start)}; this series needs a stop at least every ${R.mandEvery} min.`]);
+      if(!s.locked&&refuel&&s.end-s.start>rangeOf(s.driver)+1e-6) W.push(['bad',`Manual plan: stint ${i+1} is longer than ${esc((S.drivers[s.driver]||{}).name||'the driver')}’s fuel range (${fmt(rangeOf(s.driver))}).`]); });
+    W.unshift(['info','Manual plan: stops and drivers as you set them. “Automatic” on the timeline goes back to the planner’s plan.']); }
   let fuel=C.cap, laps=0;
   stints.forEach((s,i)=>{
     s.dur=s.end-s.start; s.laps=s.dur/lapOf(s.driver); laps+=s.laps;
@@ -1275,7 +1299,9 @@ function plan(lv){
   if(meas) W.push(['ok',`Measured burn ${Math.round(meas*1000)/1000} ${C.unit}/lap over ${mb.n} full-to-full stint${mb.n===1?'':'s'} (your estimate ${C.burn}).`]);
   W.push(['ok',`Fuel planned at ${Math.round(burn*1000)/1000} ${C.unit}/lap: ${burnBasis}. ${fillFull?'Every fuel stop fills to full.':'Fuel stops pour only what the next stint needs.'}`]);
   if(!W.some(w=>w[0]==='bad')) W.unshift(['ok',`Plan is legal: ${stints.length-1} stops. Stints are limited by ${capWhy}.`]);
-  return {lapOf,burnOf,stints,W,L,lap,laps,stopCost,stopDur,refuel,fuelRangeMin,lastStart,burn,meas,mb,burnBasis,fillFull};
+  // limits for editing one stint by hand: [minutes, why]
+  const capOf=d=>[[refuel?rangeOf(d):Infinity,'fuel range'],[(S.drivers[d]||{}).max||Infinity,'driver max'],[R.maxStint||Infinity,'series max'],[R.mandEvery?R.mandEvery-1:Infinity,'stop every '+R.mandEvery+' min']].reduce((a,b)=>b[0]<a[0]?b:a);
+  return {lapOf,burnOf,stints,W,L,lap,laps,stopCost,stopDur,refuel,fuelRangeMin,lastStart,burn,meas,mb,burnBasis,fillFull,manual,capOf,cap};
 }
 
 /* ================= live helpers ================= */
@@ -1342,7 +1368,7 @@ function planSummaries(){ const R=S.race, C=S.car, rs=$('raceRulesSum'), cs=$('c
   const meas=P&&!P.err&&P.meas&&C.useMeasured;
   cs.textContent=`${C.cap} ${C.unit} tank · ${meas?'measured '+Math.round(P.meas*1000)/1000:C.burn} ${C.unit}/lap · ${C.lap||'?'} lap time · ${C.fill==='need'?'only what’s needed':'fill to full'} · +${C.margin||0}% margin`;
   if(P&&P.err&&/lap time/i.test(P.err)) $('carDet').open=true; }
-function renderPlan(P,lv){ planSummaries();
+function renderPlan(P,lv){ if(PLAN_DRAG) return; planSummaries();
   if(P.err){ $('warnings').innerHTML=`<div class="w w-bad">${P.err}</div>`; $('plan').innerHTML=''; $('timeline').innerHTML=''; $('kpis').innerHTML=''; return; }
   const {stints,W,L,laps,stopDur,refuel,fuelRangeMin}=P;
   const add=stints.reduce((a,s)=>a+(s.stop?s.stop.add:0),0);
@@ -1352,20 +1378,70 @@ function renderPlan(P,lv){ planSummaries();
   let tl='';
   if(S.race.earliest) tl+=`<div class="closed" style="left:0;width:${pct(S.race.earliest)}"></div>`;
   if(S.race.latest) tl+=`<div class="closed" style="left:${pct(L-S.race.latest)};width:${pct(S.race.latest)}"></div>`;
-  stints.forEach(s=>{ tl+=`<div class="seg" style="left:${pct(s.start)};width:calc(${pct(s.end)} - ${pct(s.start)});background:${dcol(s.driver)};opacity:${s.locked?.5:1}">${esc((S.drivers[s.driver]?.name||'').split(' ').pop())}</div>`;
-    if(s.stop) tl+=`<div class="seg stopseg" style="left:${pct(s.stop.in)};width:calc(${pct(s.stop.out)} - ${pct(s.stop.in)})"></div>`; });
+  stints.forEach((s,i)=>{ tl+=`<div class="seg" data-st="${i}" style="left:${pct(s.start)};width:calc(${pct(s.end)} - ${pct(s.start)});background:${dcol(s.driver)};opacity:${s.locked?.5:1}">${esc((S.drivers[s.driver]?.name||'').split(' ').pop())}</div>`;
+    if(s.stop) tl+=`<div class="seg stopseg${stopEditable(P,i,lv)?' grab':''}" data-stop="${i}" style="left:${pct(s.stop.in)};width:calc(${pct(s.stop.out)} - ${pct(s.stop.in)})"></div>`; });
   if(lv.started) tl+=`<div class="now" style="left:${pct(lv.now)}"></div>`;
   $('timeline').innerHTML=tl;
+  $('tlHead').innerHTML=P.manual?`<span class="mpill">MANUAL</span>${canEditPlan()?'<button class="mini" id="planAuto">Automatic</button>':''}`:(canEditPlan()?'<span class="tlhint">drag a stop · tap a stint</span>':'');
+  if($('planAuto')) $('planAuto').onclick=()=>{ setManual(null); toast2('Back to the automatic plan'); };
   $('axis').innerHTML=[0,.25,.5,.75,1].map(f=>`<span>${clockAt(L*f)}</span>`).join('');
   $('warnings').innerHTML=W.map(([k,m])=>`<div class="w w-${k}">${m}</div>`).join('');
   const ci=curIdx(P);
   let h=`<tr><th>#</th><th class="l">Driver</th><th>Out</th><th>In</th><th>Length</th><th>Laps</th><th>Fuel left</th></tr>`;
   stints.forEach((s,i)=>{
     const cur=lv.started&&!lv.finished&&!lv.inPit&&i===ci;
-    h+=`<tr class="${cur?'cur':''}"><td>${i+1}${s.locked?' ✓':''}</td><td class="l"><span class="dot" style="background:${dcol(s.driver)}"></span>${esc(S.drivers[s.driver]?.name||'?')}</td><td>${clockAt(s.start)}<br><span style="color:var(--muted);font-size:11px">${fmt(s.start)}</span></td><td>${clockAt(s.end)}<br><span style="color:var(--muted);font-size:11px">${fmt(s.end)}</span></td><td>${fmt(s.dur)}</td><td>${r1(s.laps)}</td><td>${r1(s.fuelEnd)}</td></tr>`;
+    h+=`<tr class="${cur?'cur':''}" data-st="${i}"${canEditPlan()?' style="cursor:pointer"':''}><td>${i+1}${s.locked?' ✓':''}</td><td class="l"><span class="dot" style="background:${dcol(s.driver)}"></span>${esc(S.drivers[s.driver]?.name||'?')}</td><td>${clockAt(s.start)}<br><span style="color:var(--muted);font-size:11px">${fmt(s.start)}</span></td><td>${clockAt(s.end)}<br><span style="color:var(--muted);font-size:11px">${fmt(s.end)}</span></td><td>${fmt(s.dur)}</td><td>${r1(s.laps)}</td><td>${r1(s.fuelEnd)}</td></tr>`;
     if(s.stop) h+=`<tr class="stoprow"><td></td><td class="l" colspan="6">${ic((KINDS[s.stop.kind]||KINDS.fuel).ic)} Stop ${i+1} at ${clockAt(s.stop.in)}${s.stop.kind==='fuel'?` · hold ≥ ${fmt(S.race.minStop)}${refuel?` · ${r1(s.stop.add)} ${S.car.unit} (${s.stop.jugs} jug${s.stop.jugs===1?'':'s'})`:''}`:''}</td></tr>`;
   });
   $('plan').innerHTML=h;
+  $('plan').querySelectorAll('tr[data-st]').forEach(r=>r.onclick=()=>{ if(!HELP_ON) stintSheet(+r.dataset.st); });
+}
+/* ---- editing the plan by hand: drag a stop on the timeline, tap a stint (or a table row) for its driver and stop time */
+let PLAN_DRAG=null, PLAN_JUST=false;
+const canEditPlan=()=>!!DB&&canPlan()&&!SIM.on;
+function manualFromPlan(P){ return {ends:P.stints.slice(0,-1).map(s=>Math.round(s.end*10)/10),drv:P.stints.map(s=>(S.drivers[s.driver]||{}).mid||'')}; }
+function setManual(m){ S.manual=m; save(); pushSoon(); const lv=live(); P=plan(lv); renderPlan(P,lv); update(); }
+function editPlan(fn){ const lv=live(); P=plan(lv); if(!P||P.err) return; const m=manualFromPlan(P); fn(m); m.ends=m.ends.map(x=>Math.round(x*10)/10); setManual(m); }
+const stopEditable=(P,i,lv)=>canEditPlan()&&i<P.stints.length-1&&!P.stints[i].locked&&P.stints[i].end>(lv.started?lv.now:-1);
+function stopBounds(P,i,lv){ const st=P.stints, s=st[i], n=st[i+1], gap=n.start-s.end, cs=P.capOf(s.driver), cn=P.capOf(n.driver);
+  let lo=Math.max(s.start+5,n.end-gap-cn[0]), hi=Math.min(s.start+cs[0],n.end-gap-5), why=s.start+cs[0]<=n.end-gap-5?cs[1]:'next stint';
+  const loWhy=n.end-gap-cn[0]>s.start+5?'next stint '+cn[1]:'';
+  if(lv.started&&!lv.finished) lo=Math.max(lo,lv.now+1);
+  if(lo>hi){ lo=Math.max(s.start+5,lv.started?lv.now+1:0); hi=n.end-gap-5; why=''; }
+  lo=Math.min(lo,s.end); hi=Math.max(hi,s.end);   // a plan that already breaks a rule: never jump the stop the wrong way
+  return {lo,hi,why,loWhy,gap}; }
+function dragPreview(d){ const st=P.stints, s=st[d.i], n=st[d.i+1], pct=x=>(Math.max(0,Math.min(d.L,x))/d.L*100)+'%', tl=$('timeline'), ns=d.end+d.b.gap;
+  const a=tl.querySelector(`[data-st="${d.i}"]`), b=tl.querySelector(`[data-st="${d.i+1}"]`), h=tl.querySelector(`[data-stop="${d.i}"]`);
+  if(a) a.style.width=`calc(${pct(d.end)} - ${pct(s.start)})`; if(h) h.style.left=pct(d.end); if(b){ b.style.left=pct(ns); b.style.width=`calc(${pct(n.end)} - ${pct(ns)})`; }
+  const nm=k=>(S.drivers[k]||{}).name||'';
+  $('tlLbl').textContent=`Stop ${d.i+1} at ${clockAt(d.end)} · ${nm(s.driver)} ${fmt(d.end-s.start)} · ${nm(n.driver)} ${fmt(n.end-ns)}`+(d.end>=Math.floor(d.b.hi)&&d.b.why?` · limit: ${d.b.why}`:d.end<=Math.ceil(d.b.lo)&&d.b.loWhy?` · limit: ${d.b.loWhy}`:''); }
+(function(){ const tl=$('timeline'); if(!tl) return;
+  tl.addEventListener('pointerdown',e=>{ const h=e.target.closest('[data-stop].grab'); if(!h||HELP_ON||!P||P.err) return; const lv=live(), i=+h.dataset.stop; if(!stopEditable(P,i,lv)) return;
+    PLAN_DRAG={i,x0:e.clientX,end0:P.stints[i].end,end:P.stints[i].end,b:stopBounds(P,i,lv),w:tl.getBoundingClientRect().width,L:P.L,moved:false}; try{ h.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); });
+  tl.addEventListener('pointermove',e=>{ const d=PLAN_DRAG; if(!d) return; const dx=e.clientX-d.x0; if(Math.abs(dx)>4) d.moved=true; if(!d.moved) return;
+    d.end=Math.max(Math.ceil(d.b.lo),Math.min(Math.floor(d.b.hi),Math.round(d.end0+dx/d.w*d.L))); dragPreview(d); });
+  tl.addEventListener('pointerup',()=>{ const d=PLAN_DRAG; if(!d) return; PLAN_DRAG=null; if(!d.moved) return; PLAN_JUST=true; setTimeout(()=>{ PLAN_JUST=false; },400);   /* the click a browser sends after the release isn't a tap */
+    editPlan(m=>{ m.ends[d.i]=d.end; }); $('tlLbl').textContent=''; toast2(`Stop ${d.i+1} moved to ${clockAt(d.end)}`); });
+  tl.addEventListener('pointercancel',()=>{ PLAN_DRAG=null; if(P) renderPlan(P,live()); });
+  tl.addEventListener('click',e=>{ const t=e.target.closest('[data-stop],[data-st]'); const just=PLAN_JUST; PLAN_JUST=false; if(!t||HELP_ON||!P||P.err) return; if(just&&t.dataset.stop!=null) return;   /* the click after a drag lands on the handle */ stintSheet(+(t.dataset.stop??t.dataset.st)); });
+})();
+function stintSheet(i){ const lv=live(); P=plan(lv); if(!P||P.err) return; const st=P.stints, s=st[i]; if(!s) return;
+  const last=i===st.length-1, ci=curIdx(P), live_=lv.started&&!lv.finished, ed=canEditPlan();
+  const canD=ed&&!s.locked&&!(live_&&i===ci)&&!(i===0&&lv.started), canStop=!last&&stopEditable(P,i,lv), b=!last?stopBounds(P,i,lv):null, cap=P.capOf(s.driver);
+  openSheet(`Stint ${i+1} · ${clockAt(s.start)}–${clockAt(s.end)}`,
+    `<div class="sub" style="margin:0 0 10px">${fmt(s.end-s.start)} long · limit ${fmt(cap[0])} (${cap[1]})${s.locked?' · already driven':live_&&i===ci?' · in the car now':''}</div>`+
+    `<div class="sub" style="margin:0 0 6px">Driver</div><div class="pick" id="ssDrv">${S.drivers.map((d,k)=>`<button class="${k===s.driver?'sel':''}" style="--c:${dcol(k)}" data-k="${k}" ${canD?'':'disabled'}>${esc(d.name)}</button>`).join('')}</div>`+
+    (last?'':`<div class="sub" style="margin:14px 0 6px">Pit stop at</div><div class="stepper" id="ssStop"><button class="stp" data-d="-5" ${canStop?'':'disabled'} aria-label="5 minutes earlier">−5</button><div class="sv"><b>${clockAt(s.end)}</b><small>${canStop?`between ${clockAt(Math.ceil(b.lo))} and ${clockAt(Math.floor(b.hi))}`:'can’t move now'}</small></div><button class="stp" data-d="5" ${canStop?'':'disabled'} aria-label="5 minutes later">+5</button></div>`)+
+    `<div class="hint">${ed?'Changes make this a manual plan; “Automatic” goes back to the planner. Rule breaks show as warnings under the timeline.':'The owner or pit wall plans the race.'}</div>`,
+    [...(ed&&!s.locked&&!(live_&&i<ci)&&s.end-s.start>=10?[{label:'Split',fn:()=>{ editPlan(m=>{ m.ends.splice(i,0,Math.round((Math.max(s.start,live_?lv.now:0)+s.end)/2)); m.drv.splice(i+1,0,(S.drivers[(s.driver+1)%S.drivers.length]||{}).mid||''); }); stintSheet(i); }}]:[]),
+     ...(canStop?[{label:'Remove stop',cls:'dng',fn:()=>{ editPlan(m=>{ m.ends.splice(i,1); m.drv.splice(i+1,1); }); stintSheet(i); }}]:[]),
+     ...(P.manual&&ed?[{label:'Automatic',fn:()=>{ setManual(null); closeSheet(); toast2('Back to the automatic plan'); }}]:[]),
+     {label:'Done',cls:'pri',fn:closeSheet}]);
+  $('ssDrv').querySelectorAll('[data-k]').forEach(bt=>bt.onclick=()=>{ const k=+bt.dataset.k; if(k===s.driver) return;
+    if(i===0&&!lv.started){ const mid=S.drivers[k].mid; editPlan(m=>{ m.drv[0]=mid; }); const d=S.drivers.splice(k,1)[0]; S.drivers.unshift(d); if(S.manual) S.manual.drv[0]=mid; setManual(S.manual); }   // the first driver leads the rotation
+    else editPlan(m=>{ m.drv[i]=S.drivers[k].mid; });
+    stintSheet(i); });
+  if($('ssStop')) $('ssStop').querySelectorAll('[data-d]').forEach(bt=>bt.onclick=()=>{ const v=Math.round(Math.max(b.lo,Math.min(b.hi,s.end+ +bt.dataset.d))*10)/10; if(Math.abs(v-s.end)<0.05){ toast2(b.why&&+bt.dataset.d>0?'Limit: '+b.why:'Can’t move it further'); return; } editPlan(m=>{ m.ends[i]=v; }); stintSheet(i); });
 }
 
 /* ================= render: race tab ================= */
@@ -1918,6 +1994,7 @@ function normalizeDB(db){
     r.drivers=(Array.isArray(r.drivers)?r.drivers:[]).filter(d=>d&&typeof d==='object'&&typeof d.mid==='string').map(d=>({mid:d.mid,max:nonneg(d.max,120)}));
     if(!['planned','live','done'].includes(r.status)) r.status='planned'; r.copy=r.copy===true; r.abandoned=r.abandoned===true; r.anchor=r.anchor===true;
     r.notes=str(r.notes,4000);
+    if(r.manual&&typeof r.manual==='object'&&Array.isArray(r.manual.ends)&&Array.isArray(r.manual.drv)){ r.manual={ends:r.manual.ends.map(Number).filter(x=>isFinite(x)&&x>=0).slice(0,80).sort((a,b)=>a-b),drv:r.manual.drv.filter(x=>typeof x==='string').slice(0,81)}; } else delete r.manual;
     if(r.sid!==undefined&&!(typeof r.sid==='string'&&/^[0-9a-f-]{36}$/i.test(r.sid))) delete r.sid;
     r.voids=Array.isArray(r.voids)?r.voids.filter(x=>typeof x==='string').slice(-2000):[];
     r.outbox=Array.isArray(r.outbox)?r.outbox.filter(o=>o&&(o.op==='ins'||o.op==='void')&&typeof o.id==='string').map(o=>o.op==='void'?{op:'void',id:o.id,target:String(o.target||''),t:+o.t||0}:{op:'ins',id:o.id}):[];
@@ -1942,18 +2019,18 @@ function dbFromS(s,teamName){
 }
 function hydrateFrom(r){   // read-only S for any race (Home, debrief); doesn't touch DB
   const car=carById(r.carId)||DB.team.cars[0], rules=Object.assign(clone(DEFAULT.race),clone((SERIES[r.series]||SERIES.luckydog).race),clone(r.rules));
-  return {series:r.series||'luckydog',race:rules,car:Object.assign(clone(DEFAULT.car),clone(car)),drivers:r.drivers.filter(d=>member(d.mid)).map(d=>{ const m=member(d.mid); return {mid:d.mid,name:m.name,color:m.color,max:d.max,pace:m.pace,cons:m.cons,ff:m.ff,fade:m.fade}; }),events:clone(r.events||[])};
+  return {series:r.series||'luckydog',race:rules,car:Object.assign(clone(DEFAULT.car),clone(car)),drivers:r.drivers.filter(d=>member(d.mid)).map(d=>{ const m=member(d.mid); return {mid:d.mid,name:m.name,color:m.color,max:d.max,pace:m.pace,cons:m.cons,ff:m.ff,fade:m.fade}; }),events:clone(r.events||[]),manual:r.manual?clone(r.manual):null};
 }
 function withRace(r,fn){ const keep={S,P,pend}; try{ S=hydrateFrom(r); return fn(); } finally{ S=keep.S; P=keep.P; pend=keep.pend; } }
 function hydrate(){
   const r=activeRace(); if(!r) return;
   const car=carById(r.carId)||DB.team.cars[0]; r.carId=car.id;
   r.rules=Object.assign(clone(DEFAULT.race),clone((SERIES[r.series]||SERIES.luckydog).race),r.rules); CAR_FIELDS.forEach(f=>{ if(car[f]===undefined) car[f]=DEFAULT.car[f]; });
-  S={series:r.series||'luckydog',race:r.rules,car,drivers:r.drivers.filter(d=>member(d.mid)).map(d=>{ const m=member(d.mid); return {mid:d.mid,name:m.name,color:m.color,max:d.max,pace:m.pace,cons:m.cons,ff:m.ff,fade:m.fade}; }),events:r.events||[]};
+  S={series:r.series||'luckydog',race:r.rules,car,drivers:r.drivers.filter(d=>member(d.mid)).map(d=>{ const m=member(d.mid); return {mid:d.mid,name:m.name,color:m.color,max:d.max,pace:m.pace,cons:m.cons,ff:m.ff,fade:m.fade}; }),events:r.events||[],manual:r.manual||null};
 }
 function syncSToDB(){
   const r=activeRace(); if(!r||!S) return;
-  r.series=S.series; r.rules=S.race; r.events=S.events; r.drivers=S.drivers.map(d=>({mid:d.mid,max:d.max}));
+  r.series=S.series; r.rules=S.race; r.events=S.events; r.drivers=S.drivers.map(d=>({mid:d.mid,max:d.max})); if(S.manual) r.manual=S.manual; else delete r.manual;
   const car=carById(r.carId); if(car&&car!==S.car) Object.assign(car,S.car);
   if(r.status!=='done') r.status=S.events.some(e=>e.type==='green')?'live':'planned';
 }
@@ -2092,7 +2169,7 @@ function finishOnboarding(){
   const rules=Object.assign(clone(DEFAULT.race),SERIES[ONB.series].race||{},{name:'Race 1'});
   const r=newRaceObj({series:ONB.series,rules,carId:car.id,drivers:members.filter(m=>isDriverRole(m.role)).map(m=>({mid:m.id,max:m.maxStint}))});
   DB={v:2,team:{id:uid(),name:ONB.name,series:ONB.series,members,cars:[car]},races:[r],activeRaceId:r.id,ledger:{items:[],voids:[],outbox:[]}};
-  ONB=null; closeSheet(); hydrate(); dbSave(); bind(); update(); show('team');
+  ONB=null; closeSheet(); hydrate(); dbSave(); bind(); update(); go('home');
 }
 
 /* ================= team tab ================= */
@@ -2822,6 +2899,7 @@ const HELP={
   money_bal:{t:'Balances',read:'Paid = what someone spent for the team; share = their part of the costs. A + means the team owes them; a − means they owe.',means:'“Settle up” lists the fewest payments that make everyone square.',can:'Tap Paid when a settle-up payment happens: it’s recorded and both balances move.',cant:'Balances cover everything logged, whatever the Show filter says.'},
   money_totals:{t:'Spending',read:'The total and the split by category for what you’ve chosen to show: the whole season, team costs, one race or one car.',means:'A car includes its own costs plus the costs of races it ran.',can:'Pick a race to see each person’s share of that weekend.',cant:'Amounts are in one currency (set the symbol in “How costs are split”).'},
   money_rule:{t:'How costs are split',read:'Equally, by seat time (minutes in the car), or fixed shares (e.g. the car owner 50%, two renters 25% each).',means:'Most specific wins: an expense’s own choice, then the race’s rule, then the team rule, then equally.',can:'Set a team default, give one race its own rule (e.g. split this weekend by seat time), or choose per expense.',cant:'Seat time counts once the race is finished; until then those costs split equally.'},
+  plan_timeline:{t:'Timeline',read:'The race from green to flag: each driver’s stint in their colour, pit stops striped.',means:'The planner spaces the stops within the rules. Drag a stop’s handle to move it (it stops at the limits: max stint, fuel range, the mandatory stop), or tap a stint to pick its driver, nudge its stop by 5 minutes, split it or remove a stop. That makes it a manual plan.',can:'“Automatic” goes back to the planner’s plan. During the race your stop times stay as targets; stops already made are fixed.',cant:'Rule breaks aren’t silently fixed: they show as warnings under the timeline.'},
   home_device:{t:'This device',read:'Checks this phone or iPad can run the race with no signal: the app saved for offline use, opened from the home-screen icon (iPhone), sound alerts on, and synced with the team.',means:'Amber items need fixing before you lose signal at the track. On iPhone the home-screen icon and Safari keep separate data, so always use the same one.',can:'Follow the hint under each amber item.'},
   home_prep:{t:'Prep checklist',read:'What to bring and know, worked out from this race’s plan: fuel for the day, the first driver and rotation, stops and minimum stop time.',means:'Fuel assumes a full tank at the start plus every planned fill.',can:'Tick items off; ticks are saved with the race.',cant:'It can’t know the event supplementals: read them, they override the rulebook.'},
   home_last:{t:'Last race',read:'Your most recent finished race: laps, stops and the fuel burn measured that day.',means:'',can:'Open its full debrief.',cant:''},
@@ -2926,7 +3004,7 @@ function replaceEvent(ref,nw){ const cur=findEvent(ref); if(!cur) return null; c
 const evPayload=e=>{ const p={}; ['on','driver','kind','fuel','full','stopLen'].forEach(k=>{ if(e[k]!==undefined) p[k]=e[k]; }); return p; };
 const toRow=(e,r)=>({id:e.id,race_id:r.sid,team_id:DB.team.sid,t:Math.round(e.t),type:e.type,payload:evPayload(e),device:DEVICE});
 const fromRow=row=>cleanEvents([Object.assign({},row.payload||{},{id:row.id,t:+row.t,type:row.type})])[0];
-const raceSettings=r=>{ const o={}; ['id','series','rules','carId','drivers','status','summary','date','notes','prep','planAtGreen','created','copy','abandoned','anchor'].forEach(k=>{ if(r[k]!==undefined) o[k]=r[k]; }); return o; };
+const raceSettings=r=>{ const o={}; ['id','series','rules','carId','drivers','status','summary','date','notes','prep','planAtGreen','created','copy','abandoned','anchor','manual'].forEach(k=>{ if(r[k]!==undefined) o[k]=r[k]; }); return o; };
 const settingsKey=r=>{ const o=raceSettings(r); delete o.status; delete o.planAtGreen; return o; };   // derived/local fields aren't plan edits
 const docOf=T=>({name:T.name,series:T.series,members:T.members,cars:T.cars,presets:T.presets||[],presetDel:T.presetDel||[],exampleProfiles:!!T.exampleProfiles});
 const teamDoc=()=>docOf(DB.team);
@@ -3066,7 +3144,7 @@ async function pull(full){ const sb=sbClient(); if(!sb||!SYNC.user||!teamOnline(
     races.forEach(row=>{ let r=DB.races.find(x=>x.sid===row.id); const st=row.settings||{};
       if(!r){ r=Object.assign(newRaceObj({}),st,{id:st.id||uid(),sid:row.id,events:[],outbox:[],voids:[]}); DB.races.push(r); r.settingsHash=hashOf(settingsKey(r)); r.isNew=false; return; }
       const dirty=hashOf(settingsKey(r))!==r.settingsHash;
-      if(full||!dirty||!canPlan()){ const keep={id:r.id,planAtGreen:r.planAtGreen}; Object.assign(r,st,{id:keep.id}); if(!r.planAtGreen&&keep.planAtGreen) r.planAtGreen=keep.planAtGreen; r.settingsHash=hashOf(settingsKey(r)); }
+      if(full||!dirty||!canPlan()){ const keep={id:r.id,planAtGreen:r.planAtGreen}; Object.assign(r,st,{id:keep.id}); if(!st.manual) delete r.manual; if(!r.planAtGreen&&keep.planAtGreen) r.planAtGreen=keep.planAtGreen; r.settingsHash=hashOf(settingsKey(r)); }
       // else: our unsent plan edits stay dirty and go up on the next push
       r.isNew=false; });
     DB.races.filter(r=>r.sid).forEach(r=>mergeEvents(r,evs.filter(x=>x.race_id===r.sid)));
@@ -3082,7 +3160,7 @@ function applyRemoteEvent(row){ if(!teamOnline()||SIM.on) return; const r=DB.rac
 function applyRemoteRace(row){ if(!teamOnline()||SIM.on||!row) return; let r=DB.races.find(x=>x.sid===row.id); syncSToDB();
   if(!r){ r=Object.assign(newRaceObj({}),row.settings||{},{sid:row.id,events:[],outbox:[],voids:[]}); DB.races.push(r); }
   else{ if(canPlan()&&hashOf(settingsKey(r))!==r.settingsHash) return;    // we have unsent edits; ours go up next
-    const keep={id:r.id,planAtGreen:r.planAtGreen}; Object.assign(r,row.settings||{},{id:keep.id}); if(!r.planAtGreen&&keep.planAtGreen) r.planAtGreen=keep.planAtGreen; }
+    const keep={id:r.id,planAtGreen:r.planAtGreen}; Object.assign(r,row.settings||{},{id:keep.id}); if(!(row.settings||{}).manual) delete r.manual; if(!r.planAtGreen&&keep.planAtGreen) r.planAtGreen=keep.planAtGreen; }
   r.settingsHash=hashOf(settingsKey(r)); const n=normalizeDB(DB); if(n) DB=n; if(r.id===DB.activeRaceId){ hydrate(); bind(); } store.set('pitdog_db',JSON.stringify(DB)); update(); }
 function applyRemoteTeam(row){ if(!teamOnline()||SIM.on||!row) return; if(canPlan()&&hashOf(teamDoc())!==DB.team.docHash){ mergePresets(row.doc||{}); return; } const d=row.doc||{};
   DB.team.name=row.name; if(d.members){ Object.assign(DB.team,{series:d.series||DB.team.series,members:d.members,cars:d.cars&&d.cars.length?d.cars:DB.team.cars,presets:Array.isArray(d.presets)?d.presets:(DB.team.presets||[]),presetDel:Array.isArray(d.presetDel)?d.presetDel:(DB.team.presetDel||[])}); }

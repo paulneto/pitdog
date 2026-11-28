@@ -96,7 +96,23 @@ and the browser's file picker on import (the test hands the chosen file to the a
 Each walkthrough is also an automated test that taps through the app the way a person would. A step fails if the button
 isn't on screen, is covered or is disabled, so a dead end shows up as a failing test.
 
-## 1. A whole race day on a phone
+### A7. Adjust the plan by hand
+**Who / goal:** the team owner fine-tuning the stints the night before (or the pit wall during the race).
+1. Tap **Plan**. The timeline says "drag a stop · tap a stint".
+2. Drag a pit stop's handle left or right: both stints change length, and a label shows the stop time. It stops at the
+   limit (max stint, fuel range, the mandatory stop) and says which.
+3. Tap a stint (or its row in the stint table): pick its **Driver**, move its stop with **−5 / +5**, **Split** it in two
+   or **Remove stop**. The timeline now says **MANUAL**.
+4. Anything that breaks a rule shows as a warning under the timeline; it isn't silently fixed.
+5. Tap **Automatic** to go back to the planner's plan.
+
+**Expected:** the manual plan is saved and shared with the team; on race day its stop times are the targets, and stops
+already made stay fixed.
+**Test:** `tests/e2e/scenarios/wt-a-plan-edit.js`
+
+## B. Race day
+
+### B1. A whole race day on a phone
 **Who / goal:** the crew member holding the pit-wall phone runs a Lucky Dog day from green flag to debrief.
 
 1. On the race screen, tap **GREEN FLAG** at the start. The big number counts down to the first stop.
@@ -118,7 +134,7 @@ isn't on screen, is covered or is disabled, so a dead end shows up as a failing 
 **Expected:** every stop, flag and driver change is logged as tapped. The fix changes the logged fuel. The debrief shows the stops table and the plan at the green against what happened.
 **Test:** `tests/e2e/scenarios/wt-b-phone-race-day.js`
 
-## 2. Race day on the iPad command center
+### B2. Race day on the iPad command center
 **Who / goal:** the pit-wall lead runs the race from an iPad in landscape (1180×820).
 
 1. Tap **GREEN FLAG**.
@@ -136,7 +152,7 @@ isn't on screen, is covered or is disabled, so a dead end shows up as a failing 
 **Expected:** the command center drives the race exactly like the phone. The skin changes, and leaving and coming back keeps the race state.
 **Test:** `tests/e2e/scenarios/wt-b-ipad-command-center.js`
 
-## 3. A phone on its side
+### B3. A phone on its side
 **Who / goal:** a crew member props the phone sideways (about 844×390).
 
 1. Tap **GREEN FLAG**. The countdown, the big button and **YELLOW**, **RED** and **UNDO** are all on screen.
@@ -149,7 +165,7 @@ isn't on screen, is covered or is disabled, so a dead end shows up as a failing 
 **Expected:** no command center on a phone. The race controls stay on screen in landscape, and other tabs use the full width.
 **Test:** `tests/e2e/scenarios/wt-b-phone-landscape.js`
 
-## 4. The command center on an iPad in portrait
+### B4. The command center on an iPad in portrait
 **Who / goal:** the pit wall stands the iPad upright (820×1180).
 
 1. Tap **GREEN FLAG**, then **PIT IN** when the car comes in.
@@ -159,7 +175,7 @@ isn't on screen, is covered or is disabled, so a dead end shows up as a failing 
 **Expected:** Luc is logged as going out, and the next-stops list shows the plan.
 **Test:** `tests/e2e/scenarios/wt-b-ipad-portrait.js`
 
-## 5. Pit board, help mode and the race menu
+### B5. Pit board, help mode and the race menu
 **Who / goal:** a crew member signals the driver, a new crew member learns the screen, and the race lead ends the race early.
 
 1. Tap **PIT BOARD**. It suggests **BOX +N** laps and who's next.
@@ -176,7 +192,7 @@ isn't on screen, is covered or is disabled, so a dead end shows up as a failing 
 **Test:** `tests/e2e/scenarios/wt-b-pit-board-help.js`
 **Known issue:** on a phone the help card opens over the bottom buttons, covering **YELLOW**, **RED** and **UNDO**. You have to close the card (**✕**) before you can tap the next thing you want explained.
 
-## 6. The phone reloads mid-race
+### B6. The phone reloads mid-race
 **Who / goal:** a crew member's phone sleeps, restarts or updates during a stop.
 
 1. Log the green, a stop (Marco out) and PIT IN for stop 2.
@@ -188,7 +204,7 @@ isn't on screen, is covered or is disabled, so a dead end shows up as a failing 
 **Expected:** nothing is lost or reset by closing the app at any point in the race.
 **Test:** `tests/e2e/scenarios/wt-b-reload-midrace.js`
 
-## Team, money, sync and device data
+## C. Team, money, sync and device data
 
 Each use case below is walked through in a test by tapping only what's on screen. If a step has no visible way forward, the test fails.
 
