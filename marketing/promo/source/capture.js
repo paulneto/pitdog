@@ -4,7 +4,7 @@ const PH = [430, 900], IP = [1180, 820];
 const SETUP = () => {
   const s = clone(DEFAULT);
   s.drivers = [{ name: 'Maya', max: 120 }, { name: 'Luc', max: 120 }, { name: 'Marco', max: 120 }, { name: 'Sam', max: 120 }];
-  s.race.track = 'glen'; s.race.name = 'Saturday';
+  s.race.track = 'glen'; s.race.name = 'Saturday'; s.race.end = '16:00';   // 6 h: four drivers come out equal
   adoptS(s, 'Dawg Days Racing'); TAP_AT = 0;
   DB.team.cars[0].name = '#47 E36'; dbSave();
   const ll = trackLL(); const day = new Date(Date.now()).toISOString().slice(0, 10);
@@ -62,7 +62,7 @@ scenes.pitboard = async b => {
 
 scenes.cc = async b => {
   const p = await openApp(b, ...IP, 2, { pitdog_view: 'cc' }); await p.evaluate(SETUP); const r = new Rec(p, 'cc');
-  await r.ev(() => { A(2); TAPQ('#ccGo'); A(48); });
+  await r.ev(() => { A(2); TAPQ('#ccGo'); A(Math.max(1, P.stints[0].end - live().now - 22)); });   // 22 min before the first planned stop
   for (let k = 0; k < 90; k++) { await r.ev(() => A(12 / 60)); if (k === 45) await r.tap(() => TAPQ('#ccY')); await r.frame(); }
   const al = await r.ev(() => document.getElementById('ccTopAlert').innerText); console.log('alert under yellow:', al);
   await r.frame(6); await r.tap(() => TAPQ('#ccGo')); await r.frame(4);   // PIT IN under the yellow
@@ -80,7 +80,7 @@ scenes.cc = async b => {
   await p.evaluate(() => setSkin('night')); s.done({ skins: ks });
 };
 const syncScript = async (p, name) => { await p.evaluate(SETUP); const r = new Rec(p, name);
-  await r.ev(() => { if (!document.body.classList.contains('cc-on')) go('race'); A(2); TAPQ(document.body.classList.contains('cc-on') ? '#ccGo' : '#bigBtn'); A(38); });
+  await r.ev(() => { if (!document.body.classList.contains('cc-on')) go('race'); A(2); TAPQ(document.body.classList.contains('cc-on') ? '#ccGo' : '#bigBtn'); A((P.stints[0].end - live().now) * 0.4); });   // mid-stint
   for (let k = 0; k < 75; k++) { await r.ev(() => A(2 / 60)); await r.frame(); } r.done(); };
 scenes.sync = async b => {
   await syncScript(await openApp(b, ...PH), 'syncphone');
