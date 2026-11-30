@@ -8,7 +8,7 @@ __run(() => {
   expect(txt('statusPill') === 'ON TRACK', 'on track after green');
   expect(txt('raceClock') === '0:00:30', 'race clock runs from scheduled 10:00, not the tap: ' + txt('raceClock'));
   expect(/^Next stop in$/i.test(txt('nextStopL')) && /^\d+(:\d\d)+$/.test(txt("nextStop")) && /then Luc/.test(txt('heroSub')), 'hero shows the next-stop countdown and who goes out: ' + txt('nextStop') + ' ' + txt('heroSub'));
-  adv(70);
+  adv(P.stints[curIdx(P)].end - live().now - 9);   // 9 min before the planned stop (equal seat time sets the stint length)
   expect(document.querySelectorAll('#banners .strip').length === 1, 'one status strip, not stacked banners');
   expect(/On deck: Luc/.test(txt('banners')), 'on-deck alert for next driver: ' + txt('banners'));
   adv(9);

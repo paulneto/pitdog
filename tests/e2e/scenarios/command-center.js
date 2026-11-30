@@ -10,7 +10,7 @@ __run(() => {
   click('ccY'); expect(/YELLOW/.test(txt('ccFlag')), 'yellow flag bar');
   expect(!$('ccFlagBar').classList.contains('has'), 'flag bar is just the flag when all is calm');
   expect(document.querySelectorAll('#ccStopsList .cc-ns').length >= 3 && /^#1/.test(txt('ccStopsList')), 'Next stops panel lists the upcoming stops: ' + txt('ccStopsList').slice(0, 60));
-  click('ccY'); adv(78);   // (clears the yellow set above)
+  click('ccY'); adv(P.stints[curIdx(P)].end - live().now - 1);   // (clears the yellow set above) a minute before the planned stop
   expect($('ccFlagBar').classList.contains('has') && txt('ccFlag') === 'GREEN' && /Box in/.test(txt('ccTopAlert')), 'most urgent alert rides in the flag bar beside the flag: ' + txt('ccTopAlert'));
   click('ccY'); expect(/YELLOW/.test(txt('ccFlag')) && /pit NOW/i.test(txt('ccTopAlert')), 'under yellow the flag bar says pit now: ' + txt('ccTopAlert')); click('ccY');
   click('ccGo'); adv(2);

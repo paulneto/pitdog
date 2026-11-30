@@ -71,6 +71,9 @@
   .wl-mark{font-weight:900;font-size:22px;letter-spacing:1px}.wl-mark b{color:var(--brand);font-weight:900}
   .wl-h{font-size:clamp(38px,9vw,64px);line-height:1;font-weight:900;letter-spacing:-1.5px;margin:22px 0 12px}
   .wl-p{color:var(--muted);font-size:17px;line-height:1.45;margin:0 0 16px;max-width:520px}
+  .seatline{display:grid;gap:6px;margin:6px 0 2px}.seatline .sr{display:grid;grid-template-columns:minmax(70px,auto) 1fr auto;gap:10px;align-items:center;font-size:14px}
+  .seatline .sb{height:10px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}.seatline .sb i{display:block;height:100%;border-radius:5px}
+  .seatline .sv{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:700}.seatline .sn{font-size:13px;color:var(--muted)}
   .wl-series{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}.wl-series span{font-size:12px;font-weight:700;letter-spacing:.3px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
   .wl-go{display:block;width:100%;border:0;border-radius:18px;padding:20px 18px;background:var(--green);color:var(--go-ink);font:inherit;font-size:28px;font-weight:900;letter-spacing:1.5px;cursor:pointer;box-shadow:0 10px 30px color-mix(in srgb,var(--green) 30%,transparent)}
   .wl-go small{display:block;font-size:13px;font-weight:600;letter-spacing:0;opacity:.85;margin-top:4px}
@@ -953,6 +956,9 @@
     <h2>Drivers this race</h2>
     <div id="drivers"></div>
     <div class="hint" id="drvHint"></div>
+    <label class="f" style="margin-top:12px">Split the time <select id="weighting"><option value="seat">Equal time</option><option value="even">Equal stints</option><option value="pace">Faster longer</option></select></label>
+    <label class="f" id="lastByF">Last stint <select id="lastBy"></select></label>
+    <div class="seatline" id="seatLine"></div>
     <div class="sub" style="margin:12px 0 6px">Add from team</div>
     <div class="chips" id="addFromTeam"></div>
   </div>
@@ -980,7 +986,6 @@
     <label class="f pcaonly">No stops before (min) <input id="earliest" type="number" inputmode="numeric" min="0"></label>
     <label class="f pcaonly">Stops start before last (min) <input id="latest" type="number" inputmode="numeric" min="0"></label>
     <label class="f">Pits open under yellow <select id="pitsUnderYellow"><option value="1">Yes</option><option value="0">No</option></select></label>
-    <label class="f">Stint lengths <select id="weighting"><option value="even">Even</option><option value="pace">Favour faster drivers</option></select></label>
     <label class="f">Yellow pit window (min early) <input id="yellowWindow" type="number" inputmode="numeric" min="0"></label>
     <label class="f">"On deck" warning (min before) <input id="onDeck" type="number" inputmode="numeric" min="0"></label>
     </details>
@@ -1129,7 +1134,7 @@ const SERIES={
   custom:{label:'Custom',sched:false,race:Object.assign({},RULEKEYS),glance:null,rules:['Set your own rules in the Race settings above.'],pit:'',src:''}
 };
 const DEFAULT={series:'luckydog',
-  race:Object.assign({weighting:'even',track:'none',lat:0,lon:0,name:'Saturday',date:'',start:'10:00',end:'17:00',len:120,startG:'13:00'},SERIES.luckydog.race),
+  race:Object.assign({weighting:'seat',lastBy:'',track:'none',lat:0,lon:0,name:'Saturday',date:'',start:'10:00',end:'17:00',len:120,startG:'13:00'},SERIES.luckydog.race),
   car:{unit:'L',cap:62,burn:1.44,reserve:1,lap:'2:20',pitLoss:45,fillRate:15,changeSec:60,jug:20,useMeasured:1,fill:'full',margin:15},   // litres by default (20 L jerry cans); gallons is one tap in the car settings
   drivers:[{name:'Driver A',max:120},{name:'Driver B',max:120},{name:'Driver C',max:120},{name:'Driver D',max:120}],
   events:[],archive:[]};
@@ -1240,7 +1245,7 @@ function plan(lv){
   const [cap,capWhy]=caps.reduce((a,b)=>b[0]<a[0]?b:a);
   const stopDur=Math.max(R.minStop, C.changeSec/60 + (refuel?C.cap/C.fillRate:0));
   const stopCost=stopDur + C.pitLoss/60;
-  const stints=[]; let t=0, di=0;
+  const stints=[]; let t=0, di=0, seatNote='';
   lv.stops.forEach(a=>{
     stints.push({start:t,end:a.in,driver:di,locked:true,actual:a});
     t = a.out!=null ? a.out : Math.max(lv.now, a.in+(a.kind==='fuel'?stopCost:C.pitLoss/60+1));
@@ -1289,6 +1294,64 @@ function plan(lv){
         stints[adj[adj.length-1]].end=L;
       }
     }
+  // "Equal seat time" (the default): the fewest stops the caps allow (n above), then stint lengths chosen so each driver's
+  // whole race (what they've actually driven + what's planned) is as equal as fuel range and stint limits allow. Re-run on
+  // every tick from the real stops, so an early stop or an unplanned driver swap is evened out over the rest of the race.
+  // If it can't come out equal, R.lastBy (a member id) says who drives the last stint; otherwise the rotation decides.
+  if((R.weighting||'seat')==='seat'&&!S.manual&&Rm>0){
+    const adj=stints.map((x,i)=>i).filter(i=>!stints[i].locked);
+    const seq=adj.map(i=>stints[i].driver);
+    // who drives the stints still to come: hand them out by who is owed the most time (D'Hondt on what each driver still
+    // needs to reach an equal share), then follow the team's order among them. Before the race nobody has driven yet,
+    // so this is the plain rotation; after an early stop or an unplanned swap, the spare stints go to whoever is short.
+    if(seq.length>1){
+      const drv0=new Array(nd).fill(0); stints.forEach(x=>{ if(x.locked) drv0[x.driver]+=x.end-x.start; });
+      const G0=adj.reduce((q,i)=>q+stints[i].end-stints[i].start,0), T=(drv0.reduce((q,v)=>q+v,0)+G0)/nd;
+      const need=drv0.map(v=>Math.max(0,T-v)), al=new Array(nd).fill(0), d0=seq[0]; al[d0]=1;
+      const ord=k=>(k-d0+nd)%nd;                                                    // rotation position from the current driver
+      // first by what one more tank can't cover (need − stints × the cautious range), then by need per stint, then rotation
+      const rng=d=>refuel?Math.min(rangeOf(d),(C.cap-C.reserve*Math.max(burnOf(d),C.burn*(1+margin)*prof(d).ff))/Math.max(burnOf(d),C.burn*(1+margin)*prof(d).ff)*lapOf(d),(S.drivers[d]||{}).max||Infinity,R.maxStint||Infinity):Math.min((S.drivers[d]||{}).max||Infinity,R.maxStint||Infinity);
+      const key=d=>[Math.max(0,need[d]-al[d]*rng(d)),need[d]/(al[d]+1),-ord(d)];
+      const better=(x,y)=>{ for(let q=0;q<3;q++){ if(x[q]>y[q]+1e-9) return true; if(x[q]<y[q]-1e-9) return false; } return false; };
+      for(let k=1;k<seq.length;k++){ let best=0; for(let d=1;d<nd;d++) if(better(key(d),key(best))) best=d; al[best]++; }
+      const left=al.slice(); left[d0]--; const lastEnd=new Array(nd).fill(-1e9); stints.forEach(x=>{ if(x.locked) lastEnd[x.driver]=Math.max(lastEnd[x.driver],x.end); });
+      let tt=stints[adj[0]].end; lastEnd[d0]=tt; tt+=stopCost; const avg=G0/seq.length;
+      for(let k=1;k<seq.length;k++){ const prev=seq[k-1]; let pick=-1, fallback=-1;
+        for(let j=1;j<=nd;j++){ const d=(prev+j)%nd; if(!left[d]||(d===prev&&nd>1)) continue; if(fallback<0) fallback=d; if(!R.rest||tt-lastEnd[d]>=R.rest){ pick=d; break; } }
+        if(pick<0) pick=fallback>=0?fallback:prev; seq[k]=pick; left[pick]--; lastEnd[pick]=tt+avg; tt+=avg+stopCost; }
+    }
+    const cnt=new Array(nd).fill(0); stints.forEach(x=>{ if(x.locked) cnt[x.driver]++; }); seq.forEach(d=>cnt[d]++);
+    const ld=R.lastBy?S.drivers.findIndex(d=>d.mid===R.lastBy):-1, m=seq.length-1;
+    if(ld>=0&&m>=1&&seq[m]!==ld){
+      if(seq[m-1]!==ld&&cnt[ld]<cnt[seq[m]]){ cnt[seq[m]]--; cnt[ld]++; seq[m]=ld; }                 // hand the spare stint to them
+      else if(seq[m-1]===ld&&m-1>=1&&(m<2||seq[m-2]!==seq[m])){ seq[m-1]=seq[m]; seq[m]=ld; }        // same stints, swap the order
+      else seatNote=`${esc(S.drivers[ld].name)} can’t take the last stint without driving twice in a row or getting an extra stint: the rotation decides.`;
+    }
+    adj.forEach((i,k)=>{ stints[i].driver=seq[k]; });
+    if(adj.length>1){
+      const driven=new Array(nd).fill(0); stints.forEach(x=>{ if(x.locked) driven[x.driver]+=x.end-x.start; });
+      const G=adj.reduce((a,i)=>a+stints[i].end-stints[i].start,0), mean=G/adj.length;
+      // evening out seat time may lengthen a stint, but only up to the CAUTIOUS range: the burn the plan uses, or your
+      // estimate + its margin, whichever is higher. A measured burn can read low (yellows), and fairness never spends fuel margin.
+      const safeRange=d=>{ const bs=Math.max(burnOf(d),C.burn*(1+margin)*prof(d).ff); return (C.cap-C.reserve*bs)/bs*lapOf(d); };
+      const capI=k=>{ const d=seq[k]; const c=Math.min(refuel?Math.min(rangeOf(d),safeRange(d)):Infinity,(S.drivers[d]||{}).max||Infinity,R.maxStint||Infinity,R.mandEvery?R.mandEvery-1:Infinity); return k===0?Math.min(c,firstCap):c; };
+      const lo=adj.map((_,k)=>Math.min(capI(k),Math.max(15,0.25*mean)))   // not tied to the time already driven: the plan must hold still within a stint, so an overdue stop shows as overdue
+     , hi=adj.map((_,k)=>capI(k));
+      const sumLo=lo.reduce((a,b)=>a+b,0), sumHi=hi.reduce((a,b)=>a+b,0);
+      if(sumLo<=G+1e-6&&sumHi>=G-1e-6){
+        const who=[...new Set(seq)], ks=d=>seq.map((x,k)=>x===d?k:-1).filter(k=>k>=0);
+        const fill=(ix,tot)=>{ let a=0,b=1e5; for(let it=0;it<60;it++){ const y=(a+b)/2; const s_=ix.reduce((q,k)=>q+Math.min(hi[k],Math.max(lo[k],y)),0); if(s_<tot) a=y; else b=y; } return ix.map(k=>Math.min(hi[k],Math.max(lo[k],b))); };
+        // level X: each driver's remaining share = clamp(X − driven, their min, their max); find the X that uses all the time
+        const share=X=>who.map(d=>{ const ix=ks(d), l=ix.reduce((q,k)=>q+lo[k],0), h=ix.reduce((q,k)=>q+hi[k],0); return Math.min(h,Math.max(l,X-driven[d])); });
+        let a=-1e5,b=1e5; for(let it=0;it<80;it++){ const X=(a+b)/2; if(share(X).reduce((q,v)=>q+v,0)<G) a=X; else b=X; }
+        const sh=share(b), len=new Array(adj.length).fill(0);
+        who.forEach((d,j)=>{ const ix=ks(d); fill(ix,sh[j]).forEach((v,q)=>{ len[ix[q]]=v; }); });
+        const tot=len.reduce((q,v)=>q+v,0); if(Math.abs(tot-G)>0.01) len.forEach((v,k)=>{ len[k]=v*G/tot; });
+        let tt=stints[adj[0]].start; adj.forEach((i,k)=>{ stints[i].start=tt; stints[i].end=tt+len[k]; tt+=len[k]+stopCost; });
+        stints[adj[adj.length-1]].end=L;
+      }
+    }
+  }
   }
   // A manual plan (stops dragged on the timeline, drivers picked per stint) replaces the automatic stints that haven't run.
   // Its stop times are absolute targets; stops already passed drop out.
@@ -1345,6 +1408,7 @@ function plan(lv){
   if(!W.some(w=>w[0]==='bad')) W.unshift(['ok',`Plan is legal: ${stints.length-1} stops. Stints are limited by ${capWhy}.`]);
   // limits for editing one stint by hand: [minutes, why]
   const capOf=d=>[[refuel?rangeOf(d):Infinity,'fuel range'],[(S.drivers[d]||{}).max||Infinity,'driver max'],[R.maxStint||Infinity,'series max'],[R.mandEvery?R.mandEvery-1:Infinity,'stop every '+R.mandEvery+' min']].reduce((a,b)=>b[0]<a[0]?b:a);
+  if(seatNote) W.push(['warn',seatNote]);
   return {lapOf,burnOf,stints,W,L,lap,laps,stopCost,stopDur,refuel,fuelRangeMin,lastStart,burn,meas,mb,burnBasis,fillFull,manual,capOf,cap};
 }
 
@@ -1362,9 +1426,9 @@ function driverStatus(lv,P){
 }
 
 /* ================= render: plan tab ================= */
-const raceFields=['weighting','mandPer','minApplies','track','lat','lon','name','date','start','end','len','startG','maxStint','rest','minStop','mandEvery','mandatory','earliest','latest','pitsUnderYellow','yellowWindow','onDeck'];
+const raceFields=['weighting','lastBy','mandPer','minApplies','track','lat','lon','name','date','start','end','len','startG','maxStint','rest','minStop','mandEvery','mandatory','earliest','latest','pitsUnderYellow','yellowWindow','onDeck'];
 const carFields=['unit','cap','burn','reserve','lap','pitLoss','fillRate','changeSec','jug','fill','margin'];
-const TXT=['weighting','minApplies','track','name','date','start','end','startG','unit','lap','fill'];
+const TXT=['weighting','lastBy','minApplies','track','name','date','start','end','startG','unit','lap','fill'];
 const num=(f,v)=>TXT.includes(f)?v:parseFloat(v)||0;
 function bind(){
   if(!$('track').options.length) $('track').innerHTML=Object.entries(TRACKS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');
@@ -1372,6 +1436,7 @@ function bind(){
   if($('series').options.length!==Object.keys(SERIES).length) $('series').innerHTML=Object.entries(SERIES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');
   $('series').value=S.series;
   $('series').onchange=()=>{ S.series=$('series').value; Object.assign(S.race,SERIES[S.series].race||{}); bind(); update(); };
+  fillLastBy();
   raceFields.forEach(f=>{ $(f).value=S.race[f]??''; $(f).onchange=$(f).oninput=()=>{ S.race[f]=num(f,$(f).value); if(f==='track'){ document.querySelectorAll('.trk-custom').forEach(e=>e.style.display=S.race.track==='custom'?'flex':'none'); fetchWx(true); } update(); }; });
   carFields.forEach(f=>{ $(f).value=S.car[f]; $(f).onchange=$(f).oninput=()=>{ S.car[f]=num(f,$(f).value); update(); }; });
   $('unit').onchange=$('unit').oninput=()=>{ const to=$('unit').value; if(to===S.car.unit) return; convertCarUnit(S.car,to); bind(); update(); dbSave(); };
@@ -1404,15 +1469,27 @@ function renderDrivers(){
   const avail=DB?DB.team.members.filter(m=>isDriverRole(m.role)&&!S.drivers.some(d=>d.mid===m.id)):[];
   $('addFromTeam').innerHTML=avail.length?avail.map(m=>`<button class="chipbtn" style="--c:${m.color};flex:0 0 auto" data-mid="${m.id}">+ ${esc(m.name)}</button>`).join(''):'<span class="hint">Everyone who drives is in this race. Add people in the Team tab.</span>';
   $('addFromTeam').querySelectorAll('[data-mid]').forEach(b=>b.onclick=()=>{ const m=member(b.dataset.mid); S.drivers.push({mid:m.id,name:m.name,color:m.color,max:Math.min(m.maxStint||120,S.race.maxStint||999)}); buzz(10); renderDrivers(); update(); });
+  fillLastBy();
   $('drvHint').textContent=started?'Race has started: the order is locked, but you can still add a late driver or change max stints.':'Order = rotation. Max stint is for this race only (minutes).';
 }
+function fillLastBy(){ const sel=$('lastBy'); if(!sel) return; const v=S.race.lastBy||'';
+  sel.innerHTML='<option value="">Rotation</option>'+S.drivers.filter(d=>d.mid).map(d=>`<option value="${esc(d.mid)}">${esc(d.name)}</option>`).join('');
+  sel.value=S.drivers.some(d=>d.mid===v)?v:''; }
+// seat time per driver for the whole race (driven + planned), and how far apart it is
+function renderSeatLine(P){ const box=$('seatLine'); if(!box) return; const w=S.race.weighting||'seat';
+  $('lastByF').style.display=w==='seat'?'':'none';
+  if(!P||P.err||!P.stints.length){ box.innerHTML=''; return; }
+  const seat=S.drivers.map(()=>0), n=S.drivers.map(()=>0); P.stints.forEach(x=>{ seat[x.driver]+=x.end-x.start; n[x.driver]++; });
+  const mx=Math.max(...seat), mn=Math.min(...seat), spread=mx-mn;
+  box.innerHTML=S.drivers.map((d,i)=>`<div class="sr"><b>${esc(d.name)}</b><div class="sb"><i style="width:${mx?seat[i]/mx*100:0}%;background:${dcol(i)}"></i></div><span class="sv">${fmt(seat[i])} <small class="sn">· ${n[i]} stint${n[i]===1?'':'s'}</small></span></div>`).join('')+
+    `<div class="hint" style="margin:2px 0 0">${spread<1?'Seat time comes out equal.':`${fmt(spread)} between the most and least seat time`+(w==='seat'?': the closest the fuel range and stint limits allow with '+(P.stints.length-1)+' stops.':'.')}</div>`; }
 function planSummaries(){ const R=S.race, C=S.car, rs=$('raceRulesSum'), cs=$('carSum'); if(!rs||!cs) return;
   const dur=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+Math.round(m%60)+' min':''):Math.round(m*10)/10+' min';
   rs.textContent=[R.maxStint?'max stint '+dur(R.maxStint):'',R.rest?'rest '+dur(R.rest):'',R.minStop?'min stop '+dur(R.minStop):'',R.mandEvery?'5-min stop every '+dur(R.mandEvery):'',R.mandPer?'mandatory stops: race ÷ '+R.mandPer+' − 1':'',R.mandatory?R.mandatory+' mandatory stop'+(R.mandatory===1?'':'s'):'',R.earliest?'no stops in the first '+dur(R.earliest):'',R.latest?'stops before the last '+dur(R.latest):'',R.pitsUnderYellow?'pits open under yellow':'pits closed under yellow'].filter(Boolean).join(' · ');
   const meas=P&&!P.err&&P.meas&&C.useMeasured;
   cs.textContent=`${C.cap} ${C.unit} tank · ${meas?'measured '+Math.round(P.meas*1000)/1000:C.burn} ${C.unit}/lap · ${C.lap||'?'} lap time · ${C.fill==='need'?'only what’s needed':'fill to full'} · +${C.margin||0}% margin`;
   if(P&&P.err&&/lap time/i.test(P.err)) $('carDet').open=true; }
-function renderPlan(P,lv){ if(PLAN_DRAG) return; planSummaries(); renderPlanCtx();
+function renderPlan(P,lv){ if(PLAN_DRAG) return; planSummaries(); renderPlanCtx(); renderSeatLine(P);
   if(P.err){ $('warnings').innerHTML=`<div class="w w-bad">${P.err}</div>`; $('plan').innerHTML=''; $('timeline').innerHTML=''; $('kpis').innerHTML=''; return; }
   const {stints,W,L,laps,stopDur,refuel,fuelRangeMin}=P;
   const add=stints.reduce((a,s)=>a+(s.stop?s.stop.add:0),0);
@@ -1998,7 +2075,7 @@ const safeSeries=k=>typeof k==='string'&&own(SERIES,k)?k:'luckydog';
 const str=(v,max)=>String(v==null?'':v).replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,max);
 const nonneg=(v,d)=>{ const x=+v; return v!==null&&v!==''&&isFinite(x)&&x>=0?x:d; };
 const safeId=v=>typeof v==='string'&&IDRX.test(v)?v:uid();
-const ENUMS={weighting:['even','pace'],minApplies:['fuel','mand','mandfuel','all'],unit:['gal','L'],fill:['full','need']};
+const ENUMS={weighting:['seat','even','pace'],minApplies:['fuel','mand','mandfuel','all'],unit:['gal','L'],fill:['full','need']};
 function cleanRules(r){ const out=clone(DEFAULT.race); r=r&&typeof r==='object'?r:{};
   for(const k of Object.keys(out)){ if(!own(r,k)) continue; const v=r[k];
     if(ENUMS[k]) out[k]=ENUMS[k].includes(v)?v:out[k];
@@ -3028,6 +3105,7 @@ const CONDS={normal:{label:'Normal',ic:'sun',lapMul:1,burnMul:1,yMul:1,redP:0.3,
   driverout:{label:'Driver out',ic:'userx',lapMul:1,burnMul:1,yMul:1,redP:0.3,drop:true,desc:'Last driver in the rotation can\'t race'}};
 const STRATS=[
   {key:'plan',name:'Your current plan',desc:'Exactly as set in the Plan tab.',rules:{}},
+  {key:'seat',name:'Equal seat time',desc:'Each driver as close to the same time as fuel and stint limits allow.',rules:{weighting:'seat'}},
   {key:'even',name:'Even stints',desc:'Equal stint lengths.',rules:{weighting:'even'}},
   {key:'pace',name:'Fast drivers longer',desc:'Quicker drivers get longer stints, within max stint and fuel range.',rules:{weighting:'pace'}},
   {key:'yellow',name:'Pit on yellows',desc:'Take any yellow within 35 min of a planned stop.',rules:{yellowWindow:35}},
