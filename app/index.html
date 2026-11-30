@@ -2249,7 +2249,7 @@ function startOnboarding(){
   w.classList.add('on'); document.body.classList.add('welcome-on');
   $('wNow').onclick=()=>raceNow();
   $('wSetup').onclick=()=>{ ONB={step:1,name:'',series:'luckydog',car:{name:'',unit:'L',cap:62,burn:1.44,lap:'2:20'},people:[]}; onbStep(); };
-  $('wSim').onclick=()=>{ closeWelcome(); startSim({demo:true}); };
+  $('wSim').onclick=()=>simSetup();
   $('wHome').onclick=()=>skipToHome(); if($('wTeams')) $('wTeams').onclick=()=>{ closeWelcome(); teamsSheet(); };
   // a returning racer on a new device: sign in and their teams online come back (myServerTeams → teamsSheet after sign-in)
   $('wSignIn').onclick=()=>{ skipToHome(); go('team'); setTimeout(()=>{ const sc=$('syncCard'); if(sc) sc.scrollIntoView({block:'start'}); },60); toast2('Sign in with Google: your teams online come straight back.'); };
@@ -2690,7 +2690,7 @@ function renderHome(){
   on('hSeason',()=>go('season'));
   on('hQuote',()=>{ QI=((QI==null?QDAY():QI)+1)%QUOTES.length; const q=QUOTES[QI], b=$('hQuote'); b.innerHTML=`<span>“${esc(q[0])}”</span><small>${esc(q[1])} · tap for another</small>`; });
   on('hOpen',()=>{ if(nr.id!==DB.activeRaceId){ dbSave(); DB.activeRaceId=nr.id; reloadActive(); } show(nr.rules.date===todayISO()?'race':'plan'); });
-  on('hNow',()=>{ if(liveR||ready){ show('race'); update(); } else raceNow(); }); on('hNew',()=>newRaceSheet(null)); on('hNew2',()=>newRaceSheet(null)); on('hNew3',()=>newRaceSheet(null)); on('hSim',()=>startSim({})); on('hLab',()=>{ show('lab'); renderLab(); });
+  on('hNow',()=>{ if(liveR||ready){ show('race'); update(); } else raceNow(); }); on('hNew',()=>newRaceSheet(null)); on('hNew2',()=>newRaceSheet(null)); on('hNew3',()=>newRaceSheet(null)); on('hSim',()=>simSetup()); on('hLab',()=>{ show('lab'); renderLab(); });
   on('hDebrief',()=>openDebrief(lr.id)); on('hRecords',openRecords);
   box.querySelectorAll('[data-prep]').forEach(c=>c.onchange=()=>{ nr.prep[c.dataset.prep]=c.checked; dbSave(); renderHome(); });
 }
@@ -2956,14 +2956,61 @@ function renderDebrief(){
 // A virtual race on a virtual clock. Race control throws flags; a "truth" car burns real fuel;
 // an optional auto-crew runs the stops. Nothing is saved: the real team data reloads on End.
 function mulberry(a){ return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// Simulate a race: a short setup first (drivers, hours, series, track, weather, speed, who runs the stops), prefilled
+// from the race you're planning, or a demo crew when the team has no drivers yet. Nothing here touches the real race.
+function simSetup(){
+  if(SIM.on){ show('race'); return; } if(DB) dbSave();
+  const T=DB&&DB.team, cur=DB&&activeRace(), people=T?T.members.filter(m=>isDriverRole(m.role)):[];
+  const DEMO=['Paul','Luc','Marco','Sam'], demo=!people.length;
+  const pool=demo?DEMO.map((n,i)=>({id:'demo'+i,name:n,color:COLORS[i]})):people.map(m=>({id:m.id,name:m.name,color:m.color}));
+  const fromRace=cur?cur.drivers.map(d=>d.mid).filter(id=>pool.some(p=>p.id===id)):[];
+  const st={sel:fromRace.length?fromRace:pool.map(p=>p.id),series:cur?cur.series:(T&&T.series)||'luckydog',hours:cur?Math.round(lenOfRace(cur)/30)/2:7,
+    track:cur&&TRACKS[cur.rules.track]&&!['none','custom'].includes(cur.rules.track)?cur.rules.track:'glen',wx:'random',speed:60,auto:true};
+  if(!(st.hours>0)) st.hours=7;
+  const HOURS=[1,2,3,4,6,7,8,12,24], chips=(id,list,cur_,fmtv)=>`<div class="chips" id="${id}" style="margin-bottom:0">${list.map(v=>`<button class="chipbtn ${v===cur_?'sel':''}" style="flex:0 0 auto" data-v="${v}">${fmtv(v)}</button>`).join('')}</div>`;
+  const lockedWelcome=!DB; SHEET_LOCK=lockedWelcome;
+  openSheet('Simulate a race',
+    `<div class="sub" style="margin:0 0 8px">Who’s driving? Tap in order.</div><div class="pick" id="sPick"></div>`+
+    (demo?`<div class="hint" style="margin:6px 0 0">No drivers on your team yet, so this is a demo crew. Add your people on the Team tab.</div>`:'')+
+    `<div class="sub" style="margin:16px 0 8px">How long?</div><div id="sHoursBox"></div>
+     ${fld('Series',`<select id="sSeries">${seriesOpts(st.series)}</select>`)}
+     ${fld('Track',`<select id="sTrack">${Object.entries(TRACKS).filter(([k])=>!['none','custom'].includes(k)).map(([k,[n]])=>`<option value="${k}" ${k===st.track?'selected':''}>${esc(n)}</option>`).join('')}</select>`)}
+     <div class="sub" style="margin:16px 0 8px">Weather</div><div id="sWxBox"></div>
+     <div class="sub" style="margin:16px 0 8px">Speed</div><div id="sSpeedBox"></div>
+     <div class="sub" style="margin:16px 0 8px">Pit stops</div><div id="sAutoBox"></div>
+     <div class="hint" style="margin-top:12px">Race control throws yellows and reds, and a “truth” car burns real fuel. Nothing is saved to your races.</div>`,
+    [{label:lockedWelcome?'← Back':'Cancel',fn:()=>{ SHEET_LOCK=false; closeSheet(); if(lockedWelcome) startOnboarding(); }},{label:'START',cls:'pri',id:'sGo',fn:go}]);
+  function draw(){
+    $('sPick').innerHTML=pool.map(p=>{ const k=st.sel.indexOf(p.id); return `<button class="${k>=0?'sel':''}" style="--c:${p.color}" data-m="${p.id}">${esc(p.name)}${k>=0?`<span class="n">${k+1}</span>`:''}</button>`; }).join('');
+    $('sPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const id=b.dataset.m; st.sel=st.sel.includes(id)?st.sel.filter(x=>x!==id):[...st.sel,id]; draw(); });
+    $('sHoursBox').innerHTML=chips('sHours',HOURS,st.hours,v=>v+' h'); $('sHours').querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.hours=+b.dataset.v; draw(); });
+    $('sWxBox').innerHTML=chips('sWx',['random','dry','showers','wet'],st.wx,v=>({random:'Random',dry:'Dry',showers:'Showers',wet:'Wet'})[v]); $('sWx').querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.wx=b.dataset.v; draw(); });
+    $('sSpeedBox').innerHTML=chips('sSpeed',[30,60,120,200],st.speed,v=>v+'×'); $('sSpeed').querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.speed=+b.dataset.v; draw(); });
+    $('sAutoBox').innerHTML=chips('sAuto',['crew','you'],st.auto?'crew':'you',v=>v==='crew'?'Crew runs them':'You run them'); $('sAuto').querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.auto=b.dataset.v==='crew'; draw(); });
+    const g=$('sGo'); if(g) g.disabled=!st.sel.length; }
+  $('sSeries').onchange=()=>{ st.series=val('sSeries'); }; $('sTrack').onchange=()=>{ st.track=val('sTrack'); };
+  draw();
+  function go(){ if(!st.sel.length) return;
+    const drivers=st.sel.map(id=>{ const p=pool.find(x=>x.id===id); return {mid:demo?null:id,name:p.name}; });
+    SHEET_LOCK=false; if(lockedWelcome) closeWelcome();
+    startSim({cfg:{drivers,hours:st.hours,series:st.series,track:st.track},wx:st.wx==='random'?null:st.wx,speed:st.speed,auto:st.auto}); }
+}
 function startSim(opt){
   opt=opt||{}; const HL=!!opt.headless; if(SIM.on&&!HL) endSim(true);
   if(DB&&!HL) dbSave();
   if(!DB||opt.demo){ const demo=clone(DEFAULT); demo.drivers=[{name:'Paul',max:120},{name:'Luc',max:120},{name:'Marco',max:120},{name:'Sam',max:120}]; demo.race.track='glen'; DB=dbFromS(demo,'Demo team'); DB.team.cars[0].name='E30 (demo)'; }
   else DB=clone(DB);                                    // work on a throwaway copy
   const base=activeRace();
-  const cond=CONDS[opt.cond||'normal']||CONDS.normal; SIM.cond=cond;
-  const r=newRaceObj({sim:true,series:base.series,rules:Object.assign(clone(base.rules),(opt.strat||{}).rules||{},{name:'Simulation'+(opt.strat?' · '+opt.strat.name:'')+(cond!==CONDS.normal?' · '+cond.label:'')}),carId:base.carId,drivers:clone(base.drivers)});
+  const cond=CONDS[opt.cond||'normal']||CONDS.normal; SIM.cond=cond; if(!HL) SIM.opt=Object.assign({},opt,{seed:null});
+  let src={series:base.series,rules:clone(base.rules),carId:base.carId,drivers:clone(base.drivers)};
+  if(opt.cfg){ const c=opt.cfg, ser=SERIES[c.series]||SERIES.luckydog, TM=DB.team, mins=Math.round(c.hours*60), hhmm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+    // the race you're planning keeps its own rule tweaks when it's the same series; otherwise the series defaults
+    const rules=Object.assign(base.series===c.series?clone(base.rules):Object.assign(clone(DEFAULT.race),ser.race||{}),{track:c.track,start:'10:00',end:hhmm(600+mins),len:mins,date:todayISO()});
+    const tk=TRACKS[c.track]; if(tk&&tk[1]!=null){ rules.lat=tk[1]; rules.lon=tk[2]; }
+    const drivers=c.drivers.map(d=>{ let m=(d.mid&&TM.members.find(x=>x.id===d.mid))||(!d.mid&&TM.members.find(x=>x.name===d.name)); if(!m){ m={id:uid(),name:d.name,role:'driver',maxStint:120,color:COLORS[TM.members.length%COLORS.length]}; TM.members.push(m); } return {mid:m.id,max:Math.min(m.maxStint||120,rules.maxStint||999)}; });
+    let car=TM.cars.find(x=>x.id===base.carId)||TM.cars[0]; if(!carReady(car)){ car=Object.assign(car||{id:uid(),measured:{}},clone(DEFAULT.car),{name:(car&&car.name)||'Car'}); if(!TM.cars.includes(car)) TM.cars.push(car); }
+    src={series:c.series,rules,carId:car.id,drivers}; }
+  const r=newRaceObj({sim:true,series:src.series,rules:Object.assign(src.rules,(opt.strat||{}).rules||{},{name:'Simulation'+(opt.strat?' · '+opt.strat.name:'')+(cond!==CONDS.normal?' · '+cond.label:'')}),carId:src.carId,drivers:src.drivers});
   if(cond.drop&&r.drivers.length>1) r.drivers.pop();
   DB.races.push(r); DB.activeRaceId=r.id;
   const seed=opt.seed||((Date.now()%1e9)|0); SIM.on=true; SIM.rng=mulberry(seed); SIM.speed=opt.speed!=null?opt.speed:30; SIM.auto=opt.auto!==false; SIM.done=false; SIM.stopTarget=null; SIM.late=null; SIM.after=0;
@@ -3080,7 +3127,7 @@ function simSummary(){
     <div class="w ${x.overStints?'w-bad':'w-ok'}">${x.overStints} stint(s) over the ${S.race.maxStint||'∞'}-min max</div>
     <div class="w ${x.measErr!=null&&Math.abs(x.measErr)>0.15?'w-warn':'w-ok'}">True burn ${Math.round(x.trueBurn*1000)/1000}/lap · app measured ${x.meas?Math.round(x.meas*1000)/1000:'–'}${x.measErr!=null?` (${x.measErr>0?'+':''}${Math.round(x.measErr*100)}%)`:''}</div>
     ${x.bad.map(b=>`<div class="w w-bad">${b}</div>`).join('')}`,
-    [{label:'Run again',fn:()=>startSim({demo:DB&&DB.team.name==='Demo team',speed:SIM.speed,auto:SIM.auto})},{label:'Race analytics',id:'simAnalytics',fn:()=>{ closeSheet(); openDebrief(activeRace().id); }},{label:'End simulation',cls:'pri',fn:()=>endSim()}]);
+    [{label:'Run again',fn:()=>startSim(Object.assign({},SIM.opt||{},{speed:SIM.speed,auto:SIM.auto,seed:null}))},{label:'Race analytics',id:'simAnalytics',fn:()=>{ closeSheet(); openDebrief(activeRace().id); }},{label:'End simulation',cls:'pri',fn:()=>endSim()}]);
 }
 function endSim(quiet){
   clearInterval(SIM.timer); SIM.on=false; SIM.done=false; document.body.classList.remove('sim-on'); if(!quiet) closeSheet();
@@ -3094,7 +3141,7 @@ $('simPlay').onclick=()=>{ if(SIM.speed===0) SIM.speed=SIM.resume||30; else { SI
 $('simSpeed').onclick=()=>{ const cur=SIM.speed||SIM.resume||30; const nx=SIM_SPEEDS[(SIM_SPEEDS.indexOf(cur)+1)%SIM_SPEEDS.length]; SIM.speed=nx; SIM.resume=nx; SIM.last=Date.now(); simHud(); };
 $('simAutoBtn').onclick=()=>{ SIM.auto=!SIM.auto; simHud(); };
 $('simEnd').onclick=()=>{ if(confirm('End the simulation? Nothing from it is saved.')) endSim(); };
-$('simOpen').onclick=()=>startSim({});
+$('simOpen').onclick=()=>simSetup();
 
 /* ================= STRATEGY LAB ================= */
 const CONDS={normal:{label:'Normal',ic:'sun',lapMul:1,burnMul:1,yMul:1,redP:0.3,desc:'Typical day'},
