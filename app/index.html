@@ -2144,7 +2144,7 @@ function startOnboarding(){
       <div class="wl-series">${['Lucky Dog','ChampCar','WRL','AER','24 Hours of Lemons','PCA'].map(x=>`<span>${x}</span>`).join('')}</div>
       <button class="wl-go" id="wNow">RACE NOW<small>Pick drivers and hours. On track in a minute.</small></button>
       <div class="wl-two"><button class="wl-b" id="wSetup">${ic('team')}<span><b>Set up my team</b><small>Team, car, people</small></span></button><button class="wl-b" id="wSim">${ic('play')}<span><b>Try a simulated race</b><small>A whole race in minutes</small></span></button></div>
-      <div class="wl-links"><button id="wJoin">Have a join code? Join your team</button>${parkedTeams().length?'<button id="wTeams">Back to your teams</button>':''}<button id="wHome">Skip, go to Home</button></div>
+      <div class="wl-links"><button id="wSignIn">Already on a team? Sign in</button><button id="wJoin">Have a join code? Join your team</button>${parkedTeams().length?'<button id="wTeams">Back to your teams</button>':''}<button id="wHome">Skip, go to Home</button></div>
     </div>
     <div class="wl-show" aria-hidden="true">
       <div class="wl-phone">
@@ -2174,6 +2174,8 @@ function startOnboarding(){
   $('wSetup').onclick=()=>{ ONB={step:1,name:'',series:'luckydog',car:{name:'',unit:'L',cap:62,burn:1.44,lap:'2:20'},people:[]}; onbStep(); };
   $('wSim').onclick=()=>{ closeWelcome(); startSim({demo:true}); };
   $('wHome').onclick=()=>skipToHome(); if($('wTeams')) $('wTeams').onclick=()=>{ closeWelcome(); teamsSheet(); };
+  // a returning racer on a new device: sign in and their teams online come back (myServerTeams → teamsSheet after sign-in)
+  $('wSignIn').onclick=()=>{ skipToHome(); go('team'); setTimeout(()=>{ const sc=$('syncCard'); if(sc) sc.scrollIntoView({block:'start'}); },60); toast2('Sign in with Google: your teams online come straight back.'); };
   $('wJoin').onclick=()=>{ skipToHome(); go('team'); setTimeout(()=>{ const sc=$('syncCard'); if(sc) sc.scrollIntoView({block:'start'}); },60); toast2('Sign in, then enter the join code from your team’s owner.'); };
 }
 const welcomeOn=()=>!!($('welcome')&&$('welcome').classList.contains('on'));
