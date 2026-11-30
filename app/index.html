@@ -958,6 +958,7 @@
   <div class="card" id="pcDrivers">
     <h2>Drivers this race</h2>
     <div id="drivers"></div>
+    <div class="row" id="pAddRow" style="gap:8px;margin-top:8px"><input id="pAddName" type="text" maxlength="40" placeholder="Add a driver" autocomplete="off" style="flex:1;min-width:0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px"><button class="btn" id="pAddBtn" style="flex:0 0 auto">Add</button></div>
     <div class="hint" id="drvHint"></div>
     <label class="f" style="margin-top:12px">Split the time <select id="weighting"><option value="seat">Equal time</option><option value="even">Equal stints</option><option value="pace">Faster longer</option></select></label>
     <label class="f" id="lastByF">Last stint <select id="lastBy"></select></label>
@@ -1233,7 +1234,7 @@ function plan(lv){
   const R=S.race, C=S.car, W=[], nd=S.drivers.length;
   const L=raceLen(), lap=lapMin(C.lap);
   if(!(lap>0)) return {err:'Enter a lap time as m:ss, e.g. 2:20'};
-  if(!nd) return {err:'Add at least one driver.'};
+  if(!nd) return {err:'Add at least one driver: Plan → Drivers this race.'};
   lv=lv||{stops:[],now:0,started:false};
   // the burn the plan uses, cautious until it's been measured: guess + margin, then max(guess, measured) + 5%, then measured + 3%
   const mb=measuredBurn(lv,lap), meas=mb?mb.v:null, margin=(C.margin??15)/100;
@@ -1472,6 +1473,14 @@ function renderDrivers(){
   const avail=DB?DB.team.members.filter(m=>isDriverRole(m.role)&&!S.drivers.some(d=>d.mid===m.id)):[];
   $('addFromTeam').innerHTML=avail.length?avail.map(m=>`<button class="chipbtn" style="--c:${m.color};flex:0 0 auto" data-mid="${m.id}">+ ${esc(m.name)}</button>`).join(''):'<span class="hint">Everyone who drives is in this race. Add people in the Team tab.</span>';
   $('addFromTeam').querySelectorAll('[data-mid]').forEach(b=>b.onclick=()=>{ const m=member(b.dataset.mid); S.drivers.push({mid:m.id,name:m.name,color:m.color,max:Math.min(m.maxStint||120,S.race.maxStint||999)}); buzz(10); renderDrivers(); update(); });
+  // add a driver right here: a new name joins the team and this race; a name already on the team is just added
+  const pAdd=()=>{ if(!DB||SIM.on) return; const n=str(val('pAddName'),40); if(!n){ $('pAddName').focus(); return; }
+    const T=DB.team; let m=T.members.find(x=>x.name.toLowerCase()===n.toLowerCase());
+    if(!m){ m={id:uid(),name:n,role:T.members.some(x=>x.role==='owner')?'driver':'owner',maxStint:S.race.maxStint||120,color:COLORS[T.members.length%COLORS.length]}; T.members.push(m); }
+    if(!S.drivers.some(d=>d.mid===m.id)) S.drivers.push({mid:m.id,name:m.name,color:m.color,max:Math.min(m.maxStint||120,S.race.maxStint||999)});
+    $('pAddName').value=''; buzz(10); renderDrivers(); update(); dbSave(); pushSoon(); $('pAddName').focus(); };
+  $('pAddBtn').onclick=pAdd; $('pAddName').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); pAdd(); } };
+  $('pAddRow').style.display=SIM.on?'none':'';
   fillLastBy();
   $('drvHint').textContent=started?'Race has started: the order is locked, but you can still add a late driver or change max stints.':'Order = rotation. Max stint is for this race only (minutes).';
 }
