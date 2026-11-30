@@ -84,9 +84,13 @@ setTimeout(async () => {
     SRV.user = U.A; SYNC.user = U.A; await putTeamOnline(); await wait(20);
     const alphaSid = DB.team.sid, alphaCode = DB.team.joinCode;
     moneyAdd({ k: 'exp', amt: 5000, by: DB.team.members[0].id, cat: 'fuel', date: todayISO(), split: { m: 'auto' } }); await pushAll();
+    const next = () => [...document.querySelectorAll('#sheetF button')].find(b => /Next/.test(b.textContent)).click();
     await newTeam();
-    expect(!DB && welcomeOn() && $('wTeams'), 'New team: the welcome page, with a way back to your teams');
-    click('wHome'); DB.team.name = 'Bravo'; DB.team.members.push({ id: 'pz', name: 'Zed', role: 'owner', maxStint: 120, color: '#3d7bff' }); dbSave();
+    expect(DB && DB.team.name === 'Alpha' && txt('sheetT') === 'Your team' && !welcomeOn(), 'New team: straight to its setup, not the welcome; Alpha stays in use until Create');
+    [...document.querySelectorAll('#sheetF button')].find(b => /Cancel/.test(b.textContent)).click();
+    expect(DB.team.name === 'Alpha' && !$('sheetBg').classList.contains('on') && !parkedTeams().length, 'Cancel: still Alpha, nothing parked');
+    await newTeam(); $('oName').value = 'Bravo'; next(); next(); $('oPerson').value = 'Zed'; await finishOnboarding(); await wait(20);
+    expect(DB.team.name === 'Bravo' && DB.team.members.map(m => m.name).join() === 'Zed' && $('tab-team').classList.contains('on'), 'Create team: Bravo in use, on its Team tab');
     await putTeamOnline(); await wait(20); const bravoSid = DB.team.sid;
     expect(DB.team.name === 'Bravo' && parkedTeams().length === 1 && parkedTeams()[0].name === 'Alpha', 'Bravo in use, Alpha parked on this device');
     await teamsSheet(); await wait(20);

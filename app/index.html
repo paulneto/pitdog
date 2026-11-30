@@ -915,7 +915,7 @@
     <button class="btn full" id="openMoney">Expenses, balances and settle up</button>
   </div>
   <div class="card" data-help="presets">
-    <h2>Race presets</h2>
+    <h2><span>Race presets</span><button class="mini" id="presetAdd">+ Save current race</button></h2>
     <div id="presetList"></div>
   </div>
   <div class="card" id="syncCard" data-help="sync"><h2><span>Team sync</span><span id="syncWho"></span></h2><div id="syncBody"></div></div>
@@ -2222,6 +2222,17 @@ const fld=(label,inner)=>`<label class="f">${label} ${inner}</label>`;
 let ONB=null;
 // The welcome: a page of its own on a new device (no team yet), not a dialog over a blank screen. It shows what PitDog is
 // (a live-looking race screen and plan), then the ways in: Race now, set up the team, try the simulator, join a team, or skip.
+// one preset: race it now, rename it, or delete it
+function presetSheet(id){ const T=DB&&DB.team, x=T&&(T.presets||[]).find(q=>q.id===id); if(!x) return; const can=canPlan()&&!SIM.on;
+  openSheet(x.name,`<div class="sub" style="margin:0 0 12px">${esc((SERIES[x.series]||{}).label||'')} · ${x.hours} h${TRACKS[x.track]&&x.track!=='none'?' · '+esc(TRACKS[x.track][0]):''} · ${x.drivers.map(i=>esc((member(i)||{}).name||'')).filter(Boolean).join(' → ')||'drivers picked on the day'}</div>`+
+    (can?`<button class="mrow" id="prGo">${ic('race')}<span><b>Race now with it</b><small>Opens Race now with this setup picked</small></span></button>
+     <button class="mrow" id="prRen">${ic('plan')}<span><b>Rename</b><small>Now “${esc(x.name)}”</small></span></button>
+     <button class="mrow dng" id="prDel">${ic('alert')}<span><b>Delete</b><small>For the whole team</small></span></button>`:'<div class="hint">Only the owner or pit wall can change presets.</div>'),
+    [{label:'Close',cls:'pri',fn:closeSheet}]);
+  if(!can) return;
+  $('prGo').onclick=()=>{ closeSheet(); raceNow(x.id); };
+  $('prRen').onclick=()=>{ const nm=(prompt('New name',x.name)||'').trim(); if(!nm) return; x.name=nm.slice(0,40); x.edited=Date.now(); dbSave(); pushSoon(); closeSheet(); renderTeamTab(); toast2('Renamed: '+x.name); };
+  $('prDel').onclick=()=>{ if(!confirm(`Delete the preset “${x.name}”?`)) return; T.presets=(T.presets||[]).filter(q=>q.id!==x.id); T.presetDel=[...(T.presetDel||[]),x.id].slice(-200); dbSave(); pushSoon(); closeSheet(); renderTeamTab(); }; }
 function startOnboarding(){
   SHEET_LOCK=false; closeSheet(); let w=$('welcome'); if(!w){ w=document.createElement('div'); w.id='welcome'; w.className='welcome'; document.body.appendChild(w); }
   const C=COLORS, st=[['Paul',C[0],19],['Luc',C[1],19],['Marco',C[2],19],['Sam',C[3],19],['Paul',C[0],16]];
@@ -2287,7 +2298,7 @@ function watchUnit(selId,ids){ const sel=$(selId); if(!sel) return; let prev=sel
 function onbStep(){
   SHEET_LOCK=true; const st=`<div class="steps"><i class="on"></i><i class="${ONB.step>=2?'on':''}"></i><i class="${ONB.step>=3?'on':''}"></i></div>`;
   if(ONB.step===1) openSheet('Your team',st+fld('Team name',`<input id="oName" type="text" placeholder="Dawg Days" value="${esc(ONB.name)}">`)+fld('Series',`<select id="oSeries">${seriesOpts(ONB.series)}</select>`),
-    [{label:'Back',fn:()=>startOnboarding()},{label:'Next →',cls:'pri',fn:()=>{ ONB.name=val('oName').trim()||'My team'; ONB.series=val('oSeries'); ONB.step=2; onbStep(); }}]);
+    [{label:ONB.fromTeam?'Cancel':'Back',fn:()=>{ if(ONB.fromTeam){ ONB=null; SHEET_LOCK=false; closeSheet(); } else startOnboarding(); }},{label:'Next →',cls:'pri',fn:()=>{ ONB.name=val('oName').trim()||'My team'; ONB.series=val('oSeries'); ONB.step=2; onbStep(); }}]);
   if(ONB.step===2) openSheet('Your car',st+fld('Car name',`<input id="oCar" type="text" placeholder="E30 #42" value="${esc(ONB.car.name)}">`)+fld('Fuel unit',`<select id="oUnit"><option value="gal">US gal</option><option value="L" ${ONB.car.unit==='L'?'selected':''}>litres</option></select>`)+fld('Usable fuel (tank)',`<input id="oCap" type="number" inputmode="decimal" step="0.1" value="${ONB.car.cap}">`)+fld('Burn per lap',`<input id="oBurn" type="number" inputmode="decimal" step="0.01" value="${ONB.car.burn}">`)+fld('Race lap time',`<input id="oLap" type="text" value="${esc(ONB.car.lap)}">`)+'<div class="hint">Best guesses are fine. PitDog learns the real burn from your fuel stops.</div>',
     [{label:'← Back',fn:()=>{ ONB.step=1; onbStep(); }},{label:'Next →',cls:'pri',fn:()=>{ Object.assign(ONB.car,{name:val('oCar').trim()||'Car 1',unit:val('oUnit'),cap:parseFloat(val('oCap'))||16,burn:parseFloat(val('oBurn'))||0.4,lap:val('oLap')||'2:20'}); ONB.step=3; onbStep(); }}]);
   if(ONB.step===2) watchUnit('oUnit',{cap:'oCap',burn:'oBurn'});
@@ -2300,15 +2311,17 @@ function onbStep(){
     $('sheetB').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ ONB.people.splice(+b.dataset.rm,1); onbStep(); });
   }
 }
-function finishOnboarding(){
+async function finishOnboarding(){
   const pend1=val('oPerson').trim(); if(pend1) ONB.people.push({name:pend1,role:ONB.people.length===0?'owner':val('oRole')});
   if(!ONB.people.some(p=>isDriverRole(p.role))){ alert('Add at least one driver.'); return; }
+  const fromTeam=!!ONB.fromTeam; if(fromTeam&&DB){ try{ await parkCurrent(); }catch(e){ return; } setSync('off'); }   // the team you had is kept on this device (Your teams)
   const members=ONB.people.map((p,i)=>({id:uid(),name:p.name,role:p.role,maxStint:(SERIES[ONB.series].race||{}).maxStint||120,color:COLORS[i%COLORS.length]}));
   const car=Object.assign({id:uid(),measured:{}},clone(DEFAULT.car),ONB.car);
   const rules=Object.assign(clone(DEFAULT.race),SERIES[ONB.series].race||{},{name:'Race 1'});
   const r=newRaceObj({series:ONB.series,rules,carId:car.id,drivers:members.filter(m=>isDriverRole(m.role)).map(m=>({mid:m.id,max:m.maxStint}))});
   DB={v:2,team:{id:uid(),name:ONB.name,series:ONB.series,members,cars:[car]},races:[r],activeRaceId:r.id,ledger:{items:[],voids:[],outbox:[]}};
-  ONB=null; closeSheet(); hydrate(); dbSave(); bind(); update(); go('home');
+  ONB=null; SHEET_LOCK=false; closeSheet(); hydrate(); dbSave(); bind(); update(); if(typeof applyView==='function') applyView();
+  if(fromTeam){ go('team'); toast2('Created '+DB.team.name+'. Your other teams are under Your teams.'); } else go('home');
 }
 
 /* ================= team tab ================= */
@@ -2331,9 +2344,10 @@ function renderTeamTab(){
   $('carList').querySelectorAll('[data-cid]').forEach(e=>e.onclick=()=>carSheet(e.dataset.cid));
   $('raceList').querySelectorAll('[data-rid]').forEach(e=>e.onclick=()=>raceSheet(e.dataset.rid));
   const ps=T.presets||[];
-  $('presetList').innerHTML=ps.length?ps.map(x=>`<div class="lrow" style="cursor:default"><div class="lmain"><b>${esc(x.name)}</b><small>${esc((SERIES[x.series]||{}).label||'')} · ${x.hours} h${TRACKS[x.track]&&x.track!=='none'?' · '+esc(TRACKS[x.track][0]):''} · ${x.drivers.map(id=>esc((member(id)||{}).name||'')).filter(Boolean).join(' → ')||'drivers picked on the day'}${x.rules?' · custom rules':''}</small></div>${canPlan()?`<button class="mini" data-delpr="${esc(x.id)}" aria-label="Delete ${esc(x.name)}">✕</button>`:''}</div>`).join('')
-    :'<div class="sub" style="margin:0">Save a setup you race often (series, hours, track, car, drivers, rules) and start it with one tap in Race now. Save one from the Race now sheet or Plan → Save as a preset.</div>';
-  $('presetList').querySelectorAll('[data-delpr]').forEach(b=>b.onclick=()=>{ const x=ps.find(q=>q.id===b.dataset.delpr); if(!x||!confirm(`Delete the preset “${x.name}”?`)) return; T.presets=(DB.team.presets||[]).filter(q=>q.id!==x.id); T.presetDel=[...(T.presetDel||[]),x.id].slice(-200); dbSave(); pushSoon(); renderTeamTab(); });
+  $('presetAdd').style.display=canPlan()&&!SIM.on?'':'none'; $('presetAdd').onclick=()=>{ $('savePreset').onclick(); renderTeamTab(); };
+  $('presetList').innerHTML=ps.length?ps.map(x=>`<div class="lrow" data-pr="${esc(x.id)}"><div class="lmain"><b>${esc(x.name)}</b><small>${esc((SERIES[x.series]||{}).label||'')} · ${x.hours} h${TRACKS[x.track]&&x.track!=='none'?' · '+esc(TRACKS[x.track][0]):''} · ${x.drivers.map(id=>esc((member(id)||{}).name||'')).filter(Boolean).join(' → ')||'drivers picked on the day'}${x.rules?' · custom rules':''}</small></div><span style="color:var(--muted)">›</span></div>`).join('')
+    :'<div class="sub" style="margin:0">A setup you race often (series, hours, track, car, drivers, rules), started with one tap in Race now. “+ Save current race” saves the race you’re planning.</div>';
+  $('presetList').querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>presetSheet(b.dataset.pr));
 }
 // Delete the team. A local team: same as Start over (a backup is kept). An online team: only the owner, for everyone, typed
 // name to confirm; other devices then see "no longer a member" and keep their own copy.
@@ -2412,7 +2426,7 @@ const carReady=c=>!!(c&&c.cap>0&&c.burn>0&&lapMin(c.lap)>0);
 const lenOfRace=r=>{ if((SERIES[r.series]||{}).sched){ let d=hm(r.rules.end)-hm(r.rules.start); if(d<=0) d+=1440; return d; } return r.rules.len||120; };
 const raceIsLive=()=>{ const r=activeRace(); if(!r||r.sim||r.status==='done') return false; const lv=live(); return lv.started&&!lv.finished; };
 function planGate(){ if(DB&&teamOnline()&&!canPlan()){ toast2('On a shared team the owner or pit wall sets up races. It shows here as soon as they do.'); go('race'); return false; } return true; }
-function raceNow(){
+function raceNow(presetId){
   if(SIM.on) return; if(DB&&raceIsLive()){ show('race'); return; } if(!planGate()) return;
   if(DB) dbSave();
   const T=DB&&DB.team, cur0=DB&&activeRace(), untouched=!!(cur0&&!cur0.sim&&cur0.status!=='done'&&!cur0.events.length), last=untouched?cur0:DB?[...DB.races].filter(r=>!r.sim&&(r.status==='done'||r.events.length)).sort((a,b)=>(b.date||b.created||0)-(a.date||a.created||0))[0]:null;
@@ -2463,6 +2477,7 @@ function raceNow(){
     const gone=(T.presets||[]).filter(q=>q.name.toLowerCase()===x.name.toLowerCase()).map(q=>q.id); T.presetDel=[...(T.presetDel||[]),...gone].slice(-200);
     T.presets=(T.presets||[]).filter(q=>!gone.includes(q.id)).concat(x); st.preset=x; dbSave(); pushSoon(); drawPresets(); toast2('Preset saved: '+x.name); };
   drawPresets(); drawPick(); drawHours(); drawCar();
+  if(presetId){ const el=$('nPresets')&&$('nPresets').querySelector(`[data-pr="${presetId}"]`); if(el) el.click(); }
   function go(){
     if(val('nName').trim()) addName();
     if(!st.sel.length){ alert('Pick at least one driver.'); return; }
@@ -3453,17 +3468,20 @@ async function renderGoogleButton(el){ const sb=sbClient(); if(!sb){ el.innerHTM
     SYNC.user=data.user; await afterSignIn(); }});
   google.accounts.id.renderButton(el,{theme:document.documentElement.dataset.skin==='sunlight'?'outline':'filled_black',size:'large',shape:'pill',text:'signin_with',width:280}); }
 // sessions: follow supabase-js's own auth events, and keep retrying a session that couldn't refresh (offline start)
+// sign-in changed (session restored at start-up, Supabase auth events, sign in, sign out): redraw everything that shows it,
+// or the Team tab keeps saying "Not signed in" after the session comes back in the background
+function authChanged(){ renderSyncPill(); renderAcct(); if($('tab-team')&&$('tab-team').classList.contains('on')) renderSyncCard(); }
 function watchAuth(){ const sb=sbClient(); if(!sb||SYNC.authSub||typeof sb.auth.onAuthStateChange!=='function') return;
   try{ SYNC.authSub=sb.auth.onAuthStateChange((ev,session)=>{ const u=session?session.user:null, had=!!SYNC.user; SYNC.user=u;
-    if(u&&!had&&teamOnline()&&!SYNC.timer) startSync(); if(!u&&ev==='SIGNED_OUT') stopSync(); renderSyncPill(); }); }catch(e){} }
+    if(u&&!had&&teamOnline()&&!SYNC.timer) startSync(); if(!u&&ev==='SIGNED_OUT') stopSync(); if(!!u!==had) authChanged(); else renderSyncPill(); }); }catch(e){} }
 async function restoreSession(){ const sb=sbClient(); if(!sb) return; watchAuth();
   try{ const {data}=await sb.auth.getSession(); SYNC.user=data&&data.session?data.session.user:null; }catch(e){ SYNC.user=null; }
-  if(SYNC.user&&teamOnline()){ if(!SYNC.timer) startSync(); } else renderSyncPill(); }
+  authChanged(); if(SYNC.user&&teamOnline()){ if(!SYNC.timer) startSync(); } }
 setInterval(()=>{ if(teamOnline()&&!SYNC.user&&navigator.onLine!==false) restoreSession(); },30000);
 async function afterSignIn(){ renderSyncCard(); const code=SYNC.joinCode||new URLSearchParams(location.search).get('join'); if(code&&!teamOnline()){ await joinTeam(code); return; } if(teamOnline()){ startSync(); return; }
   const srv=await myServerTeams(); if(srv&&srv.length&&!$('sheetBg').classList.contains('on')) teamsSheet(); }   // you're in teams online: pick one (or keep this one)
 // sign out of THIS device only (a global sign-out would kill the session on the iPad when you sign out on your phone)
-async function signOut(){ const sb=sbClient(); stopSync(); try{ if(sb) await sb.auth.signOut({scope:'local'}); }catch(e){} SYNC.user=null; setSync('off'); }
+async function signOut(){ const sb=sbClient(); stopSync(); try{ if(sb) await sb.auth.signOut({scope:'local'}); }catch(e){} SYNC.user=null; setSync('off'); authChanged(); }
 // ---- clock: device clocks differ; measure against the server and correct nowMs() when it's off by more than 1.5 s
 async function measureSkew(){ const sb=sbClient(); if(!sb) return; try{ const t0=Date.now(); const {data,error}=await sb.rpc('server_now'); const t1=Date.now();
   if(error||!isFinite(+data)) return; const off=+data-(t0+t1)/2; SYNC.skew=off; CLOCK_SKEW=Math.abs(off)>1500&&Math.abs(off)<15*60000?off:0; }catch(e){} }
@@ -3509,7 +3527,7 @@ async function switchTeam(key){ if(DB&&teamKeyOf(DB)===key){ closeSheet(); retur
 async function openServerTeam(tid,verb){ if(parkedTeams().some(t=>t.key===tid)) return switchTeam(tid); if(DB&&DB.team.sid===tid){ closeSheet(); return; }
   await parkCurrent(); DB={v:2,team:{id:uid(),sid:tid,name:'Team',series:'luckydog',members:[],cars:[clone(Object.assign({id:uid(),name:'Car 1',measured:{}},DEFAULT.car))]},races:[],activeRaceId:null,ledger:{items:[],voids:[],outbox:[]}};
   setSync('syncing'); await pull(true); activate(DB,(verb||'Opened')+' '+DB.team.name+'.'); }
-async function newTeam(){ await parkCurrent(); DB=null; S=clone(DEFAULT); closeSheet(); setSync('off'); bind(); update(); startOnboarding(); }
+async function newTeam(){ if(SIM.on) return; closeSheet(); ONB={step:1,name:'',series:'luckydog',car:{name:'',unit:'L',cap:62,burn:1.44,lap:'2:20'},people:[],fromTeam:!!DB}; onbStep(); }
 async function myServerTeams(){ const sb=sbClient(); if(!sb||!SYNC.user) return null; try{
     const [{data:ms,error:e1},{data:ts,error:e2}]=await Promise.all([sb.from('memberships').select('team_id,role').eq('user_id',SYNC.user.id),sb.from('teams').select('id,name')]);
     if(e1||e2) return null; const nm={}; (ts||[]).forEach(t=>{ nm[t.id]=t.name; }); return (ms||[]).map(m=>({sid:m.team_id,role:m.role,name:nm[m.team_id]||'Team'})); }catch(e){ return null; } }
