@@ -673,6 +673,11 @@
   /* help mode: a ? toggle; while on, tapping/hovering any [data-help] section explains it instead of acting */
   .menubtn{display:inline-flex;align-items:center;justify-content:center;font-size:18px}
   .logobtn{background:none;border:0;padding:0 8px;margin:0 -8px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  body[data-rday="away"] #tab-race > :not(#raceDay), body[data-rday="nodrivers"] #tab-race > :not(#raceDay):not(#raceSwitch){display:none!important}
+  body[data-rday="away"] #actionBar .side, body[data-rday="nodrivers"] #actionBar .side{display:none!important}
+  #ccDay{position:absolute;left:0;right:0;bottom:0;top:58px;z-index:6;display:flex;align-items:center;justify-content:center;background:var(--cc-bg);padding:16px}
+  #ccDay .ccd{width:min(560px,100%);max-height:100%;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--r-card,18px);padding:20px}
+  #raceDay .rdh,#ccDay .rdh{font-family:var(--font-head);font-size:24px;font-weight:800;line-height:1.15;margin:2px 0 6px}
   .acct{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:8px 0 0;min-height:30px;flex-wrap:wrap}.acct b{color:var(--text);font-weight:600;overflow-wrap:anywhere}.acct .adot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:0 0 auto}.acct.on .adot{background:var(--green)}.acct .mini{margin-left:auto}
   .mrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:var(--r-card,14px);padding:14px;margin:0 0 8px;font:inherit;cursor:pointer;min-height:64px}
   .mrow .i,.mrow svg{width:24px;height:24px;flex:none}
@@ -720,6 +725,7 @@
 <div class="sheet-bg" id="sheetBg"><div class="sheet"><div class="sheet-h"><b id="sheetT"></b><button id="sheetX">✕</button></div><div id="sheetB"></div><div class="sheet-f" id="sheetF"></div></div></div>
 
 <div id="cc">
+  <div id="ccDay" style="display:none"></div>
   <div class="cc-top">
     <div class="cc-brand" id="ccLogo" role="button" tabindex="0" aria-label="PitDog: go to Home" style="cursor:pointer;min-height:44px;display:flex;align-items:center">PIT<b>DOG</b><small>COMMAND CENTER</small></div>
     <div class="cc-flagbar" id="ccFlagBar"><div class="cc-flag n" id="ccFlag">PRE-RACE</div><div class="cc-topalert" id="ccTopAlert"></div></div>
@@ -833,6 +839,7 @@
 <!-- ================= RACE ================= -->
 <section class="tab on" id="tab-race">
   <div id="banners"></div>
+  <div class="card" id="raceDay" style="display:none"></div>
   <div class="card" id="raceSwitch" data-help="raceswitch" style="display:none"></div>
   <div class="card" id="trackCard">
     <h2><span id="stintLabel">On track</span><span id="stintMax"></span></h2>
@@ -874,7 +881,7 @@
     <div id="upNextBody" class="sub" style="margin:0"></div>
   </div>
   <div class="card">
-    <h2><span>Crew today</span><span id="teamShare"></span></h2>
+    <h2><span>Crew today</span><span class="row" style="gap:8px;align-items:center"><span id="teamShare"></span><button class="mini" id="crewAdd">+ Add</button></span></h2>
     <div id="teamList"></div>
   </div>
   <button class="card lrow" id="openLog" style="width:100%;text-align:left;font:inherit;color:var(--text)"><div class="lmain"><b>Race log</b><small id="logCount">Every stop, flag and fix, and finishing the race</small></div><span class="chev">›</span></button>
@@ -1474,11 +1481,7 @@ function renderDrivers(){
   $('addFromTeam').innerHTML=avail.length?avail.map(m=>`<button class="chipbtn" style="--c:${m.color};flex:0 0 auto" data-mid="${m.id}">+ ${esc(m.name)}</button>`).join(''):'<span class="hint">Everyone who drives is in this race. Add people in the Team tab.</span>';
   $('addFromTeam').querySelectorAll('[data-mid]').forEach(b=>b.onclick=()=>{ const m=member(b.dataset.mid); S.drivers.push({mid:m.id,name:m.name,color:m.color,max:Math.min(m.maxStint||120,S.race.maxStint||999)}); buzz(10); renderDrivers(); update(); });
   // add a driver right here: a new name joins the team and this race; a name already on the team is just added
-  const pAdd=()=>{ if(!DB||SIM.on) return; const n=str(val('pAddName'),40); if(!n){ $('pAddName').focus(); return; }
-    const T=DB.team; let m=T.members.find(x=>x.name.toLowerCase()===n.toLowerCase());
-    if(!m){ m={id:uid(),name:n,role:T.members.some(x=>x.role==='owner')?'driver':'owner',maxStint:S.race.maxStint||120,color:COLORS[T.members.length%COLORS.length]}; T.members.push(m); }
-    if(!S.drivers.some(d=>d.mid===m.id)) S.drivers.push({mid:m.id,name:m.name,color:m.color,max:Math.min(m.maxStint||120,S.race.maxStint||999)});
-    $('pAddName').value=''; buzz(10); renderDrivers(); update(); dbSave(); pushSoon(); $('pAddName').focus(); };
+  const pAdd=()=>{ if(!DB||SIM.on) return; const n=str(val('pAddName'),40); if(!n){ $('pAddName').focus(); return; } addRaceDriver({name:n}); $('pAddName').value=''; $('pAddName').focus(); };
   $('pAddBtn').onclick=pAdd; $('pAddName').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); pAdd(); } };
   $('pAddRow').style.display=SIM.on?'none':'';
   fillLastBy();
@@ -1653,6 +1656,59 @@ function minFor(kind){ const R=S.race, m=R.minStop||0, ap=R.minApplies||'fuel'; 
 function countedStops(lv){ const m=S.race.minStop||0; return lv.stops.filter(s=>s.out==null||s.out-s.in>=m-1e-6).length; }
 function mandCount(R,L){ return R.mandPer?Math.max(0,Math.ceil(L/R.mandPer-1-1e-9)):(R.mandatory||0); }
 function glanceHTML(g){ return g?`<div class="kpis" style="margin:0 0 10px">${[['Max stint',g.stint],['Driver rest',g.rest],['Min stop',g.stop],['Mandatory stops',g.mand],['Under FCY',g.fcy],['Race clock',g.clock]].map(([l,v])=>`<div class="stat"><div class="v" style="font-size:13px;white-space:normal;line-height:1.25">${v}</div><div class="l">${l}</div></div>`).join('')}</div>`:''; }
+// The Race tab is for TODAY's race. Before the green it is 'away' (the race in hand is planned for another day, or there
+// is none), 'nodrivers' (today's race has nobody to drive it) or 'ready'; after it, 'racing' or 'finished'. Plan is
+// where races for any day are made; the Race tab never waves the green on a race that isn't today's.
+function raceDayState(lv){ if(SIM.on||!DB) return 'ready'; const r=activeRace(); if(!r) return 'away'; lv=lv||live();
+  if(lv.started) return lv.finished?'finished':'racing'; if(r.status==='done') return 'finished';
+  const d=r.rules.date; if(d&&d!==todayISO()) return 'away'; if(!S.drivers.length) return 'nodrivers'; return 'ready'; }
+// opening the app on race day: a race planned for today takes over from one planned for another day (only before
+// anything is logged). Not on every redraw: planning tomorrow's race on race day is a choice to respect.
+function pickTodaysRace(){ if(SIM.on||!DB) return false; const r=activeRace(); if(r&&(r.events.length||r.status==='done'||r.rules.date===todayISO())) return false;
+  const t=DB.races.find(x=>!x.sim&&!x.abandoned&&x.status!=='done'&&x.rules.date===todayISO()&&x.id!==(r&&r.id)); if(!t) return false;
+  dbSave(); DB.activeRaceId=t.id; reloadActive(); return true; }
+// one way to put a driver in this race, used by Plan, the race-day card and Crew today: a team member by id, or a new
+// name (it joins the team too; a name already on the team is just added)
+function addRaceDriver(x){ if(!DB||SIM.on) return null; const T=DB.team; let m=null;
+  if(x&&x.mid) m=T.members.find(q=>q.id===x.mid);
+  else { const n=str(x&&x.name||'',40); if(!n) return null; m=T.members.find(q=>q.name.toLowerCase()===n.toLowerCase());
+    if(!m){ m={id:uid(),name:n,role:T.members.some(q=>q.role==='owner')?'driver':'owner',maxStint:S.race.maxStint||120,color:COLORS[T.members.length%COLORS.length]}; T.members.push(m); } }
+  if(!m) return null; if(!S.drivers.some(d=>d.mid===m.id)) S.drivers.push({mid:m.id,name:m.name,color:m.color,max:Math.min(m.maxStint||120,S.race.maxStint||999)});
+  buzz(10); save(); dbSave(); pushSoon(); if(typeof renderDrivers==='function') renderDrivers(); update(); return m; }
+// the bits of an add-a-driver control: team members not in the race as chips, plus a name box
+function addDriverHTML(pre){ const T=DB&&DB.team, out=T?T.members.filter(m=>isDriverRole(m.role)&&!S.drivers.some(d=>d.mid===m.id)):[];
+  return (out.length?`<div class="chips" style="margin:0 0 8px">${out.map(m=>`<button class="chipbtn" style="--c:${m.color};flex:0 0 auto" data-addm="${esc(m.id)}">+ ${esc(m.name)}</button>`).join('')}</div>`:'')+
+    `<div class="row" style="gap:8px"><input id="${pre}Name" type="text" maxlength="40" placeholder="${out.length?'Or a new name':'Driver’s name'}" autocomplete="off" style="flex:1;min-width:0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px"><button class="btn" id="${pre}Btn" style="flex:0 0 auto">Add</button></div>`; }
+function wireAddDriver(box,pre,after){ box.querySelectorAll('[data-addm]').forEach(b=>b.onclick=()=>{ addRaceDriver({mid:b.dataset.addm}); after&&after(); });
+  const go=()=>{ const i=$(pre+'Name'); if(!i) return; if(!i.value.trim()){ i.focus(); return; } addRaceDriver({name:i.value}); i.value=''; after&&after(); };
+  const b=$(pre+'Btn'); if(b) b.onclick=go; const i=$(pre+'Name'); if(i) i.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } }; }
+function addDriverSheet(){ if(!DB||SIM.on) return; const draw=()=>{ $('sheetB').innerHTML=`<div class="sub" style="margin:0 0 10px">In the race: ${S.drivers.map(d=>esc(d.name)).join(' → ')||'nobody yet'}. New drivers go to the end of the rotation; the plan re-evens the seat time.</div>`+addDriverHTML('adS'); wireAddDriver($('sheetB'),'adS',draw); };
+  openSheet('Add a driver','',[{label:'Done',cls:'pri',fn:closeSheet}]); draw(); setTimeout(()=>{ const i=$('adSName'); if(i&&!$('sheetB').querySelector('[data-addm]')) i.focus(); },50); }
+// the card the Race tab shows when there's no race to run right now
+function renderRaceDay(rs,box,pre){ box=box||$('raceDay'); pre=pre||'rd'; if(!box) return; box.style.display=rs==='away'||rs==='nodrivers'?'':'none';
+  if(rs==='nodrivers'){ const r=activeRace(); const key='nd|'+r.id+'|'+DB.team.members.length;
+    if(box.dataset.k===key) return; box.dataset.k=key;
+    box.innerHTML=`<div class="sub" style="margin:0">${esc(dayLabel(r.rules.date||todayISO()))} · ${esc((SERIES[r.series]||{}).label||'')}</div><div class="rdh">Who’s driving?</div><div class="sub" style="margin:0 0 12px">Add today’s drivers in the order they go out, then wave the green.</div>${addDriverHTML(pre)}`;
+    wireAddDriver(box,pre); return; }
+  if(rs!=='away'){ box.dataset.k=''; return; }
+  const r=activeRace(), t=todayISO(), open=DB.races.filter(x=>!x.sim&&!x.abandoned&&x.status!=='done');
+  const next=open.filter(x=>x.rules.date&&x.rules.date>t).sort((a,b)=>a.rules.date<b.rules.date?-1:1)[0];
+  const past=r&&r.status!=='done'&&r.rules.date&&r.rules.date<t?r:null, todays=open.filter(x=>x.rules.date===t&&x.id!==(r&&r.id));
+  const desc=x=>`${esc(x.rules.name||'Race')} · ${esc((SERIES[x.series]||{}).label||'')}${TRACKS[x.rules.track]&&x.rules.track!=='none'?' · '+esc(TRACKS[x.rules.track][0]):''}${x.drivers.length?' · '+x.drivers.map(d=>esc((member(d.mid)||{}).name||'')).filter(Boolean).join(' → '):''}`;
+  const key='aw|'+t+'|'+(next?next.id+next.rules.date:'')+'|'+(past?past.id:'')+'|'+todays.map(x=>x.id).join();
+  if(box.dataset.k===key) return; box.dataset.k=key;
+  box.innerHTML=(todays.length?`<div class="rdh">Today</div>`+todays.map(x=>`<div class="lrow" style="cursor:default;display:block;margin-bottom:8px"><b>${desc(x)}</b><div class="row" style="gap:8px;margin-top:10px"><button class="btn pri2" data-rdgo="${esc(x.id)}">Race it</button></div></div>`).join('')+`<div class="sub" style="margin:4px 0 12px">You’re planning ${esc(r.rules.name||'another race')} (${esc(dayLabel(r.rules.date))}) right now.</div>`
+      :`<div class="rdh">No race today</div><div class="sub" style="margin:0 0 12px">RACE NOW below sets one up for right now. Races for other days are made and changed in Plan.</div>`)+
+    (next?`<div class="lrow" style="cursor:default;display:block"><div class="sub" style="margin:0">Next planned · ${esc(dayLabel(next.rules.date))}</div><b>${desc(next)}</b>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-rdplan="${esc(next.id)}">Open in Plan</button><button class="btn" data-rdtoday="${esc(next.id)}">Race it today</button></div></div>`:'')+
+    (past?`<div class="lrow" style="cursor:default;display:block;margin-top:8px"><div class="sub" style="margin:0">Planned for ${esc(dayLabel(past.rules.date))}, never started</div><b>${desc(past)}</b>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-rdtoday="${esc(past.id)}">Race it today</button><button class="btn" data-rdplan="${esc(past.id)}">Open in Plan</button></div></div>`:'')+
+    (!next&&!past?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="rdNew">Plan a race for another day</button></div>`:'');
+  const use=id=>{ if(id!==DB.activeRaceId){ dbSave(); DB.activeRaceId=id; reloadActive(); } };
+  box.querySelectorAll('[data-rdplan]').forEach(b=>b.onclick=()=>{ use(b.dataset.rdplan); go('plan'); });
+  box.querySelectorAll('[data-rdgo]').forEach(b=>b.onclick=()=>{ use(b.dataset.rdgo); box.dataset.k=''; update(); });
+  box.querySelectorAll('[data-rdtoday]').forEach(b=>b.onclick=()=>{ if(!canPlan()){ toast2('The owner or pit wall moves races.'); return; } use(b.dataset.rdtoday); const x=activeRace(); dbSave(); x.rules.date=t; x.anchor=true; S.race.date=t; save(); dbSave(); pushSoon(); box.dataset.k=''; update(); toast2(esc(x.rules.name||'The race')+' is today’s race now.'); });
+  const nb=$('rdNew'); if(nb) nb.onclick=()=>newRaceSheet(null); }
 function renderRace(){
   const lv=live(); const R=S.race, C=S.car; const pill=$('statusPill'), big=$('bigBtn');
   $('tab-race').classList.toggle('fin',lv.finished); $('actionBar').classList.toggle('fin',lv.finished); document.body.classList.toggle('race-fin',lv.finished);
@@ -1670,6 +1726,10 @@ function renderRace(){
     $('raceBar').style.width=Math.min(100,Math.max(0,lv.now/L*100))+'%';
   }
   $('yBtn').className=lv.yellow?'yon':''; $('rBtn').className=lv.red?'ron':'';
+  const rs=raceDayState(lv); document.body.dataset.rday=rs; renderRaceDay(rs);
+  if(rs==='away'){ pill.className='pill'; pill.textContent='NO RACE TODAY'; big.className='big green'; big.innerHTML='RACE NOW<small>Start a race today</small>'; renderRaceSwitch(lv); return; }
+  if(rs==='nodrivers'){ pill.className='pill'; pill.textContent='PRE-RACE'; big.className='big grey'; big.innerHTML='ADD A DRIVER<small>Then wave the green</small>'; renderRaceSwitch(lv); return; }
+  const cab=$('crewAdd'); if(cab) cab.style.display=!lv.finished&&!SIM.on&&canPlan()?'':'none';
   const ban=stripHTML(computeAlerts(lv,P));
   if(!P||P.err){ $('banners').innerHTML=ban; return; }
   const st=P.stints, ci=curIdx(P), cur=st[ci];
@@ -1790,7 +1850,9 @@ function addEvent(e){ if(!canLog()){ toast2('View only: your role can’t log ra
 $('bigBtn').onclick=()=>{
   // a gloved double-tap must not log PIT OUT and then PIT IN: ignore repeat taps for 1.5 s
   const nowT=Date.now(); if(nowT-TAP_AT<1500&&nowT>=TAP_AT) return; TAP_AT=nowT;
-  const lv=live();
+  const lv=live(), rs=raceDayState(lv);
+  if(rs==='away'){ raceNow(); return; }
+  if(rs==='nodrivers'){ if(document.body.classList.contains('cc-on')) leaveCC('race'); setTimeout(()=>{ const i=$('rdName'); if(i) i.focus(); },60); return; }
   if(lv.finished){ const r=activeRace(); if(SIM.on){ show('log'); return; } if(r&&r.status!=='done') finishRace(); else raceNow(); return; }
   if(!lv.started){ const r=activeRace();
     if(r&&r.copy&&!SIM.on){ if(!confirm('This plan came from a teammate\'s link. The pit wall logs the race on its own device, and this copy doesn\'t sync. Log the race on THIS device anyway?')) return; r.copy=false; }
@@ -1946,6 +2008,12 @@ window.addEventListener('resize',applyView); window.addEventListener('orientatio
 function renderCC(){
   if(!document.body.classList.contains('cc-on')) return;
   const lv=live(); if(!P) P=plan(lv); const R=S.race,C=S.car,L=lv.L;
+  // no race to run right now (another day, or nobody to drive): the race-day card over the panels
+  { const rsc=raceDayState(lv), cd=$('ccDay');
+    if(cd){ const on=!lv.started&&(rsc==='away'||rsc==='nodrivers'); cd.style.display=on?'flex':'none';
+      if(on){ if(!cd.firstElementChild) cd.innerHTML='<div class="ccd"></div>'; const inner=cd.firstElementChild; renderRaceDay(rsc,inner,'cd'); inner.style.display='';
+        if(!inner.querySelector('#cdGo')){ const b=document.createElement('button'); b.id='cdGo'; b.className='big '+(rsc==='away'?'green':'grey'); b.style.cssText='width:100%;margin-top:14px;min-height:64px';
+          b.innerHTML=rsc==='away'?'RACE NOW<small>Start a race today</small>':'GREEN FLAG<small>after you add a driver</small>'; if(rsc==='away') b.onclick=()=>raceNow(); else b.disabled=true; inner.appendChild(b); } } } }
   $('ccWall').textContent=new Date(nowMs()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
   $('ccRaceName').textContent=`${SERIES[S.series].label} · ${R.name||''}`;
   const fl=$('ccFlag');
@@ -2018,7 +2086,10 @@ function renderCC(){
       if(pitNow(lv,tt)){ $('ccNext').textContent='PIT NOW'; $('ccNext').style.color='var(--green)'; $('ccNextL').textContent='Yellow: cheap stop'; }
       const nx=st[st.indexOf(s)+1]; $('ccNextSub').textContent=`box ${clockAt(s.end)} · then ${S.drivers[nx.driver]?.name||''}`; }
     $('ccBrief').innerHTML=last?'':stopBrief(s,st[st.indexOf(s)+1],lv);
-    go.className='cc-go '+(lv.started?'red':'green'); go.innerHTML=lv.started?'PIT IN<small>car stopping at pit in</small>':'GREEN FLAG<small>race is green</small>';
+    const rsc=raceDayState(lv);
+    if(!lv.started&&rsc==='away'){ go.className='cc-go green'; go.innerHTML='RACE NOW<small>no race today</small>'; }
+    else if(!lv.started&&rsc==='nodrivers'){ go.className='cc-go grey'; go.innerHTML='ADD A DRIVER<small>then wave the green</small>'; }
+    else { go.className='cc-go '+(lv.started?'red':'green'); go.innerHTML=lv.started?'PIT IN<small>car stopping at pit in</small>':'GREEN FLAG<small>race is green</small>'; }
   }
   // crew
   const nxS=st[ci+(lv.inPit?0:1)]; const tt=cur&&!lv.inPit?cur.end-lv.now:0;
@@ -2065,6 +2136,7 @@ function renderCC(){
   if(lv.started) tl+=`<div class="nw" style="left:${pct(lv.now)}%"></div>`;
   $('ccTl').innerHTML=`<div class="tl-track">${tl}</div><div class="tl-axis">${ax}</div>`; $('ccTlSum').textContent=`${st.length} stints · ${st.length-1} stops · ~${Math.floor(P.laps)} laps`;
 }
+$('crewAdd').onclick=()=>addDriverSheet();
 $('ccGo').onclick=()=>$('bigBtn').onclick(); $('ccY').onclick=()=>$('yBtn').onclick(); $('ccR').onclick=()=>$('rBtn').onclick(); $('ccU').onclick=()=>$('undoBtn').onclick();
 $('ccCar').addEventListener('click',e=>{ const b=e.target.closest('button[data-k],button[data-step],button[data-d],button[data-full]'); if(!b||b.disabled) return; if(b.dataset.full){ pend.full=!curFull(); buzz(10); renderCC(); renderRace(); return; } if(b.dataset.step){ stepJugs(+b.dataset.step); renderCC(); renderRace(); return; }
   if(b.dataset.k) pend.kind=b.dataset.k; if(b.dataset.j!=null&&b.dataset.j!=='') pend.jugs=+b.dataset.j; if(b.dataset.d!=null&&b.dataset.d!=='') pend.driver=+b.dataset.d; buzz(10); renderCC(); renderRace(); });
@@ -2626,7 +2698,8 @@ document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const pb=$
 
 /* ================= HOME ================= */
 // Race day opens on the race screen; any other day opens here: next race + prep, last race, team, quick actions.
-function startTab(){ const r=activeRace(); if(!DB||!r||SIM.on) return DB?'home':'race';
+function startTab(){ pickTodaysRace(); const r=activeRace();   // opening the app on race day: today's race is the one in hand
+   if(!DB||!r||SIM.on) return DB?'home':'race';
   const lv=live(); if(lv.started&&!lv.finished) return 'race';
   if(r.status!=='done'&&(!r.rules.date||r.rules.date===todayISO())) return 'race';   // undated = treat as race day (the safe default)
   return 'home'; }
