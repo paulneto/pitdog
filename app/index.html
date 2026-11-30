@@ -1130,7 +1130,7 @@ const SERIES={
 };
 const DEFAULT={series:'luckydog',
   race:Object.assign({weighting:'even',track:'none',lat:0,lon:0,name:'Saturday',date:'',start:'10:00',end:'17:00',len:120,startG:'13:00'},SERIES.luckydog.race),
-  car:{unit:'gal',cap:16.4,burn:0.38,reserve:1,lap:'2:20',pitLoss:45,fillRate:4,changeSec:60,jug:5,useMeasured:1,fill:'full',margin:15},
+  car:{unit:'L',cap:62,burn:1.44,reserve:1,lap:'2:20',pitLoss:45,fillRate:15,changeSec:60,jug:20,useMeasured:1,fill:'full',margin:15},   // litres by default (20 L jerry cans); gallons is one tap in the car settings
   drivers:[{name:'Driver A',max:120},{name:'Driver B',max:120},{name:'Driver C',max:120},{name:'Driver D',max:120}],
   events:[],archive:[]};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1337,7 +1337,8 @@ function plan(lv){
     if(required) W.push(['bad',`Stop ${i+1} (${a.kind}) was only ${fmt(len)}, under the ${fmt(R.minStop)} minimum.`]);
     else if(ap==='mand'||ap==='mandfuel') W.push(['warn',`Stop ${i+1} was ${fmt(len)}, under ${fmt(R.minStop)}: legal, but it doesn't count toward the mandatory stops.`]); });
   if(R.refuelOver&&!refuel) W.push(['warn',`This race is ${R.refuelOver} min or shorter, so refuelling isn't allowed.`]);
-  if(R.fuelMax&&C.cap>R.fuelMax) W.push(['bad',`${(SERIES[S.series]||{}).label} limits total onboard fuel to ${R.fuelMax} ${C.unit}.`]);
+  // series fuel limits are in US gallons: compare in the car's own unit
+  if(R.fuelMax){ const lim=C.unit==='L'?R.fuelMax*GAL_L:R.fuelMax; if(C.cap>lim+0.05) W.push(['bad',`${(SERIES[S.series]||{}).label} limits total onboard fuel to ${R.fuelMax} US gal (${Math.round(R.fuelMax*GAL_L)} L).`]); }
   if(R.mandPer) W.push(['ok',`${mandCount(R,L)} mandatory stops for a ${fmt(L)} race (race minutes ÷ ${R.mandPer} − 1).`]);
   if(meas) W.push(['ok',`Measured burn ${Math.round(meas*1000)/1000} ${C.unit}/lap over ${mb.n} full-to-full stint${mb.n===1?'':'s'} (your estimate ${C.burn}).`]);
   W.push(['ok',`Fuel planned at ${Math.round(burn*1000)/1000} ${C.unit}/lap: ${burnBasis}. ${fillFull?'Every fuel stop fills to full.':'Fuel stops pour only what the next stint needs.'}`]);
@@ -2170,7 +2171,7 @@ function startOnboarding(){
   </div>`;
   w.classList.add('on'); document.body.classList.add('welcome-on');
   $('wNow').onclick=()=>raceNow();
-  $('wSetup').onclick=()=>{ ONB={step:1,name:'',series:'luckydog',car:{name:'',unit:'gal',cap:16.4,burn:0.38,lap:'2:20'},people:[]}; onbStep(); };
+  $('wSetup').onclick=()=>{ ONB={step:1,name:'',series:'luckydog',car:{name:'',unit:'L',cap:62,burn:1.44,lap:'2:20'},people:[]}; onbStep(); };
   $('wSim').onclick=()=>{ closeWelcome(); startSim({demo:true}); };
   $('wHome').onclick=()=>skipToHome();
   $('wJoin').onclick=()=>{ skipToHome(); go('team'); setTimeout(()=>{ const sc=$('syncCard'); if(sc) sc.scrollIntoView({block:'start'}); },60); toast2('Sign in, then enter the join code from your team’s owner.'); };

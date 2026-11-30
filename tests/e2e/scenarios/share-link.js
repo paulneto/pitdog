@@ -24,7 +24,7 @@ __run(() => {
   click('shareOpen');
   expect(DB.activeRaceId !== before && DB.races.length === nRaces + 1, '"Add and open" adds the race and opens it');
   expect(S.series === 'luckydog' && typeof S.race.earliest === 'number' && typeof S.race.maxStint === 'number', 'unknown series and non-numeric rules are cleaned');
-  expect(S.race.track === 'none' && S.race.start === '10:00' && S.car.unit === 'gal' && S.car.lap === '2:20', 'enum, time, unit and lap fields are cleaned');
+  expect(S.race.track === 'none' && S.race.start === '10:00' && S.car.unit === DEFAULT.car.unit && S.car.lap === '2:20', 'enum, time, unit and lap fields are cleaned (bad unit → the default, litres)');
   expect(/^#[0-9a-f]{6}$/i.test(dcol(0)), 'hostile colour replaced');
   show('plan'); renderCC(); renderRace();
   expect(noMarkup(), 'no injected markup anywhere after rendering plan, race and command center');

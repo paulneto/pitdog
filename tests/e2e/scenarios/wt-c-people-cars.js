@@ -26,7 +26,7 @@ __run(() => {
   });
   step('Cars → + Add: a second car', () => {
     ui('#addCar'); if (!/Add car/.test(txt('sheetT'))) throw new Error(txt('sheetT'));
-    fill('Name', 'Miata #7'); fill('#c_cap', '11.9'); ui('Save', '#sheetF');
+    fill('Name', 'Miata #7'); fill('#c_unit', 'gal'); fill('#c_cap', '11.9'); ui('Save', '#sheetF');
     if (DB.team.cars.length !== 2 || !/Miata #7/.test(txt('carList'))) throw new Error('no second car');
   });
   step('edit the Miata: switch to litres, the tank converts', () => {

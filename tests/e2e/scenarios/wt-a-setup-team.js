@@ -5,10 +5,12 @@ __run(() => {
   step('the welcome page offers Set up my team', () => { if (!welcomeOn()) throw new Error('no welcome'); ui('Set up my team'); });
   step('step 1: team name and series', () => { if (!/Your team/.test(txt('sheetT'))) throw new Error(txt('sheetT')); fill('#oName', 'Dawg Days'); fill('#oSeries', 'champcar'); ui('Next', '#sheetF'); });
   let gal;
-  step('step 2: the car, switched to litres converts the numbers', () => {
+  step('step 2: the car starts in litres; gallons and back converts the numbers', () => {
     if (!/Your car/.test(txt('sheetT'))) throw new Error(txt('sheetT'));
-    fill('#oCar', 'E30 #42'); gal = +$('oCap').value; fill('#oUnit', 'L');
-    const l = +$('oCap').value; if (Math.abs(l - gal * 3.785) > 0.2) throw new Error(`tank ${gal} gal became ${l} L`);
+    if (val('oUnit') !== 'L') throw new Error('default unit is ' + val('oUnit'));
+    fill('#oCar', 'E30 #42'); const l0 = +$('oCap').value; fill('#oUnit', 'gal'); gal = +$('oCap').value;
+    if (Math.abs(gal - l0 / 3.785) > 0.2) throw new Error(`tank ${l0} L became ${gal} gal`);
+    fill('#oUnit', 'L'); const l = +$('oCap').value; if (Math.abs(l - gal * 3.785) > 0.2) throw new Error(`tank ${gal} gal became ${l} L`);
     if (!(+$('oBurn').value > 1)) throw new Error('burn not converted: ' + $('oBurn').value);
     ui('Next', '#sheetF');
   });
