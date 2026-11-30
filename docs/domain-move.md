@@ -1,5 +1,5 @@
 # Moving to pitdogracecontrol.com
-**Done 30 Nov 2026.** DNS at Porkbun: GitHub's four A records on the bare domain and `www` → `paulneto.github.io` (the parked domain's MX/SPF email-forwarding records were kept). GitHub Pages custom domain set; `paulneto.github.io/pitdog` redirects. Supabase redirect URLs include both new hostnames. Google OAuth authorized JavaScript origins: both new hostnames added by Paul (30 Nov). HTTPS enforced on GitHub Pages.
+**Done 30 Nov 2026.** DNS at Porkbun: GitHub's four A records on the bare domain and `www` → `paulneto.github.io` (the parked domain's MX/SPF email-forwarding records were kept). GitHub Pages custom domain set; `paulneto.github.io/pitdog` redirects. Supabase redirect URLs include both new hostnames. Google OAuth authorized JavaScript origins: still to add (both new hostnames); until then Google sign-in only works on the old address. HTTPS enforced on GitHub Pages.
 
 *28 Nov 2026. The domain is bought (Porkbun, DNS on Porkbun). The setup is planned for the week of 30 Nov.
 Nobody relies on the old github.io address yet, so this is a straight switch with no data migration.*
