@@ -1,6 +1,6 @@
 # PitDog 🏁
 
-**Pit-wall app for endurance race teams.** Rule sets for **Lucky Dog, ChampCar, WRL, AER, 24 Hours of Lemons and PCA Club Racing**, chosen per race (see `docs/rules-comparison.md`). Stint and fuel planning, a one-button race-day pit wall on phones, and an iPad **command center** in landscape. Works offline.
+**Pit-wall app for endurance race teams.** Rule sets for **Lucky Dog, Enduro Elite (Canada), ChampCar, WRL, AER, 24 Hours of Lemons and PCA Club Racing**, chosen per race (see `docs/rules-comparison.md`). Stint and fuel planning, a one-button race-day pit wall on phones, and an iPad **command center** in landscape. Works offline.
 
 **Live:** https://pitdogracecontrol.com (the old https://paulneto.github.io/pitdog/ forwards there; see `docs/domain-move.md`)
 

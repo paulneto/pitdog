@@ -16,7 +16,7 @@ __run(() => {
   fresh(s => { s.series='pca'; s.race=Object.assign(s.race,SERIES.pca.race,{len:120}); });
   click('bigBtn'); adv(20); click('bigBtn'); adv(5.2); click('bigBtn'); adv(10);
   expect(minFor('driver') === 0 && minFor('fuel') === 5, 'PCA: after mandatory stop, driver change has no minimum, fuel stays 5:00');
-  ['luckydog','champcar','wrl','aer','lemons','pca'].forEach(key => {
+  ['luckydog','enduroelite','champcar','wrl','aer','lemons','pca'].forEach(key => {
     fresh(s => { s.series = key; s.race = Object.assign(s.race, SERIES[key].race, {track:'none'}); if (key==='pca') s.race.len = 120;
       s.drivers = [{name:'Paul',max:240},{name:'Luc',max:240},{name:'Marco',max:240},{name:'Sam',max:240}]; });
     const L = raceLen(); let stops = [];
