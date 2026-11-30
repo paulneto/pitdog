@@ -888,7 +888,7 @@
 <!-- ================= TEAM ================= -->
 <section class="tab" id="tab-team">
   <div class="card">
-    <h2><span id="teamTitle">Team</span><button class="mini" id="teamEdit">Edit</button></h2>
+    <h2><span id="teamTitle">Team</span><span class="row" style="gap:6px"><button class="mini" id="teamsOpen">Your teams</button><button class="mini" id="teamEdit">Edit</button></span></h2>
     <div class="sub" id="teamSub" style="margin:0"></div>
   </div>
   <div class="card">
@@ -1730,7 +1730,7 @@ $('undoBtn').onclick=()=>{ if(!S.events.length) return; const e=S.events[S.event
 $('finishRace').onclick=()=>{ if(SIM.on){ alert('Simulations aren\'t saved. Use End sim.'); return; } if(DB) finishRace(); };
 $('sameDay').onclick=()=>{ if(DB&&!SIM.on) raceNow(); };
 $('endRace').onclick=()=>{ if(confirm('Clear the race log and clock? Your plan stays. (A backup is kept: Team → Data on this device.)')){ backupDB('before clearing the race log'); [...S.events].forEach(voidEvent); save(); update(); renderBackup(); pushSoon(); } };
-$('reset').onclick=()=>{ if(SIM.on) return; if(confirm('Delete the team and ALL races on this device? (A backup is kept: Team → Data on this device.)')){ backupDB('before reset'); try{ localStorage.removeItem('pitdog_db'); localStorage.removeItem('pitdog'); }catch(e){} DB=null; S=clone(DEFAULT); bind(); update(); startOnboarding(); } };
+$('reset').onclick=()=>{ if(SIM.on) return; if(confirm(`Delete ${DB?'“'+DB.team.name+'”':'the team'} and its races from this device?${parkedTeams().length?' Your other teams on this device stay.':''} (A backup is kept: Team → Data on this device.)`)){ backupDB('before reset'); try{ localStorage.removeItem('pitdog_db'); localStorage.removeItem('pitdog'); }catch(e){} DB=null; S=clone(DEFAULT); bind(); update(); startOnboarding(); } };
 $('print').onclick=()=>printSheet();
 $('exportDb').onclick=()=>{ if(!DB) return; dbSave(); const blob=new Blob([JSON.stringify({app:'pitdog',v:DB.v||2,exported:new Date().toISOString(),db:DB},null,1)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`pitdog-${(DB.team.name||'team').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}-${new Date().toISOString().slice(0,10)}.json`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); };
@@ -2144,7 +2144,7 @@ function startOnboarding(){
       <div class="wl-series">${['Lucky Dog','ChampCar','WRL','AER','24 Hours of Lemons','PCA'].map(x=>`<span>${x}</span>`).join('')}</div>
       <button class="wl-go" id="wNow">RACE NOW<small>Pick drivers and hours. On track in a minute.</small></button>
       <div class="wl-two"><button class="wl-b" id="wSetup">${ic('team')}<span><b>Set up my team</b><small>Team, car, people</small></span></button><button class="wl-b" id="wSim">${ic('play')}<span><b>Try a simulated race</b><small>A whole race in minutes</small></span></button></div>
-      <div class="wl-links"><button id="wJoin">Have a join code? Join your team</button><button id="wHome">Skip, go to Home</button></div>
+      <div class="wl-links"><button id="wJoin">Have a join code? Join your team</button>${parkedTeams().length?'<button id="wTeams">Back to your teams</button>':''}<button id="wHome">Skip, go to Home</button></div>
     </div>
     <div class="wl-show" aria-hidden="true">
       <div class="wl-phone">
@@ -2173,7 +2173,7 @@ function startOnboarding(){
   $('wNow').onclick=()=>raceNow();
   $('wSetup').onclick=()=>{ ONB={step:1,name:'',series:'luckydog',car:{name:'',unit:'L',cap:62,burn:1.44,lap:'2:20'},people:[]}; onbStep(); };
   $('wSim').onclick=()=>{ closeWelcome(); startSim({demo:true}); };
-  $('wHome').onclick=()=>skipToHome();
+  $('wHome').onclick=()=>skipToHome(); if($('wTeams')) $('wTeams').onclick=()=>{ closeWelcome(); teamsSheet(); };
   $('wJoin').onclick=()=>{ skipToHome(); go('team'); setTimeout(()=>{ const sc=$('syncCard'); if(sc) sc.scrollIntoView({block:'start'}); },60); toast2('Sign in, then enter the join code from your team’s owner.'); };
 }
 const welcomeOn=()=>!!($('welcome')&&$('welcome').classList.contains('on'));
@@ -2458,7 +2458,7 @@ function finishRace(sure){
   if(P.meas){ const car=carById(r.carId); car.measured=car.measured||{}; car.measured[r.rules.track||'none']=P.meas; }
   r.status='done'; r.date=(greenEv()||{t:nowMs()}).t; dbSave(); update(); openDebrief(r.id);
 }
-$('teamEdit').onclick=()=>DB&&teamSheet(); $('addMember').onclick=()=>DB&&memberSheet(null); $('addCar').onclick=()=>DB&&carSheet(null); $('newRaceBtn').onclick=()=>DB&&newRaceSheet(null); $('seasonOpen').onclick=()=>DB&&go('season'); $('seasonAdd').onclick=()=>DB&&newRaceSheet(null);
+$('teamEdit').onclick=()=>DB&&teamSheet(); $('teamsOpen').onclick=()=>teamsSheet(); $('addMember').onclick=()=>DB&&memberSheet(null); $('addCar').onclick=()=>DB&&carSheet(null); $('newRaceBtn').onclick=()=>DB&&newRaceSheet(null); $('seasonOpen').onclick=()=>DB&&go('season'); $('seasonAdd').onclick=()=>DB&&newRaceSheet(null);
 
 /* ================= PIT BOARD ================= */
 // A giant, high-contrast message to hold over the pit wall for the driver. Suggestions come from the plan.
@@ -2501,6 +2501,7 @@ function menuSheet(){
   if(r&&!SIM.on&&r.status!=='done'&&started&&canPlan()) items.push(['userx','Abandon this race','Throw it away: no debrief, not in the history',()=>abandonRace()]);
   if(DB&&!SIM.on&&!liveR&&canPlan()) items.push(['race','Race now','Set up and start a new race',()=>raceNow()]);
   if(DB&&!SIM.on) items.push(['flag','Pit board','A giant message for the driver: BOX +3, STAY OUT, who’s next',()=>pitBoard()]);
+  if(!SIM.on) items.push(['team','Your teams',DB?'In use: '+DB.team.name+' · switch, join or start another':'Switch, join or start a team',()=>teamsSheet()]);
   if(DB) items.push(['home','Home','Next race, last race, your team'+(cc?' (leaves the command center; ⊞ COMMAND CENTER brings it back)':''),()=>leaveCC('home')]);
   if(cc) items.push(['user','Phone view','The race screen in the phone layout',()=>leaveCC('race')]);
   items.push([SND.on?'bolt':'clock',SND.on?'Sound alerts: on':'Sound alerts: off',SND.on?'Tap to mute the gear-up, box and stop-served tones on this device':'Tap to hear gear-up, box and stop-served tones on this device',()=>setSound(!SND.on)]);
@@ -3316,7 +3317,8 @@ async function restoreSession(){ const sb=sbClient(); if(!sb) return; watchAuth(
   try{ const {data}=await sb.auth.getSession(); SYNC.user=data&&data.session?data.session.user:null; }catch(e){ SYNC.user=null; }
   if(SYNC.user&&teamOnline()){ if(!SYNC.timer) startSync(); } else renderSyncPill(); }
 setInterval(()=>{ if(teamOnline()&&!SYNC.user&&navigator.onLine!==false) restoreSession(); },30000);
-async function afterSignIn(){ renderSyncCard(); const code=SYNC.joinCode||new URLSearchParams(location.search).get('join'); if(code&&!teamOnline()){ await joinTeam(code); return; } if(teamOnline()) startSync(); }
+async function afterSignIn(){ renderSyncCard(); const code=SYNC.joinCode||new URLSearchParams(location.search).get('join'); if(code&&!teamOnline()){ await joinTeam(code); return; } if(teamOnline()){ startSync(); return; }
+  const srv=await myServerTeams(); if(srv&&srv.length&&!$('sheetBg').classList.contains('on')) teamsSheet(); }   // you're in teams online: pick one (or keep this one)
 // sign out of THIS device only (a global sign-out would kill the session on the iPad when you sign out on your phone)
 async function signOut(){ const sb=sbClient(); stopSync(); try{ if(sb) await sb.auth.signOut({scope:'local'}); }catch(e){} SYNC.user=null; setSync('off'); }
 // ---- clock: device clocks differ; measure against the server and correct nowMs() when it's off by more than 1.5 s
@@ -3338,10 +3340,56 @@ async function joinTeam(code){ const sb=sbClient(); if(!sb||!SYNC.user) return; 
   if(error){ setSync('error',error.message); toast2(error.message==='no team with that code'?'No team has that code. Check it with your team owner.':error.message); return; }
   SYNC.joinCode=null; try{ history.replaceState(null,'',location.pathname); }catch(e){}
   if(DB&&DB.team.sid===tid){ await pull(false); startSync(); toast2('Back in '+DB.team.name+'.'); return; }   // same team: keep everything on this device
-  if(DB&&DB.races.some(r=>r.events.length&&!r.sim)&&!confirm('Joining replaces the team on this device with the shared team. A backup of this device is kept (Team → Data on this device). Continue?')){ setSync('off'); return; }
-  if(DB){ dbSave(); backupDB('before joining a team'); }
-  DB={v:2,team:{id:uid(),sid:tid,name:'Team',series:'luckydog',members:[],cars:[clone(Object.assign({id:uid(),name:'Car 1',measured:{}},DEFAULT.car))]},races:[],activeRaceId:null,ledger:{items:[],voids:[],outbox:[]}};
-  await pull(true); startSync(); toast2('Joined '+DB.team.name+'.'); }
+  await openServerTeam(tid,'Joined'); }   // another team: it's added to your teams; the one you had stays on this device
+/* ================= YOUR TEAMS: one account, any number of teams =================
+   The team in use lives in pitdog_db (and syncs); every other team on this device is parked whole under
+   pitdog_team_<key> (its sid once online), so switching is instant and works offline. Switching sends the current
+   team's waiting entries first when there's signal; anything still unsent stays parked with it and goes up when
+   you switch back. */
+const TEAMKEY='pitdog_team_';
+const teamKeyOf=db=>db&&db.team?(db.team.sid||'local-'+db.team.id):null;
+const ROLE_NAME={owner:'Owner',pitwall:'Pit wall',crew:'Crew',viewer:'Viewer'};
+const emptyTeam=db=>!!db&&!db.team.sid&&!db.team.members.length&&!(db.ledger&&db.ledger.items.length)&&!db.races.some(r=>!r.sim&&r.events&&r.events.length);
+function parkedTeams(){ const out=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||!k.startsWith(TEAMKEY)) continue;
+    try{ const d=JSON.parse(localStorage.getItem(k)); if(d&&d.team) out.push({key:k.slice(TEAMKEY.length),name:d.team.name||'Team',sid:d.team.sid||null,role:d.team.role||null,
+      races:(d.races||[]).filter(r=>!r.sim&&!r.abandoned).length,pending:(d.races||[]).reduce((a,r)=>a+((r.outbox||[]).length),0)+(((d.ledger||{}).outbox||[]).length)}); }catch(e){} } }catch(e){}
+  return out.sort((a,b)=>a.name.localeCompare(b.name)); }
+async function parkCurrent(){ if(!DB||SIM.on) return; if(emptyTeam(DB)){ DB=null; return; }   // a blank team from Skip isn't worth keeping
+  if(teamOnline()&&SYNC.user&&navigator.onLine!==false){ try{ await pushAll(); }catch(e){} }
+  dbSave(); stopSync(); const k=teamKeyOf(DB); store.set(TEAMKEY+k,JSON.stringify(DB)); try{ if(localStorage.getItem(TEAMKEY+k)==null) throw new Error('full'); }catch(e){ toast2('Storage is full: couldn’t keep '+DB.team.name+'.'); throw e; } }
+function activate(db,msg){ DB=db; ensureActiveRace(); hydrate(); dbSave(); bind(); update(); if(typeof applyView==='function') applyView(); closeWelcome(); closeSheet();
+  if(teamOnline()&&SYNC.user) startSync(); else setSync('off'); go('home'); if(msg) toast2(msg); }
+async function switchTeam(key){ if(DB&&teamKeyOf(DB)===key){ closeSheet(); return; } const raw=store.get(TEAMKEY+key); if(!raw) return; let d=null; try{ d=normalizeDB(JSON.parse(raw)); }catch(e){}
+  if(!d){ toast2('That team’s data on this device is damaged.'); return; } await parkCurrent(); try{ localStorage.removeItem(TEAMKEY+key); }catch(e){}
+  activate(d,'Switched to '+d.team.name); }
+// a team you're in online but don't have on this device (or one you just joined): fetch it whole
+async function openServerTeam(tid,verb){ if(parkedTeams().some(t=>t.key===tid)) return switchTeam(tid); if(DB&&DB.team.sid===tid){ closeSheet(); return; }
+  await parkCurrent(); DB={v:2,team:{id:uid(),sid:tid,name:'Team',series:'luckydog',members:[],cars:[clone(Object.assign({id:uid(),name:'Car 1',measured:{}},DEFAULT.car))]},races:[],activeRaceId:null,ledger:{items:[],voids:[],outbox:[]}};
+  setSync('syncing'); await pull(true); activate(DB,(verb||'Opened')+' '+DB.team.name+'.'); }
+async function newTeam(){ await parkCurrent(); DB=null; S=clone(DEFAULT); closeSheet(); setSync('off'); bind(); update(); startOnboarding(); }
+async function myServerTeams(){ const sb=sbClient(); if(!sb||!SYNC.user) return null; try{
+    const [{data:ms,error:e1},{data:ts,error:e2}]=await Promise.all([sb.from('memberships').select('team_id,role').eq('user_id',SYNC.user.id),sb.from('teams').select('id,name')]);
+    if(e1||e2) return null; const nm={}; (ts||[]).forEach(t=>{ nm[t.id]=t.name; }); return (ms||[]).map(m=>({sid:m.team_id,role:m.role,name:nm[m.team_id]||'Team'})); }catch(e){ return null; } }
+async function teamsSheet(){ const here=parkedTeams(), cur=DB?{key:teamKeyOf(DB),name:DB.team.name,sid:DB.team.sid||null,role:DB.team.role||null}:null;
+  const draw=srv=>{ const known=new Set([cur&&cur.sid,...here.map(t=>t.sid)].filter(Boolean)), online=(srv||[]).filter(t=>!known.has(t.sid));
+    const row=(t,act,attr,sub)=>`<div class="lrow" ${attr}><div class="lmain"><b>${esc(t.name)}${act?' <span class="st active">IN USE</span>':''}</b><small>${sub}</small></div>${act?'':'<span class="chev">›</span>'}</div>`;
+    $('sheetB').innerHTML=`<div class="sub" style="margin:0 0 10px">${SYNC.user?`Signed in as <b>${esc(SYNC.user.email||'')}</b>. `:'Not signed in: only the teams on this device show. '}One team is in use at a time; the others stay on this device, ready offline.</div>`+
+      (cur?row(cur,true,'',`${cur.sid?(ROLE_NAME[cur.role]||'Member')+' · online':'on this device only'}`):'')+
+      here.map(t=>row(t,false,`data-tk="${esc(t.key)}"`,`${t.sid?(ROLE_NAME[t.role]||'Member')+' · online':'on this device only'} · ${t.races} race${t.races===1?'':'s'}${t.pending?` · <b style="font-size:inherit">${t.pending} waiting to send</b>`:''}`)).join('')+
+      (online.length?`<div class="sub" style="margin:14px 0 6px">Your other teams online</div>`+online.map(t=>row(t,false,`data-ts="${esc(t.sid)}"`,`${ROLE_NAME[t.role]||'Member'} · tap to download`)).join(''):'')+
+      (srv===undefined&&SYNC.user?'<div class="hint">Checking your teams online…</div>':'')+
+      `<div class="row" style="gap:8px;margin-top:14px"><input id="tsCode" placeholder="JOIN CODE" maxlength="8" style="flex:1;min-width:0;min-height:44px;text-transform:uppercase;letter-spacing:3px;font-weight:800;background:var(--panel2);color:var(--text);border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-family:inherit"><button class="btn" id="tsJoin" style="min-height:44px;font-weight:800">Join</button></div>`+
+      `<div class="hint">${SYNC.user?'A join code adds that team to your list; nothing here is replaced.':'Sign in on the Team tab to join with a code or see your teams online.'}</div>`;
+    $('sheetB').querySelectorAll('[data-tk]').forEach(e=>e.onclick=()=>switchTeam(e.dataset.tk));
+    $('sheetB').querySelectorAll('[data-ts]').forEach(e=>e.onclick=()=>openServerTeam(e.dataset.ts));
+    $('tsJoin').onclick=()=>{ if(!SYNC.user){ closeSheet(); go('team'); toast2('Sign in first, then join with the code.'); return; } joinTeam($('tsCode').value); }; };
+  openSheet('Your teams','',[{label:'+ New team',fn:()=>newTeam()},...(here.length?[{label:'Remove from this device',fn:()=>removeParkedSheet()}]:[]),{label:'Close',cls:'pri',fn:()=>{ closeSheet(); if(!DB) startOnboarding(); }}]);
+  draw(undefined); if(SYNC.user){ const srv=await myServerTeams(); if($('sheetBg').classList.contains('on')&&/Your teams/.test($('sheetT').textContent)) draw(srv||[]); } }
+function removeParkedSheet(){ const here=parkedTeams();
+  openSheet('Remove a team from this device',`<div class="sub" style="margin:0 0 10px">Only this device forgets it (a backup is kept). An online team stays online for everyone, and you stay a member: open it again from Your teams.</div>`+here.map(t=>`<div class="lrow" data-rm="${esc(t.key)}"><div class="lmain"><b>${esc(t.name)}</b><small>${t.sid?'online':'on this device only'}${t.pending?` · <b>${t.pending} entries never sent</b>`:''}</small></div><span class="chev">✕</span></div>`).join(''),[{label:'Back',fn:()=>teamsSheet()}]);
+  $('sheetB').querySelectorAll('[data-rm]').forEach(e=>e.onclick=()=>{ const t=here.find(x=>x.key===e.dataset.rm); if(!t) return;
+    if(!confirm(`Remove ${t.name} from this device?${t.sid?'':' It isn’t online: this device has the only copy (a backup is kept).'}${t.pending?` ${t.pending} entries haven’t reached the team yet and will be lost.`:''}`)) return;
+    try{ backupDB('before removing '+t.name,JSON.parse(localStorage.getItem(TEAMKEY+t.key))); localStorage.removeItem(TEAMKEY+t.key); }catch(x){} toast2(t.name+' removed from this device'); removeParkedSheet(); }); }
 // The owner replaces the join code (e.g. it was posted somewhere public). Everyone already on the team stays on;
 // only the old code and old invite links stop working.
 async function rotateCode(){ if(!teamOnline()||DB.team.role!=='owner') return;

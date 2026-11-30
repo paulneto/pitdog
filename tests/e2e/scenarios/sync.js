@@ -69,8 +69,9 @@ window.PITDOG_SB = {
 };
 // device switching: each device = its own localStorage DB + signed-in user
 const DEV = {};
-function park(name) { dbSave(); stopSync(); DEV[name] = localStorage.getItem('pitdog_db'); }
-function become(name) { SRV.user = U[name]; SYNC.user = U[name]; SRV.subs = []; if (DEV[name]) localStorage.setItem('pitdog_db', DEV[name]); else localStorage.removeItem('pitdog_db'); DB = null; loadDB(); if (DB) hydrate(); bind(); update(); }
+// each device has its own storage: the team in use plus any parked teams (pitdog_team_*)
+function park(name) { dbSave(); stopSync(); const snap = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('pitdog_')) snap[k] = localStorage.getItem(k); } DEV[name] = snap; }
+function become(name) { SRV.user = U[name]; SYNC.user = U[name]; SRV.subs = []; [...Array(localStorage.length)].map((_, i) => localStorage.key(i)).filter(k => k && k.startsWith('pitdog_')).forEach(k => localStorage.removeItem(k)); Object.entries(DEV[name] || {}).forEach(([k, v]) => localStorage.setItem(k, v)); DB = null; loadDB(); if (DB) hydrate(); bind(); update(); }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const n = () => S.events.length;
 
@@ -182,7 +183,7 @@ setTimeout(async () => {
     expect(n() === k && /View only/.test(txt('banners')), 'a viewer can’t log, and is told why');
     expect(!DB.team.joinCode, 'a viewer doesn’t see the join code');
     await leaveTeam(); park('B');
-    become('B'); SYNC.user = U.B; await joinTeam('K7QM3XPA');
+    become('B'); SYNC.user = U.B; await joinTeam('K7QM3XPA'); await wait(80);   /* let B's first sync finish before this page plays device A */
     expect(DB.team.role === 'viewer', 'a viewer who leaves and re-joins comes back as a viewer, not crew');
     park('B');
     become('A'); const ownerRows = SRV.memberships.filter(m => m.user_id === U.A.id).length; await leaveTeam();

@@ -285,3 +285,15 @@ Each use case below is walked through in a test by tapping only what's on screen
 
 **Expected:** cards side by side share the same top and height. Nothing covers a button.
 **Test:** `tests/e2e/scenarios/wt-c-wide-browser.js`
+
+### C6. One account, several teams
+**Who / goal:** someone who races with two teams (or owns one and crews for another), on the same phone.
+1. Tap **Team → Your teams** (or Menu → **Your teams**). The team in use is marked **IN USE**.
+2. To join another team, type its **join code** and tap **Join**. It's added to your list; your current team stays on the device.
+3. Tap a team in the list to switch to it. Its races, plans and money come back instantly, even with no signal.
+4. **+ New team** starts another from the welcome page (which now has **Back to your teams**).
+5. On a new phone, sign in on the Team tab: your teams online are offered; tap one to download it.
+6. **Remove from this device** forgets a team here only (a backup is kept); online it stays as it was.
+
+**Expected:** nothing is replaced or lost by joining or switching; entries logged without signal wait with their team and go up when you switch back with signal.
+**Test:** `tests/e2e/scenarios/teams.js` (two accounts, three devices, against the in-memory server)
