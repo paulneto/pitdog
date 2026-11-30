@@ -6,3 +6,12 @@ tests/e2e/.out/
 .vercel
 tools/.osm/
 *.code-workspace
+
+# promo video renders (large binaries; scripts in marketing/promo/source are kept)
+marketing/**/*.mp4
+marketing/promo/source/node_modules/
+marketing/promo/source/clips/
+marketing/promo/source/app/
+marketing/promo/source/stills/
+marketing/promo/source/*.wav
+marketing/promo/source/video*.mp4
