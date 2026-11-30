@@ -263,7 +263,7 @@
   .pdet[open]>summary::after{transform:rotate(90deg)}
   .pboard{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;background:var(--text);color:var(--bg);padding:3vh 3vw;cursor:pointer;text-align:center}
   .pboard.on{display:flex}
-  .pboard b{font-family:var(--font-head);font-weight:900;line-height:.95;letter-spacing:-.02em;word-break:break-word}
+  .pboard b{font-family:var(--font-head);font-weight:900;line-height:.95;letter-spacing:-.02em;word-break:normal;overflow-wrap:normal}   /* never split a word: a too-wide word overflows, and showBoard() shrinks the font until it fits */
   .pboard small{margin-top:2vh;font-size:13px;opacity:.6}
   .tmap.lg{width:118px;height:82px}
   .td .tdmap{display:flex;justify-content:center;padding:6px 0 10px}.td .tdmap .tmap{width:100%;max-width:340px;height:150px}

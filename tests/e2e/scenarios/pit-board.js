@@ -11,6 +11,11 @@ __run(() => {
   expect(el.classList.contains('on') && b.textContent === chips[0] && !$('sheetBg').classList.contains('on'), 'the message goes full screen');
   expect(b.scrollWidth <= innerWidth && parseFloat(b.style.fontSize) > 80, 'big enough to read at speed, and fits: ' + Math.round(parseFloat(b.style.fontSize)) + 'px');
   el.click(); expect(!el.classList.contains('on'), 'tap closes it');
+  // no word is ever split across lines ("BO / X +2"): each word draws as one line box, and the text still fits
+  const whole = t => { showBoard(t); const bb = $('pitBoardFS').querySelector('b'), n = bb.firstChild, s = n.textContent; let i = 0, ok = true;
+    for (const w of s.split(' ')) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + w.length); const ys = new Set([...r.getClientRects()].map(q => Math.round(q.top))); if (ys.size > 1) ok = false; i += w.length + 1; }
+    const fits = bb.getBoundingClientRect().right <= innerWidth + 1 && bb.getBoundingClientRect().left >= -1; closeBoard(); return ok && fits; };
+  ['BOX +2', 'LUC NEXT', 'PUSH', 'BOX NOW', 'MARCO NEXT', 'FUEL OK', 'ALEXANDRA NEXT'].forEach(t => expect(whole(t), 'pit board keeps every word whole and on screen: ' + t));
   click('pbOpen'); $('pbText').value = 'tyres ok'; click('pbShow');
   expect($('pitBoardFS').querySelector('b').textContent === 'TYRES OK', 'your own message, in capitals');
   $('pitBoardFS').click(); click('menuBtn');
