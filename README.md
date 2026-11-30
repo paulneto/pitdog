@@ -58,7 +58,7 @@ app/                 the app: deployed as-is, no build step
 tests/e2e/           headless-Chrome scenarios with a fake race clock
   run.sh             run all scenarios (or: run.sh <name-filter>)
   harness.js         fake clock + helpers injected into the app
-  scenarios/*.js     84 scenarios (21 tap-only walkthroughs wt-*, see docs/use-cases.md): the welcome page, wide screens, team money, removing people and deleting a team, skipping the welcome, glove-sized tap targets (phone, phone on its side, two iPad sizes), app updates, race day, sync (fake Supabase), race now, menu, records, presets,
+  scenarios/*.js     84 scenarios (24 tap-only walkthroughs wt-* and the dead-end sweeps, see docs/use-cases.md): the welcome page, wide screens, team money, removing people and deleting a team, skipping the welcome, glove-sized tap targets (phone, phone on its side, two iPad sizes), app updates, race day, sync (fake Supabase), race now, menu, records, presets,
                      sound, landscape, command center, simulator, sim-sweep (25 races), series-sweep, …
                      (no network: every scenario uses fakes)
                      dead-end-sweep(-ipad): every tab in every situation (new device, empty team, no drivers, another day, race day,
