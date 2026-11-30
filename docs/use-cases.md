@@ -291,9 +291,43 @@ Each use case below is walked through in a test by tapping only what's on screen
 1. Tap **Team → Your teams** (or Menu → **Your teams**). The team in use is marked **IN USE**.
 2. To join another team, type its **join code** and tap **Join**. It's added to your list; your current team stays on the device.
 3. Tap a team in the list to switch to it. Its races, plans and money come back instantly, even with no signal.
-4. **+ New team** starts another from the welcome page (which now has **Back to your teams**).
+4. **+ New team** opens the team setup (name and series, car, people) straight away. **Cancel** keeps the team you're on; **Create team** puts it aside (still under Your teams) and opens the new one's Team tab.
 5. On a new phone, sign in on the Team tab: your teams online are offered; tap one to download it.
 6. **Remove from this device** forgets a team here only (a backup is kept); online it stays as it was.
 
 **Expected:** nothing is replaced or lost by joining or switching; entries logged without signal wait with their team and go up when you switch back with signal.
 **Test:** `tests/e2e/scenarios/teams.js` (two accounts, three devices, against the in-memory server)
+
+## D. Race day: the Race tab is for today's race
+
+Plan is for races on any day. The Race tab is only for today's: before the green it says **No race today**, asks **Who's driving?**, or is ready for **GREEN FLAG**; then racing and finished as before. It never waves the green on a race that isn't today's or has no drivers.
+
+### D1. The race is planned for another day
+**Who / goal:** the owner opens the app on Tuesday; the race is Saturday.
+1. Tap **Race**. It says **No race today**, with the next planned race (day, series, track, drivers) and **Open in Plan** / **Race it today**. The pill reads NO RACE TODAY; the big button is **RACE NOW** (start a race for right now); there are no flag buttons.
+2. Tap **Open in Plan** to work on Saturday's plan.
+3. If plans change, tap **Race it today**: the race moves to today and GREEN FLAG appears.
+
+**Expected:** no GREEN FLAG for a race on another day; Saturday's race isn't touched by RACE NOW.
+**Test:** `tests/e2e/scenarios/wt-b-race-not-today.js`, `cc-race-day.js` (the same card on the iPad command center)
+
+### D2. A new team goes straight to the Race tab
+**Who / goal:** someone who skipped the welcome and wants to race now.
+1. Tap **Race**. It asks **Who's driving?**: team members as chips, or a name box. The big button says **ADD A DRIVER**.
+2. Add a name: the race is ready. Tap **+ Driver** on the race card to add the rest (the sheet stays open for several).
+3. Tap **GREEN FLAG**.
+4. Mid-race, someone turns up: **Crew today → + Add**. The plan re-evens the seat time with them in it.
+
+**Expected:** no placeholder drivers, no GREEN FLAG without drivers, drivers can be added from the Race tab before and during the race.
+**Test:** `tests/e2e/scenarios/wt-b-race-first-drivers.js`
+
+### D3. Opening the app on race day
+**Who / goal:** a crew member opens PitDog at the track; the team planned today's race and another for later.
+1. Open the app. Today's planned race is the one in hand, on the Race tab.
+2. Planning tomorrow's race on race day is respected while the app is open; the Race tab's card then offers today's race (**Race it**).
+
+**Test:** `tests/e2e/scenarios/race-day-open.js`
+
+## Dead-end sweep
+`dead-end-sweep.js` (phone) and `dead-end-sweep-ipad.js` (command center + wide tabs) visit every tab and the menu in nine situations (new device, empty team, no drivers, another day, race day before the green, on track, in the pits, finished, simulator) and fail on: placeholder drivers on screen, a problem message ("add at least one driver") with no way to fix it on that screen, GREEN FLAG when the race can't start, an empty card, or a button with nothing wired to it. Add a situation there when a new kind of state appears.
+
