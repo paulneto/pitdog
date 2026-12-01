@@ -432,6 +432,8 @@
   .cc-chips button{flex:1;min-width:0;min-height:44px;padding:7px 4px;border-radius:8px;border:1px solid var(--cc-line2);background:var(--cc-deep);color:var(--cc-text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cc-chips button.sel{border-color:var(--c,var(--cc-acc));background:color-mix(in srgb,var(--c,var(--cc-acc)) 22%,transparent);color:var(--cc-hi)}
   .cc-chips button.dim{opacity:.4}
+  #ccFull button{white-space:normal;line-height:1.2}#ccFull button small{display:block;font-weight:600;opacity:.75;white-space:normal}
+  #ccKinds button{text-overflow:ellipsis}
   .cc-roster{display:flex;flex-direction:column;gap:5px;overflow:auto;flex:1;min-height:0}
   .cc-r{display:grid;grid-template-columns:5px 1fr auto;gap:9px;align-items:center;background:var(--cc-kv);border:1px solid var(--cc-line2);border-radius:8px;padding:5px 9px;flex:1;min-height:38px;max-height:64px}
   .cc-r .sw{align-self:stretch;border-radius:3px}
@@ -479,8 +481,8 @@
   /* iPad in landscape, in the pits: the stop type across the top, then the ring timer beside fuel and the next driver,
      so the whole stop (and its glove-sized chips) fits a short screen (1358x717) without clipping the driver row */
   @media (orientation:landscape){
-    #ccPitView[style*="block"]{display:grid!important;grid-template-columns:auto 1fr;column-gap:16px;align-content:start}
-    #ccPitView>*{grid-column:2}
+    #ccPitView[style*="block"]{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-content:start}
+    #ccPitView>*{grid-column:2;min-width:0}
     #ccPitView>#ccKindL,#ccPitView>#ccKinds{grid-column:1/3}
     #ccPitView>.cc-ring{grid-column:1;grid-row:3/7;align-self:center;width:min(23vh,190px,13vw);height:min(23vh,190px,13vw);margin:0}
     #ccPitView .stepper .stp{width:clamp(48px,5vw,76px)}
@@ -507,8 +509,8 @@
     #ccTrackView .cc-brief .g{grid-template-columns:1fr 1fr}
     #ccTrackView .cc-brief small{display:block!important}
     /* in the pits: ring timer left, stop type / fuel / next driver right */
-    #ccPitView[style*="block"]{display:grid!important;grid-template-columns:auto 1fr;column-gap:18px;align-content:start}
-    #ccPitView>*{grid-column:2}
+    #ccPitView[style*="block"]{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-content:start}
+    #ccPitView>*{grid-column:2;min-width:0}
     #ccPitView>.cc-ring{grid-column:1;grid-row:1/8;align-self:center;width:min(22vh,220px);height:min(22vh,220px)}
   }
   .cc-c2{grid-column:2;grid-row:1/3}
@@ -680,6 +682,8 @@
   #ccDay .ccd{width:min(560px,100%);max-height:100%;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--r-card,18px);padding:20px}
   #cc.dayon #ccTopAlert{display:none}
   #raceDay .rdh,#ccDay .rdh{font-family:var(--font-head);font-size:24px;font-weight:800;line-height:1.15;margin:2px 0 6px}
+  #ccBrief{cursor:pointer}#ccBrief .cc-set{float:right;color:var(--cc-acc2);letter-spacing:1px}
+  .prepbtn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;font-weight:600}
   .acct{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:8px 0 0;min-height:30px;flex-wrap:wrap}.acct b{color:var(--text);font-weight:600;overflow-wrap:anywhere}.acct .adot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:0 0 auto}.acct.on .adot{background:var(--green)}.acct .mini{margin-left:auto}
   .mrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:var(--r-card,14px);padding:14px;margin:0 0 8px;font:inherit;cursor:pointer;min-height:64px}
   .mrow .i,.mrow svg{width:24px;height:24px;flex:none}
@@ -1261,6 +1265,9 @@ function plan(lv){
   // turns follow the rotation order (rotIdx); before the green that's the list order
   const RI=rotIdx(), RP=[]; RI.forEach((d,k)=>{ RP[d]=k; }); const nextOf=d=>RI[((RP[d]??0)+1)%nd];
   const stints=[]; let t=0, di=RI[0]??0, seatNote='';
+  // the next stop, set up before the car comes in (Next stop sheet): its type and who goes out. Only for the stop that's
+  // next (stop number lv.stops.length+1); once the car is in, the pit screen's own choices take over.
+  const prep=R.prep&&!lv.inPit&&R.prep.stop===lv.stops.length+1?R.prep:null, prepD=prep&&prep.mid?S.drivers.findIndex(d=>d.mid===prep.mid):-1;
   lv.stops.forEach(a=>{
     stints.push({start:t,end:a.in,driver:di,locked:true,actual:a});
     t = a.out!=null ? a.out : Math.max(lv.now, a.in+(a.kind==='fuel'?stopCost:C.pitLoss/60+1));
@@ -1290,6 +1297,7 @@ function plan(lv){
       let pick=di%nd;
       if(R.rest){ for(let j=0;j<nd;j++){ const c=RI[((RP[di%nd]??0)+j)%nd]; if(t-lastEnd[c]>=R.rest||(k===0&&lv.stops.length&&c===di)){ pick=c; break; } } }
       if(k===0) pick=di%nd; // the stint being driven / about to start is fixed
+      if(k===1&&prepD>=0&&prepD!==stints[stints.length-1].driver) pick=prepD;   // set up in advance
       const len=k===0?first:green;
       stints.push({start:t,end:t+len,driver:pick,locked:false});
       lastEnd[pick]=t+len; t+=len+(k<n-1?stopCost:0); di=nextOf(pick);
@@ -1336,7 +1344,8 @@ function plan(lv){
         if(pick<0) pick=fallback>=0?fallback:prev; seq[k]=pick; left[pick]--; lastEnd[pick]=tt+avg; tt+=avg+stopCost; }
     }
     const cnt=new Array(nd).fill(0); stints.forEach(x=>{ if(x.locked) cnt[x.driver]++; }); seq.forEach(d=>cnt[d]++);
-    const ld=R.lastBy?S.drivers.findIndex(d=>d.mid===R.lastBy):-1, m=seq.length-1;
+    if(prepD>=0&&seq.length>1&&seq[0]!==prepD&&seq[1]!==prepD){ const j=seq.indexOf(prepD,2); if(j>1){ [seq[1],seq[j]]=[seq[j],seq[1]]; } else seq[1]=prepD; }   // the next driver, set up in advance
+    const ld=R.lastBy&&!(prepD>=0&&seq.length===2)?S.drivers.findIndex(d=>d.mid===R.lastBy):-1, m=seq.length-1;
     if(ld>=0&&m>=1&&seq[m]!==ld){
       if(seq[m-1]!==ld&&cnt[ld]<cnt[seq[m]]){ cnt[seq[m]]--; cnt[ld]++; seq[m]=ld; }                 // hand the spare stint to them
       else if(seq[m-1]===ld&&m-1>=1&&(m<2||seq[m-2]!==seq[m])){ seq[m-1]=seq[m]; seq[m]=ld; }        // same stints, swap the order
@@ -1389,7 +1398,7 @@ function plan(lv){
     s.fuelStart=fuel; fuel-=s.laps*burnOf(s.driver); s.fuelEnd=fuel;
     if(i<stints.length-1){
       const nx=stints[i+1]; const need=((nx.end-nx.start)/lapOf(nx.driver) + C.reserve)*burnOf(nx.driver);
-      const kind=s.actual?s.actual.kind:'fuel';
+      const kind=s.actual?s.actual.kind:(prep&&prep.kind&&!s.locked&&i===stints.findIndex(x=>!x.locked)?prep.kind:'fuel');
       // default: fill to full (the measured burn depends on it, and a 5-min stop has time). 'need' mode pours only enough + reserve
       let add = (refuel&&kind==='fuel') ? Math.max(0, (fillFull?C.cap:Math.min(C.cap,need))-fuel) : 0, full=refuel&&kind==='fuel'&&(fillFull||add>=C.cap-fuel-1e-9);
       const done=s.actual&&s.actual.out!=null;
@@ -1647,7 +1656,8 @@ function stopBrief(s,nx,lv){ const st=s.stop; if(!st||!nx) return ''; const R=S.
   const nd=S.drivers[nx.driver]||{name:'?'}, onDeck=R.onDeck||0, gearAt=s.end-onDeck, gearNow=lv.started&&onDeck&&lv.now>=gearAt;
   const tile=(l,v,sm,cls)=>`<div class="cc-kv${cls?' '+cls:''}"><div class="cc-lbl">${l}</div><div class="v mono">${v}</div>${sm?`<small>${sm}</small>`:''}</div>`;
   const yl=R.pitsUnderYellow&&R.yellowWindow?` · <span class="yl">yellow after ${clockAt(Math.max(0,s.end-R.yellowWindow))}: box early</span>`:'';
-  return `<div class="cc-lbl">Stop ${P.stints.indexOf(s)+1} brief${yl}</div><div class="g">`+
+  const pr=R.prep&&R.prep.stop===lv.stops.length+1;
+  return `<div class="cc-lbl">Stop ${P.stints.indexOf(s)+1} brief${pr?' · set up':''}${yl}<span class="cc-set">${canPlan()?'TAP TO SET UP ›':''}</span></div><div class="g">`+
     tile('Type',esc(k.t),esc(k.s))+
     tile('Fuel',st.add>0?`${r1(st.add)} ${esc(C.unit)}`:'none',st.add>0?`${jugLbl(st.jugs)} jug${st.jugs===1?'':'s'} of ${C.jug}`:'')+
     tile('Hold',hold?fmt(hold):'none',hold?'minimum':'go when ready')+
@@ -1685,6 +1695,26 @@ function driverOrderSheet(){ if(!DB||SIM.on) return; const draw=()=>{ const RI=r
     $('sheetB').querySelectorAll('[data-ou]').forEach(b=>b.onclick=()=>{ reorderDriver(+b.dataset.ou,-1); draw(); });
     $('sheetB').querySelectorAll('[data-od]').forEach(b=>b.onclick=()=>{ reorderDriver(+b.dataset.od,1); draw(); }); };
   openSheet('Driver order','',[{label:'Done',cls:'pri',fn:closeSheet}]); draw(); }
+// Set up the next stop before the car comes in: its type and who goes out. Picked when PIT IN is tapped; still
+// changeable in the pits. Refused, with the reason, if it breaks a rule (e.g. a driver-only stop the fuel can't cover).
+function prepStopSheet(){ if(!DB) return; const lv0=live(); if(lv0.finished||lv0.inPit||!P||P.err) return;
+  if(!canPlan()){ toast2('The owner or pit wall sets up stops.'); return; }
+  const n=lv0.stops.length+1;
+  const setPrep=patch=>{ const before=new Set(P.W.filter(w=>w[0]==='bad').map(w=>w[1])), old=S.race.prep?clone(S.race.prep):null;
+    const cur=S.race.prep&&S.race.prep.stop===n?S.race.prep:{stop:n,kind:null,mid:null}; S.race.prep=Object.assign({},cur,patch,{stop:n});
+    const P2=plan(live()), added=P2.err?[['bad',P2.err]]:P2.W.filter(w=>w[0]==='bad'&&!before.has(w[1]));
+    if(added.length){ S.race.prep=old; update(); toast2('Can’t set that up: '+String(added[0][1]).replace(/<[^>]+>/g,'')); return; }
+    buzz(10); save(); dbSave(); pushSoon(); update(); draw(); };
+  const draw=()=>{ const ci=curIdx(P), c=P.stints[ci], nx=P.stints[ci+1]; if(!c||!nx||!c.stop){ closeSheet(); return; }
+    const pr=S.race.prep&&S.race.prep.stop===n?S.race.prep:{}, kind=c.stop.kind||'fuel', hold=minFor(kind);
+    $('sheetB').innerHTML=`<div class="sub" style="margin:0 0 4px">Stop ${n} · box ${clockAt(c.end)} · ${esc((S.drivers[c.driver]||{}).name||'')} comes in</div>
+      <div class="hint" style="margin:0 0 12px">Set it up now: it’s picked when you tap PIT IN, and you can still change it in the pits.</div>
+      <div class="sub" style="margin:0 0 8px">Stop type</div><div class="chips">${['fuel','driver','mech'].map(k=>`<button class="chipbtn ${k===kind?'sel':''}" data-pk="${k}">${ic(KINDS[k].ic)} ${KINDS[k].t}<small>${KINDS[k].s}</small></button>`).join('')}</div>
+      <div class="sub" style="margin:16px 0 8px">Who goes out</div><div class="chips">${S.drivers.map((d,i)=>i===c.driver?'':`<button class="chipbtn ${i===nx.driver?'sel':''}" style="--c:${dcol(i)}" data-pd="${esc(d.mid||'')}">${esc(d.name)}</button>`).join('')}</div>
+      <div class="hint" style="margin-top:12px">${c.stop.add>0?`Fuel: ${r1(c.stop.add)} ${esc(S.car.unit)} (${jugLbl(c.stop.jugs)} jugs)`:'No fuel'} · hold ${hold?fmt(hold):'none'} · then ${esc((S.drivers[nx.driver]||{}).name||'')} drives ${fmt(nx.end-nx.start)}${pr.kind||pr.mid?' · set up in advance':''}</div>`;
+    $('sheetB').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>setPrep({kind:b.dataset.pk}));
+    $('sheetB').querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{ if(b.dataset.pd) setPrep({mid:b.dataset.pd}); }); };
+  openSheet('Next stop','',[{label:'Back to the plan',fn:()=>{ if(S.race.prep){ delete S.race.prep; save(); dbSave(); pushSoon(); update(); } draw(); }},{label:'Done',cls:'pri',fn:closeSheet}]); draw(); }
 function raceDayState(lv){ if(SIM.on||!DB) return 'ready'; const r=activeRace(); if(!r) return 'away'; lv=lv||live();
   if(lv.started) return lv.finished?'finished':'racing'; if(r.status==='done') return 'finished';
   const d=r.rules.date; if(d&&d!==todayISO()) return 'away'; if(r.blank&&!d) return 'away'; if(!S.drivers.length) return 'nodrivers'; return 'ready'; }
@@ -1834,7 +1864,8 @@ function renderTrack(s,lv,ds){
   else { const tt=s.end-lv.now, nx=P.stints[P.stints.indexOf(s)+1];
     hn.textContent=lv.started?fmt(tt).replace(/^-/,'−'):clockAt(s.end); $('nextStopL').textContent=lv.started?(tt<0?'Box overdue':'Next stop in'):'First stop';
     if(lv.started) tone=tt<=0?'bad':tt<=3?'warn':'';
-    $('heroSub').innerHTML=`${lv.started?'box '+clockAt(s.end)+' · ':''}then <b>${esc(S.drivers[nx.driver]?.name||'?')}</b>`;
+    const stp=s.stop||{}, prK=KINDS[stp.kind]||KINDS.fuel, prSet=S.race.prep&&S.race.prep.stop===lv.stops.length+1;
+    $('heroSub').innerHTML=`${lv.started?'box '+clockAt(s.end)+' · ':''}then <b>${esc(S.drivers[nx.driver]?.name||'?')}</b>`+(canPlan()&&!SIM.on?`<br><button class="prepbtn" id="prepBtn">${ic(prK.ic)} Stop ${lv.stops.length+1}: ${prK.t}${stp.kind==='fuel'?'':' · '+prK.s} → ${esc(S.drivers[nx.driver]?.name||'?')}${prSet?' ✓':''} ›</button>`:''); { const pb=$('prepBtn'); if(pb) pb.onclick=()=>prepStopSheet(); }
     if(pitNow(lv,tt)){ hn.textContent='PIT NOW'; tone='go'; $('nextStopL').textContent='Yellow: cheap stop'; $('heroSub').innerHTML=`stop due in ${fmt(tt)} anyway · then <b>${esc(S.drivers[nx.driver]?.name||'?')}</b>`; } }
   hn.className='hero-n'+(tone?' '+tone:'');
   // fuel only shouts when it's low
@@ -1900,7 +1931,9 @@ $('bigBtn').onclick=()=>{
   if(lv.red && !confirm('Red flag is out. Log PIT IN anyway?')) return;
   if(lv.yellow && !S.race.pitsUnderYellow && !confirm('Pits are closed under full-course yellow in this series. Log PIT IN anyway?')) return;
   if(S.race.earliest && lv.now<S.race.earliest && !confirm(`The stop window opens at ${S.race.earliest}:00. Log PIT IN anyway?`)) return;
-  buzz(80); pend={driver:null,kind:null,jugs:null,full:null}; addEvent({type:'in'});
+  buzz(80); pend={driver:null,kind:null,jugs:null,full:null};
+  { const pr=S.race.prep, n=live().stops.length+1; if(pr&&pr.stop===n){ if(pr.kind) pend.kind=pr.kind; if(pr.mid){ const i=S.drivers.findIndex(d=>d.mid===pr.mid); if(i>=0) pend.driver=i; } } }   // set up in advance (before the entry redraws the pit screen)
+  addEvent({type:'in'});
 };
 $('yBtn').onclick=()=>{ const lv=live(); if(!lv.started) return; buzz(20); addEvent({type:'yellow',on:!lv.yellow}); };
 $('rBtn').onclick=()=>{ const lv=live(); if(!lv.started) return; if(!lv.red&&!confirm('Log a RED FLAG?')) return; buzz(60); addEvent({type:'red',on:!lv.red}); };
@@ -2170,7 +2203,7 @@ function renderCC(){
   if(lv.started) tl+=`<div class="nw" style="left:${pct(lv.now)}%"></div>`;
   $('ccTl').innerHTML=`<div class="tl-track">${tl}</div><div class="tl-axis">${ax}</div>`; $('ccTlSum').textContent=`${st.length} stints · ${st.length-1} stops · ~${Math.floor(P.laps)} laps`;
 }
-$('crewAdd').onclick=()=>addDriverSheet(); $('crewOrder').onclick=()=>driverOrderSheet();
+$('crewAdd').onclick=()=>addDriverSheet(); $('ccBrief').onclick=()=>prepStopSheet(); $('crewOrder').onclick=()=>driverOrderSheet();
 $('ccGo').onclick=()=>$('bigBtn').onclick(); $('ccY').onclick=()=>$('yBtn').onclick(); $('ccR').onclick=()=>$('rBtn').onclick(); $('ccU').onclick=()=>$('undoBtn').onclick();
 $('ccCar').addEventListener('click',e=>{ const b=e.target.closest('button[data-k],button[data-step],button[data-d],button[data-full]'); if(!b||b.disabled) return; if(b.dataset.full){ pend.full=!curFull(); buzz(10); renderCC(); renderRace(); return; } if(b.dataset.step){ stepJugs(+b.dataset.step); renderCC(); renderRace(); return; }
   if(b.dataset.k) pend.kind=b.dataset.k; if(b.dataset.j!=null&&b.dataset.j!=='') pend.jugs=+b.dataset.j; if(b.dataset.d!=null&&b.dataset.d!=='') pend.driver=+b.dataset.d; buzz(10); renderCC(); renderRace(); });
