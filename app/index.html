@@ -677,6 +677,7 @@
   body[data-rday="away"] #actionBar .side, body[data-rday="nodrivers"] #actionBar .side{display:none!important}
   #ccDay{position:absolute;left:0;right:0;bottom:0;top:58px;z-index:6;display:flex;align-items:center;justify-content:center;background:var(--cc-bg);padding:16px}
   #ccDay .ccd{width:min(560px,100%);max-height:100%;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--r-card,18px);padding:20px}
+  #cc.dayon #ccTopAlert{display:none}
   #raceDay .rdh,#ccDay .rdh{font-family:var(--font-head);font-size:24px;font-weight:800;line-height:1.15;margin:2px 0 6px}
   .acct{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:8px 0 0;min-height:30px;flex-wrap:wrap}.acct b{color:var(--text);font-weight:600;overflow-wrap:anywhere}.acct .adot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:0 0 auto}.acct.on .adot{background:var(--green)}.acct .mini{margin-left:auto}
   .mrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:var(--r-card,14px);padding:14px;margin:0 0 8px;font:inherit;cursor:pointer;min-height:64px}
@@ -881,7 +882,7 @@
     <div id="upNextBody" class="sub" style="margin:0"></div>
   </div>
   <div class="card">
-    <h2><span>Crew today</span><span class="row" style="gap:8px;align-items:center"><span id="teamShare"></span><button class="mini" id="crewAdd">+ Add</button></span></h2>
+    <h2><span>Crew today</span><span class="row" style="gap:8px;align-items:center"><span id="teamShare"></span><button class="mini" id="crewOrder">Order</button><button class="mini" id="crewAdd">+ Add</button></span></h2>
     <div id="teamList"></div>
   </div>
   <button class="card lrow" id="openLog" style="width:100%;text-align:left;font:inherit;color:var(--text)"><div class="lmain"><b>Race log</b><small id="logCount">Every stop, flag and fix, and finishing the race</small></div><span class="chev">›</span></button>
@@ -1256,11 +1257,13 @@ function plan(lv){
   const [cap,capWhy]=caps.reduce((a,b)=>b[0]<a[0]?b:a);
   const stopDur=Math.max(R.minStop, C.changeSec/60 + (refuel?C.cap/C.fillRate:0));
   const stopCost=stopDur + C.pitLoss/60;
-  const stints=[]; let t=0, di=0, seatNote='';
+  // turns follow the rotation order (rotIdx); before the green that's the list order
+  const RI=rotIdx(), RP=[]; RI.forEach((d,k)=>{ RP[d]=k; }); const nextOf=d=>RI[((RP[d]??0)+1)%nd];
+  const stints=[]; let t=0, di=RI[0]??0, seatNote='';
   lv.stops.forEach(a=>{
     stints.push({start:t,end:a.in,driver:di,locked:true,actual:a});
     t = a.out!=null ? a.out : Math.max(lv.now, a.in+(a.kind==='fuel'?stopCost:C.pitLoss/60+1));
-    di = a.next!=null ? a.next : (di+1)%nd;
+    di = a.next!=null ? a.next : nextOf(di);
   });
   const remMand=Math.max(0,mandCount(R,L)-(['mand','mandfuel'].includes(R.minApplies)?countedStops(lv):lv.stops.length));
   const Rm=L-t; let t0=t, di0=di;
@@ -1284,11 +1287,11 @@ function plan(lv){
     const lastEnd=new Array(nd).fill(-1e9); stints.forEach(s=>{ lastEnd[s.driver]=Math.max(lastEnd[s.driver],s.end); });
     for(let k=0;k<n;k++){
       let pick=di%nd;
-      if(R.rest){ for(let j=0;j<nd;j++){ const c=(di+j)%nd; if(t-lastEnd[c]>=R.rest||(k===0&&lv.stops.length&&c===di)){ pick=c; break; } } }
+      if(R.rest){ for(let j=0;j<nd;j++){ const c=RI[((RP[di%nd]??0)+j)%nd]; if(t-lastEnd[c]>=R.rest||(k===0&&lv.stops.length&&c===di)){ pick=c; break; } } }
       if(k===0) pick=di%nd; // the stint being driven / about to start is fixed
       const len=k===0?first:green;
       stints.push({start:t,end:t+len,driver:pick,locked:false});
-      lastEnd[pick]=t+len; t+=len+(k<n-1?stopCost:0); di=(pick+1)%nd;
+      lastEnd[pick]=t+len; t+=len+(k<n-1?stopCost:0); di=nextOf(pick);
     }
     // "Favour faster drivers": resize the not-yet-started stints by pace, within each driver's caps
     if(R.weighting==='pace'&&!S.manual){
@@ -1319,7 +1322,7 @@ function plan(lv){
       const drv0=new Array(nd).fill(0); stints.forEach(x=>{ if(x.locked) drv0[x.driver]+=x.end-x.start; });
       const G0=adj.reduce((q,i)=>q+stints[i].end-stints[i].start,0), T=(drv0.reduce((q,v)=>q+v,0)+G0)/nd;
       const need=drv0.map(v=>Math.max(0,T-v)), al=new Array(nd).fill(0), d0=seq[0]; al[d0]=1;
-      const ord=k=>(k-d0+nd)%nd;                                                    // rotation position from the current driver
+      const ord=k=>((RP[k]??k)-(RP[d0]??d0)+nd)%nd;                                                    // rotation position from the current driver
       // first by what one more tank can't cover (need − stints × the cautious range), then by need per stint, then rotation
       const rng=d=>refuel?Math.min(rangeOf(d),(C.cap-C.reserve*Math.max(burnOf(d),C.burn*(1+margin)*prof(d).ff))/Math.max(burnOf(d),C.burn*(1+margin)*prof(d).ff)*lapOf(d),(S.drivers[d]||{}).max||Infinity,R.maxStint||Infinity):Math.min((S.drivers[d]||{}).max||Infinity,R.maxStint||Infinity);
       const key=d=>[Math.max(0,need[d]-al[d]*rng(d)),need[d]/(al[d]+1),-ord(d)];
@@ -1328,7 +1331,7 @@ function plan(lv){
       const left=al.slice(); left[d0]--; const lastEnd=new Array(nd).fill(-1e9); stints.forEach(x=>{ if(x.locked) lastEnd[x.driver]=Math.max(lastEnd[x.driver],x.end); });
       let tt=stints[adj[0]].end; lastEnd[d0]=tt; tt+=stopCost; const avg=G0/seq.length;
       for(let k=1;k<seq.length;k++){ const prev=seq[k-1]; let pick=-1, fallback=-1;
-        for(let j=1;j<=nd;j++){ const d=(prev+j)%nd; if(!left[d]||(d===prev&&nd>1)) continue; if(fallback<0) fallback=d; if(!R.rest||tt-lastEnd[d]>=R.rest){ pick=d; break; } }
+        for(let j=1;j<=nd;j++){ const d=RI[((RP[prev]??0)+j)%nd]; if(!left[d]||(d===prev&&nd>1)) continue; if(fallback<0) fallback=d; if(!R.rest||tt-lastEnd[d]>=R.rest){ pick=d; break; } }
         if(pick<0) pick=fallback>=0?fallback:prev; seq[k]=pick; left[pick]--; lastEnd[pick]=tt+avg; tt+=avg+stopCost; }
     }
     const cnt=new Array(nd).fill(0); stints.forEach(x=>{ if(x.locked) cnt[x.driver]++; }); seq.forEach(d=>cnt[d]++);
@@ -1372,7 +1375,7 @@ function plan(lv){
     const ends=M.ends.slice(k).filter(e=>e>tStart+1&&e<L-1).sort((a,b)=>a-b), idx=mid=>S.drivers.findIndex(d=>d.mid===mid);
     stints.splice(lv.stops.length); let tt=tStart, dn=dStart%nd;
     ends.concat([L]).forEach((e,j)=>{ let d=j===0?dStart%nd:idx(M.drv[k+j]);   // the stint in the car (or the first) keeps its driver
-      if(d<0) d=dn; const end=Math.max(e,tt+1); stints.push({start:tt,end,driver:d,locked:false}); dn=(d+1)%nd; tt=end+stopCost; });
+      if(d<0) d=dn; const end=Math.max(e,tt+1); stints.push({start:tt,end,driver:d,locked:false}); dn=nextOf(d); tt=end+stopCost; });
     const mandNeed=mandCount(R,L), have=stints.length-1;
     if(have<mandNeed) W.push(['bad',`Manual plan: ${have} stop${have===1?'':'s'}, but this race needs at least ${mandNeed}.`]);
     stints.forEach((s,i)=>{ if(!s.locked&&s.end-s.start<5-1e-6&&i<stints.length-1) W.push(['warn',`Manual plan: stint ${i+1} is only ${fmt(s.end-s.start)}.`]);
@@ -1465,14 +1468,14 @@ function bind(){
 function renderDrivers(){
   const box=$('drivers'); if(!box) return; box.innerHTML='';
   const started=live().started;
-  S.drivers.forEach((d,i)=>{
+  const RI=rotIdx();
+  RI.forEach((i,k)=>{ const d=S.drivers[i];
     const row=document.createElement('div'); row.className='drv drv2';
-    row.innerHTML=`<div class="dn" style="border-left:5px solid ${dcol(i)}"><b>${i+1}</b>${esc(d.name)}</div><input type="number" inputmode="numeric" min="5" step="5" value="${d.max}" title="max stint this race (min)">`+
-      (started?'<span></span><span></span><span></span>':`<button data-a="up" ${i===0?'disabled':''}>↑</button><button data-a="dn" ${i===S.drivers.length-1?'disabled':''}>↓</button><button data-a="x">×</button>`);
+    row.innerHTML=`<div class="dn" style="border-left:5px solid ${dcol(i)}"><b>${k+1}</b>${esc(d.name)}</div><input type="number" inputmode="numeric" min="5" step="5" value="${d.max}" title="max stint this race (min)">`+
+      `<button data-a="up" ${k===0?'disabled':''} aria-label="Move up">↑</button><button data-a="dn" ${k===RI.length-1?'disabled':''} aria-label="Move down">↓</button>`+(started?'<span></span>':`<button data-a="x" aria-label="Remove">×</button>`);
     const inp=row.querySelector('input'); inp.oninput=()=>{ d.max=parseFloat(inp.value)||0; update(); };
     row.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const a=b.dataset.a;
-      if(a==='up'&&i>0){ [S.drivers[i-1],S.drivers[i]]=[S.drivers[i],S.drivers[i-1]]; }
-      if(a==='dn'&&i<S.drivers.length-1){ [S.drivers[i+1],S.drivers[i]]=[S.drivers[i],S.drivers[i+1]]; }
+      if(a==='up') return reorderDriver(k,-1); if(a==='dn') return reorderDriver(k,1);
       if(a==='x'){ if(S.drivers.length<=1) return; S.drivers.splice(i,1); }
       renderDrivers(); update(); });
     box.appendChild(row);
@@ -1485,7 +1488,7 @@ function renderDrivers(){
   $('pAddBtn').onclick=pAdd; $('pAddName').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); pAdd(); } };
   $('pAddRow').style.display=SIM.on?'none':'';
   fillLastBy();
-  $('drvHint').textContent=started?'Race has started: the order is locked, but you can still add a late driver or change max stints.':'Order = rotation. Max stint is for this race only (minutes).';
+  $('drvHint').textContent=started?'Racing: ↑↓ changes who goes out next from now on (refused if it breaks a rule). You can still add a late driver or change max stints.':'Order = rotation. Max stint is for this race only (minutes).';
 }
 function fillLastBy(){ const sel=$('lastBy'); if(!sel) return; const v=S.race.lastBy||'';
   sel.innerHTML='<option value="">Rotation</option>'+S.drivers.filter(d=>d.mid).map(d=>`<option value="${esc(d.mid)}">${esc(d.name)}</option>`).join('');
@@ -1659,9 +1662,31 @@ function glanceHTML(g){ return g?`<div class="kpis" style="margin:0 0 10px">${[[
 // The Race tab is for TODAY's race. Before the green it is 'away' (the race in hand is planned for another day, or there
 // is none), 'nodrivers' (today's race has nobody to drive it) or 'ready'; after it, 'racing' or 'finished'. Plan is
 // where races for any day are made; the Race tab never waves the green on a race that isn't today's.
+// Rotation order: who takes turns in what order, as positions in S.drivers. Before the green it's the list order. Once
+// racing, the log records drivers by position, so reordering then writes S.race.rot (member ids) instead of moving the
+// list: history never changes, and on a shared team it syncs like any race setting.
+function rotIdx(){ const rot=S.race&&S.race.rot; if(!rot||!rot.length) return S.drivers.map((_,i)=>i);
+  const seen=new Set(), out=[]; rot.forEach(mid=>{ const i=S.drivers.findIndex(d=>d.mid===mid); if(i>=0&&!seen.has(i)){ seen.add(i); out.push(i); } });
+  S.drivers.forEach((_,i)=>{ if(!seen.has(i)) out.push(i); }); return out; }
+const rotNames=()=>rotIdx().map(i=>(S.drivers[i]||{}).name||'');
+// move the driver at rotation position pos up (-1) or down (+1); refused, with the reason, if it breaks a rule
+function reorderDriver(pos,dir){ if(!DB||SIM.on) return false; const RI=rotIdx(), q=pos+dir; if(q<0||q>=RI.length) return false;
+  const lv=live(), P0=plan(lv), before=new Set((P0.err?[]:P0.W).filter(w=>w[0]==='bad').map(w=>w[1]));
+  const snap={drivers:S.drivers.slice(),rot:S.race.rot?S.race.rot.slice():null};
+  if(!lv.started){ const a=S.drivers[RI[pos]], b=S.drivers[RI[q]]; S.drivers[RI[pos]]=b; S.drivers[RI[q]]=a; S.race.rot=null; }
+  else { const mids=RI.map(i=>S.drivers[i].mid); [mids[pos],mids[q]]=[mids[q],mids[pos]]; S.race.rot=mids; }
+  const P2=plan(live()), added=P2.err?[['bad',P2.err]]:P2.W.filter(w=>w[0]==='bad'&&!before.has(w[1]));
+  if(added.length){ S.drivers=snap.drivers; S.race.rot=snap.rot; update(); toast2('Can’t change the order: '+String(added[0][1]).replace(/<[^>]+>/g,'')); return false; }
+  buzz(10); save(); dbSave(); pushSoon(); if(typeof renderDrivers==='function') renderDrivers(); update(); return true; }
+function driverOrderSheet(){ if(!DB||SIM.on) return; const draw=()=>{ const RI=rotIdx();
+    $('sheetB').innerHTML=`<div class="sub" style="margin:0 0 10px">${live().started?'Who goes out next, from now on. Stints already driven don’t change.':'The order they take turns.'} A change that breaks a rule (rest, max stint, fuel) is refused.</div>`+
+      RI.map((i,k)=>`<div class="drv drv2"><div class="dn" style="border-left:5px solid ${dcol(i)}"><b>${k+1}</b>${esc(S.drivers[i].name)}</div><span></span><button data-ou="${k}" ${k===0?'disabled':''} aria-label="Move up">↑</button><button data-od="${k}" ${k===RI.length-1?'disabled':''} aria-label="Move down">↓</button><span></span></div>`).join('');
+    $('sheetB').querySelectorAll('[data-ou]').forEach(b=>b.onclick=()=>{ reorderDriver(+b.dataset.ou,-1); draw(); });
+    $('sheetB').querySelectorAll('[data-od]').forEach(b=>b.onclick=()=>{ reorderDriver(+b.dataset.od,1); draw(); }); };
+  openSheet('Driver order','',[{label:'Done',cls:'pri',fn:closeSheet}]); draw(); }
 function raceDayState(lv){ if(SIM.on||!DB) return 'ready'; const r=activeRace(); if(!r) return 'away'; lv=lv||live();
   if(lv.started) return lv.finished?'finished':'racing'; if(r.status==='done') return 'finished';
-  const d=r.rules.date; if(d&&d!==todayISO()) return 'away'; if(!S.drivers.length) return 'nodrivers'; return 'ready'; }
+  const d=r.rules.date; if(d&&d!==todayISO()) return 'away'; if(r.blank&&!d) return 'away'; if(!S.drivers.length) return 'nodrivers'; return 'ready'; }
 // opening the app on race day: a race planned for today takes over from one planned for another day (only before
 // anything is logged). Not on every redraw: planning tomorrow's race on race day is a choice to respect.
 function pickTodaysRace(){ if(SIM.on||!DB) return false; const r=activeRace(); if(r&&(r.events.length||r.status==='done'||r.rules.date===todayISO())) return false;
@@ -1729,7 +1754,7 @@ function renderRace(){
   const rs=raceDayState(lv); document.body.dataset.rday=rs; renderRaceDay(rs);
   if(rs==='away'){ pill.className='pill'; pill.textContent='NO RACE TODAY'; big.className='big green'; big.innerHTML='RACE NOW<small>Start a race today</small>'; renderRaceSwitch(lv); return; }
   if(rs==='nodrivers'){ pill.className='pill'; pill.textContent='PRE-RACE'; big.className='big grey'; big.innerHTML='ADD A DRIVER<small>Then wave the green</small>'; renderRaceSwitch(lv); return; }
-  const cab=$('crewAdd'); if(cab) cab.style.display=!lv.finished&&!SIM.on&&canPlan()?'':'none';
+  const cab=$('crewAdd'), cob=$('crewOrder'), crewOk=!lv.finished&&!SIM.on&&canPlan(); if(cab) cab.style.display=crewOk?'':'none'; if(cob) cob.style.display=crewOk&&S.drivers.length>1?'':'none';
   const ban=stripHTML(computeAlerts(lv,P));
   if(!P||P.err){ $('banners').innerHTML=ban; return; }
   const st=P.stints, ci=curIdx(P), cur=st[ci];
@@ -1780,9 +1805,12 @@ function renderRaceSwitch(lv){
   const box=$('raceSwitch'), r=activeRace(); if(!box) return;
   const show=DB&&r&&!SIM.on&&(!lv.started||lv.finished); box.style.display=show?'':'none'; if(!show) return;
   const others=DB.races.filter(x=>!x.sim&&x.id!==r.id&&x.status!=='done').length, done=r.status==='done';
-  box.innerHTML=`<div class="row" style="align-items:center;gap:10px"><div style="flex:1;min-width:0"><div class="sub" style="margin:0">${done?'Finished':lv.finished?'Race over':esc(dayLabel(r.rules.date))+' · '+fmt(lv.L)}</div><b style="font-size:17px">${esc(r.rules.name||'Race')}</b>${lv.finished?'':` <span class="sub" style="margin:0">· ${S.drivers.map(d=>esc(d.name)).join(' → ')}</span>`}</div>
-    ${others?`<button class="btn" id="rsSwitch">Switch</button>`:''}${!lv.started&&canPlan()?`<button class="btn" id="rsAdd">+ Driver</button>`:''}${lv.finished?`<button class="btn pri2" id="rsDebrief">Debrief</button>`:`<button class="btn" id="rsNew">Change</button>`}</div>`;
-  const rn=$('rsNew'); if(rn) rn.onclick=()=>raceNow(); const ra=$('rsAdd'); if(ra) ra.onclick=()=>addDriverSheet();
+  const pre=!lv.started&&!lv.finished, can=canPlan();
+  box.innerHTML=`<div class="sub" style="margin:0">${done?'Finished':lv.finished?'Race over':esc(dayLabel(r.rules.date||todayISO()))+' · '+esc((SERIES[r.series]||{}).label||'')+' · '+fmt(lv.L)}</div>
+    <div class="row" style="align-items:center;gap:10px"><b style="font-size:19px;flex:1;min-width:0">${esc(r.rules.name||'Race')}</b>${lv.finished?`<button class="btn pri2" id="rsDebrief">Debrief</button>`:''}</div>
+    ${pre?`<div class="sub" style="margin:4px 0 0">${rotNames().map(esc).join(' → ')||'No drivers yet'}</div>
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${can?`<button class="btn" id="rsNew">Change</button><button class="btn" id="rsAdd">+ Driver</button>`:''}${others?`<button class="btn" id="rsSwitch">Switch</button>`:''}${can?`<button class="btn" id="rsCancel" style="color:var(--red)">Cancel race</button>`:''}</div>`:''}`;
+  const rn=$('rsNew'); if(rn) rn.onclick=()=>raceNow(); const ra=$('rsAdd'); if(ra) ra.onclick=()=>addDriverSheet(); const rc=$('rsCancel'); if(rc) rc.onclick=()=>cancelRace();
   const sw=$('rsSwitch'); if(sw) sw.onclick=()=>pickRaceSheet();
   const db=$('rsDebrief'); if(db) db.onclick=()=>{ if(r.status!=='done') finishRace(); else openDebrief(r.id); };
 }
@@ -2010,7 +2038,7 @@ function renderCC(){
   const lv=live(); if(!P) P=plan(lv); const R=S.race,C=S.car,L=lv.L;
   // no race to run right now (another day, or nobody to drive): the race-day card over the panels
   { const rsc=raceDayState(lv), cd=$('ccDay');
-    if(cd){ const on=!lv.started&&(rsc==='away'||rsc==='nodrivers'); cd.style.display=on?'flex':'none';
+    if(cd){ const on=!lv.started&&(rsc==='away'||rsc==='nodrivers'); cd.style.display=on?'flex':'none'; $('cc').classList.toggle('dayon',on);
       if(on){ if(!cd.firstElementChild) cd.innerHTML='<div class="ccd"></div>'; const inner=cd.firstElementChild; renderRaceDay(rsc,inner,'cd'); inner.style.display='';
         if(!inner.querySelector('#cdGo')){ const b=document.createElement('button'); b.id='cdGo'; b.className='big '+(rsc==='away'?'green':'grey'); b.style.cssText='width:100%;margin-top:14px;min-height:64px';
           b.innerHTML=rsc==='away'?'RACE NOW<small>Start a race today</small>':'GREEN FLAG<small>after you add a driver</small>'; if(rsc==='away') b.onclick=()=>raceNow(); else b.disabled=true; inner.appendChild(b); } } } }
@@ -2136,7 +2164,7 @@ function renderCC(){
   if(lv.started) tl+=`<div class="nw" style="left:${pct(lv.now)}%"></div>`;
   $('ccTl').innerHTML=`<div class="tl-track">${tl}</div><div class="tl-axis">${ax}</div>`; $('ccTlSum').textContent=`${st.length} stints · ${st.length-1} stops · ~${Math.floor(P.laps)} laps`;
 }
-$('crewAdd').onclick=()=>addDriverSheet();
+$('crewAdd').onclick=()=>addDriverSheet(); $('crewOrder').onclick=()=>driverOrderSheet();
 $('ccGo').onclick=()=>$('bigBtn').onclick(); $('ccY').onclick=()=>$('yBtn').onclick(); $('ccR').onclick=()=>$('rBtn').onclick(); $('ccU').onclick=()=>$('undoBtn').onclick();
 $('ccCar').addEventListener('click',e=>{ const b=e.target.closest('button[data-k],button[data-step],button[data-d],button[data-full]'); if(!b||b.disabled) return; if(b.dataset.full){ pend.full=!curFull(); buzz(10); renderCC(); renderRace(); return; } if(b.dataset.step){ stepJugs(+b.dataset.step); renderCC(); renderRace(); return; }
   if(b.dataset.k) pend.kind=b.dataset.k; if(b.dataset.j!=null&&b.dataset.j!=='') pend.jugs=+b.dataset.j; if(b.dataset.d!=null&&b.dataset.d!=='') pend.driver=+b.dataset.d; buzz(10); renderCC(); renderRace(); });
@@ -2502,7 +2530,7 @@ function raceNow(presetId){
   if(SIM.on) return; if(DB&&raceIsLive()){ show('race'); return; } if(!planGate()) return;
   if(DB) dbSave();
   const T=DB&&DB.team, cur0=DB&&activeRace(), untouched=!!(cur0&&!cur0.sim&&cur0.status!=='done'&&!cur0.events.length), last=untouched?cur0:DB?[...DB.races].filter(r=>!r.sim&&(r.status==='done'||r.events.length)).sort((a,b)=>(b.date||b.created||0)-(a.date||a.created||0))[0]:null;
-  const st={series:last?last.series:(T?T.series:'luckydog'), carId:T?((last&&carById(last.carId))||T.cars[0]).id:null, names:[], sel:[], hours:null, preset:null};
+  const st={day:untouched&&cur0.rules.date&&cur0.rules.date>todayISO()?cur0.rules.date:todayISO(), track:(last&&last.rules.track)||'none', series:last?last.series:(T?T.series:'luckydog'), carId:T?((last&&carById(last.carId))||T.cars[0]).id:null, names:[], sel:[], hours:null, preset:null};
   const people=()=>T?T.members.filter(m=>isDriverRole(m.role)):[];
   st.sel=(last?last.drivers.map(d=>d.mid).filter(id=>member(id)):[]); if(!st.sel.length) st.sel=people().map(m=>m.id);
   st.hours=last?Math.round(lenOfRace(last)/30)/2:Math.round(lenOfRace({series:st.series,rules:Object.assign(clone(DEFAULT.race),SERIES[st.series].race||{})})/30)/2;
@@ -2518,10 +2546,13 @@ function raceNow(presetId){
      <div class="row" style="gap:8px;margin-top:8px"><input id="nName" type="text" placeholder="Add a driver" ${inp('flex:1')}><button class="btn" id="nAdd" style="flex:0 0 auto">Add</button></div>
      <div class="sub" style="margin:16px 0 8px">How long?</div><div class="chips" id="nHours" style="margin-bottom:0"></div>
      <div class="row" style="gap:8px;margin-top:8px;align-items:center"><input id="nHrs" type="number" inputmode="decimal" step="0.5" min="0.5" ${inp('width:90px;flex:0 0 auto')}><span class="sub" style="margin:0">hours</span></div>
+     <div class="row" style="gap:10px;margin-top:16px;flex-wrap:wrap"><label class="f" style="flex:1 1 160px;margin:0">Track <select id="nTrack">${Object.entries(TRACKS).filter(([k])=>k!=='custom').map(([k,[n]])=>`<option value="${k}" ${k===st.track?'selected':''}>${k==='none'?'No track':esc(n)}</option>`).join('')}</select></label>
+       <label class="f" style="flex:1 1 160px;margin:0">Day <input id="nDay" type="date" value="${st.day}" min="${todayISO()}"></label></div>
      <div class="sub" style="margin:16px 0 8px">Car</div><div id="nCar"></div>
      ${T?`<button class="mini" id="nSave" style="margin-top:14px">☆ Save as a preset</button>`:''}
+     <div class="hint" style="margin-top:12px" id="nSaveHint">Saved as today’s race. Nothing starts until you tap GREEN FLAG.</div>
      <details class="nmore" style="margin-top:14px"><summary class="sub" style="cursor:pointer">Series: <b id="nSerLbl">${esc(SERIES[st.series].label)}</b></summary>${fld('Series',`<select id="nSeries">${seriesOpts(st.series)}</select>`)}</details>`,
-    [...(DB?[{label:'Cancel',fn:closeSheet}]:[{label:'← Back',fn:()=>{ SHEET_LOCK=false; startOnboarding(); }}]),{label:'RACE NOW',cls:'pri',id:'nGo',fn:go}]);
+    [...(DB?[{label:'Cancel',fn:closeSheet}]:[{label:'← Back',fn:()=>{ SHEET_LOCK=false; startOnboarding(); }}]),{label:'Save',cls:'pri',id:'nGo',fn:go}]);
   function drawPick(){
     const ps=[...people().map(m=>({id:m.id,name:m.name,color:m.color})),...st.names.map((n,i)=>({id:'new'+i,name:n,color:COLORS[(people().length+i)%COLORS.length]}))];
     $('nPick').innerHTML=ps.map(p=>{ const k=st.sel.indexOf(p.id); return `<button class="${k>=0?'sel':''}" style="--c:${p.color}" data-m="${p.id}">${esc(p.name)}${k>=0?`<span class="n">${k+1}</span>`:''}</button>`; }).join('')||'<span class="hint" style="margin:0">Add at least one driver.</span>';
@@ -2536,11 +2567,14 @@ function raceNow(presetId){
   $('nAdd').onclick=addName; $('nName').onkeydown=e=>{ if(e.key==='Enter') addName(); };
   $('nHrs').oninput=()=>{ const v=parseFloat($('nHrs').value); if(v>0){ st.hours=v; $('nHours').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.h===v)); } };
   $('nSeries').onchange=()=>{ st.series=val('nSeries'); $('nSerLbl').textContent=SERIES[st.series].label; };
+  $('nTrack').onchange=()=>{ st.track=val('nTrack'); };
+  const dayHint=()=>{ $('nSaveHint').textContent=st.day===todayISO()?'Saved as today’s race. Nothing starts until you tap GREEN FLAG.':'Saved for '+dayLabel(st.day)+'. It shows in Plan and Season; on the day it’s the race on the Race tab.'; };
+  $('nDay').onchange=()=>{ st.day=val('nDay')||todayISO(); dayHint(); }; dayHint();
   function drawPresets(){ const b=$('nPresetBox'); if(!b) return; const ps=T.presets||[];
     b.innerHTML=ps.length?`<div class="sub" style="margin:0 0 8px">Presets</div><div class="chips" id="nPresets">${ps.map(x=>`<button class="chipbtn ${st.preset&&st.preset.id===x.id?'sel':''}" style="flex:0 0 auto" data-pr="${esc(x.id)}">${esc(x.name)}<small>${esc((SERIES[x.series]||{}).label||'')} · ${x.hours} h${TRACKS[x.track]&&x.track!=='none'?' · '+esc(TRACKS[x.track][0]):''}</small></button>`).join('')}</div>`:'';
     b.querySelectorAll('[data-pr]').forEach(el=>el.onclick=()=>{ const x=ps.find(q=>q.id===el.dataset.pr); if(!x) return;
       if(st.preset&&st.preset.id===x.id){ st.preset=null; drawPresets(); return; }
-      st.preset=x; st.series=x.series; st.hours=x.hours; if(x.carId&&carById(x.carId)) st.carId=x.carId;
+      st.preset=x; st.series=x.series; st.hours=x.hours; if(x.track){ st.track=x.track; $('nTrack').value=x.track; } if(x.carId&&carById(x.carId)) st.carId=x.carId;
       const ds=x.drivers.filter(id=>member(id)); if(ds.length) st.sel=ds;
       $('nSeries').value=st.series; $('nSerLbl').textContent=SERIES[st.series].label; drawPresets(); drawPick(); drawHours(); drawCar(); }); }
   const sv=$('nSave'); if(sv) sv.onclick=()=>{ const nm=(prompt('Name this preset (e.g. “Calabogie 8 h”)', (st.preset&&st.preset.name)||'')||'').trim(); if(!nm) return;
@@ -2571,12 +2605,14 @@ function raceNow(presetId){
     const rules=pr&&pr.rules?clone(pr.rules):keep?clone(cur.rules):Object.assign(clone(DEFAULT.race),ser.race||{},{name:t.toLocaleDateString([], {weekday:'long'})+' race',track:last&&last.series===st.series?last.rules.track:'none'});
     if(pr){ rules.track=pr.track; rules.name=pr.name; const tk=TRACKS[pr.track]; if(tk&&tk[1]!=null){ rules.lat=tk[1]; rules.lon=tk[2]; } }
     if(!keep&&last&&last.rules.track===rules.track){ rules.lat=last.rules.lat; rules.lon=last.rules.lon; }
-    Object.assign(rules,{date:todayISO(),start,end:pad(e.getHours())+':'+pad(e.getMinutes()),len:mins});
+    const later=st.day&&st.day>todayISO(), st0=later?(rules.start||'10:00'):start, eAt=later?(()=>{ const m=hm(st0)+mins; return pad(Math.floor(m/60)%24)+':'+pad(m%60); })():pad(e.getHours())+':'+pad(e.getMinutes());
+    Object.assign(rules,{date:later?st.day:todayISO(),start:st0,end:eAt,len:mins,track:st.track});
+    { const tk=TRACKS[st.track]; if(tk&&tk[1]!=null){ rules.lat=tk[1]; rules.lon=tk[2]; } }
     const drivers=ids.map(id=>{ const prev=edit&&cur.drivers.find(d=>d.mid===id); return {mid:id,max:prev?prev.max:Math.min(member(id).maxStint||120,rules.maxStint||999)}; });
     // scheduled series (clock start/end): the race clock re-anchors at the green flag, so "4 hours" means 4 hours from green
-    if(edit){ dbSave(); Object.assign(cur,{series:st.series,rules,carId:car.id,drivers,anchor:true}); }
+    if(edit){ dbSave(); Object.assign(cur,{series:st.series,rules,carId:car.id,drivers,anchor:true,blank:false}); }
     else { const r=newRaceObj({series:st.series,rules,carId:car.id,drivers,anchor:true}); DB.races.push(r); DB.activeRaceId=r.id; }
-    SHEET_LOCK=false; closeSheet(); reloadActive(); if(typeof applyView==='function') applyView(); show('race'); pushSoon(); }
+    SHEET_LOCK=false; closeSheet(); reloadActive(); if(typeof applyView==='function') applyView(); show('race'); update(); pushSoon(); if(later) toast2('Saved for '+dayLabel(st.day)+'.'); }
 }
 /* ---- the Plan tab says what it is: which race, what PitDog does with what's below, and that nothing needs applying */
 function relDay(d){ if(!d) return 'no date set'; const n=Math.round((new Date(d+'T12:00')-new Date(todayISO()+'T12:00'))/864e5); return n===0?'today':n===1?'tomorrow':n===-1?'yesterday':n>1?`in ${n} days`:`${-n} days ago`; }
@@ -2663,7 +2699,13 @@ function showBoard(text,live_){ if(HELP_ON) setHelp(false); let el=$('pitBoardFS
 /* ================= MENU: a way out of any state ================= */
 function ensureActiveRace(){ if(!DB||activeRace()) return;
   DB.activeRaceId=(DB.races.find(r=>!r.sim&&r.status!=='done')||{}).id;
-  if(!activeRace()){ const r=newRaceObj({series:DB.team.series,rules:Object.assign(clone(DEFAULT.race),SERIES[DB.team.series].race||{}),carId:DB.team.cars[0].id,drivers:DB.team.members.filter(m=>isDriverRole(m.role)).map(m=>({mid:m.id,max:m.maxStint}))}); DB.races.push(r); DB.activeRaceId=r.id; } }
+  if(!activeRace()){ const r=newRaceObj({series:DB.team.series,rules:Object.assign(clone(DEFAULT.race),SERIES[DB.team.series].race||{}),carId:DB.team.cars[0].id,drivers:DB.team.members.filter(m=>isDriverRole(m.role)).map(m=>({mid:m.id,max:m.maxStint}))}); r.blank=true; DB.races.push(r); DB.activeRaceId=r.id; } }
+// cancel a race that hasn't started: it's deleted (a backup is kept) and the Race tab goes back to "No race today"
+function cancelRace(){ const r=activeRace(); if(!r||SIM.on||r.events.length) return;
+  if(!confirm(`Cancel ${r.rules.name||'this race'}? It’s deleted. A backup of this device is kept (Team → Data on this device).`)) return;
+  dbSave(); backupDB('before cancelling '+(r.rules.name||'a race'));
+  if(r.sid){ r.status='done'; r.abandoned=true; r.summary=null; } else DB.races=DB.races.filter(x=>x!==r);
+  pushSoon(); DB.activeRaceId=(DB.races.find(x=>!x.sim&&!x.abandoned&&x.status!=='done')||{}).id||null; ensureActiveRace(); reloadActive(); dbSave(); show('race'); update(); toast2('Race cancelled.'); }
 function abandonRace(){ const r=activeRace(); if(!r||SIM.on) return;
   if(!confirm(`Abandon ${r.rules.name||'this race'}? Its log is thrown away and it won’t count in the team history. A backup of this device is kept (Team → Data on this device).`)) return;
   dbSave(); backupDB('before abandoning '+(r.rules.name||'a race'));
@@ -2677,6 +2719,7 @@ function menuSheet(){
   if(SIM.on) items.push(['stop','End the simulation','Back to your real races; nothing from the sim is kept',()=>endSim()]);
   if(liveR&&canPlan()) items.push(['finish','End the race now','Checkered flag now: saves the race and opens the debrief',()=>{ if(!confirm(`End ${r.rules.name||'the race'} now and save it?`)) return; addEvent({type:'end'}); finishRace(true); }]);
   if(r&&!SIM.on&&r.status!=='done'&&started&&canPlan()) items.push(['userx','Abandon this race','Throw it away: no debrief, not in the history',()=>abandonRace()]);
+  if(r&&!SIM.on&&r.status!=='done'&&!started&&!r.blank&&canPlan()&&raceDayState()!=='away') items.push(['userx','Cancel this race','Delete it before the green (a backup is kept)',()=>cancelRace()]);
   if(DB&&!SIM.on&&!liveR&&canPlan()) items.push(['race','Race now','Set up and start a new race',()=>raceNow()]);
   if(DB&&!SIM.on) items.push(['flag','Pit board','A giant message for the driver: BOX +3, STAY OUT, who’s next',()=>pitBoard()]);
   if(!SIM.on) items.push(['team','Your teams',DB?'In use: '+DB.team.name+' · switch, join or start another':'Switch, join or start a team',()=>teamsSheet()]);

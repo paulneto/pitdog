@@ -5,7 +5,7 @@ __run(() => {
   step('the welcome page offers RACE NOW', () => { if (!welcomeOn()) throw new Error('no welcome'); ui('#wNow'); });
   step('add two drivers by name', () => { fill('#nName', 'Paul'); ui('#nAdd'); fill('#nName', 'Luc'); ui('#nAdd'); if (!seen('Luc')) throw new Error('Luc not listed'); });
   step('pick a 2-hour race', () => { ui('2', '#nHours'); });
-  step('start it', () => { ui('RACE NOW', '#sheetF'); if (!DB || $('sheetBg').classList.contains('on')) throw new Error('still on the sheet: ' + txt('sheetT')); });
+  step('start it', () => { ui('Save', '#sheetF'); if (!DB || $('sheetBg').classList.contains('on')) throw new Error('still on the sheet: ' + txt('sheetT')); });
   step('the race screen is up with GREEN FLAG', () => { if (!$('tab-race').classList.contains('on')) throw new Error('not on race'); if (!/GREEN/i.test(txt('bigBtn'))) throw new Error('big button: ' + txt('bigBtn')); });
   adv(2.5);
   step('tap GREEN FLAG at the start', () => { ui('#bigBtn'); if (!live().started) throw new Error('not started'); });

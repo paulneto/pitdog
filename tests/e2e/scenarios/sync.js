@@ -209,7 +209,7 @@ setTimeout(async () => {
     const sheetBtn = l => [...document.querySelectorAll('#sheetF button')].find(x => x.textContent.includes(l)).click();
     if (raceIsLive()) { addEvent({ type: 'end' }); finishRace(true); }
     await pushAll(); const nR = SRV.races.length;
-    raceNow(); sheetBtn('RACE NOW'); await wait(20);
+    raceNow(); sheetBtn('Save'); await wait(20);
     adv(1); TAP_AT = 0; click('bigBtn'); await pushAll();
     const newSid = activeRace().sid;
     expect(newSid && SRV.races.length === nR + 1 && SRV.events.some(e => e.race_id === newSid && e.type === 'green'), 'a race made with Race now on a shared team reaches the server with its log');
@@ -248,7 +248,7 @@ setTimeout(async () => {
     const ab = DB.races.find(r => r.sid === newSid);
     expect(ab && ab.abandoned && (!lastRace() || lastRace().sid !== newSid) && !computeRecords(null).races.some(x => x.r.sid === newSid), 'the crew phone hides the abandoned race from history');
     park('B'); become('A');
-    closeSheet(); raceNow(); sheetBtn('RACE NOW'); adv(1); TAP_AT = 0; click('bigBtn'); await pushAll();     // A back on a live shared race
+    closeSheet(); raceNow(); sheetBtn('Save'); adv(1); TAP_AT = 0; click('bigBtn'); await pushAll();     // A back on a live shared race
 
     // --- a manual plan (stops moved by hand) syncs, and so does going back to Automatic
     { P = plan(live()); const m = manualFromPlan(P); const k = m.ends.length - 1; m.ends[k] = Math.round(m.ends[k] - 7); S.manual = m; save(); await pushAll();

@@ -17,14 +17,14 @@ __run(() => {
   show('race'); update();
   expect(/RACE NOW/.test(txt('bigBtn')), 'race screen then offers RACE NOW');
   // abandon: throw the race away
-  TAP_AT = 0; click('bigBtn'); [...document.querySelectorAll('#sheetF button')].find(b => b.textContent.includes('RACE NOW')).click();
+  TAP_AT = 0; click('bigBtn'); [...document.querySelectorAll('#sheetF button')].find(b => b.textContent.includes('Save')).click();
   adv(1); TAP_AT = 0; click('bigBtn'); adv(10);
   const nBefore = DB.races.length, abandoned = activeRace().id;
   click('menuBtn'); item('Abandon this race').click();
   expect(!DB.races.some(x => x.id === abandoned) && DB.races.length === nBefore && txt('sheetT') === 'Race now', 'Abandon throws the race away and offers Race now');
   expect(backups()[0].why.startsWith('before abandoning'), 'a backup is kept');
   closeSheet(); update();
-  expect(activeRace() && !live().started && /GREEN FLAG/.test(txt('bigBtn')), 'cancelling Race now still leaves a usable race screen');
+  expect(activeRace() && !live().started && /RACE NOW/.test(txt('bigBtn')) && /No race today/.test(txt('raceDay')), 'cancelling Race now leaves a usable race screen: No race today, RACE NOW');
   // help mode: the menu still opens and gets you out
   setHelp(true); click('menuBtn');
   expect(txt('sheetT') === 'Menu' && items()[0] === 'Leave help mode', 'menu works in help mode and offers to leave it');

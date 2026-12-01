@@ -40,7 +40,7 @@ __run(() => {
   expect($('tab-debrief').classList.contains('on') && /Debrief/i.test(txt('debriefBody')), 'finishing opens the debrief');
   click('dbNext');
   expect(txt('sheetT') === 'Race now', 'debrief offers Race now: ' + txt('sheetT'));
-  btn('RACE NOW');
+  btn('Save');
   expect(S.drivers.map(d => d.name).join() === 'Luc,Paul,Marco' && !S.events.length && S.race.track === 'glen', 'next race copies drivers and track, empty log');
   // persisted
   const stored = JSON.parse(localStorage.getItem('pitdog_db'));

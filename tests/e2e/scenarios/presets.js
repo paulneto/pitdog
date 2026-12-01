@@ -12,7 +12,7 @@ __run(() => {
   // a different race later: a 2 h sprint with only Luc, no track
   go('race'); click('rsNew'); document.querySelectorAll('#nPick button.sel').forEach(b => b.click());
   [...document.querySelectorAll('#nPick button')].find(b => b.textContent.startsWith('Luc')).click();
-  document.querySelector('#nHours [data-h="2"]').click(); btn('RACE NOW');
+  document.querySelector('#nHours [data-h="2"]').click(); btn('Save');
   S.race.track = 'none'; save();
   expect(raceLen() === 120 && S.drivers.length === 1, 'set up a 2 h one-driver race');
   // the preset brings it all back in one tap
@@ -20,7 +20,7 @@ __run(() => {
   expect(document.querySelector('#nPresets [data-pr]'), 'Race now shows the preset chips');
   document.querySelector('#nPresets [data-pr]').click();
   expect(document.querySelector('#nHours .sel').dataset.h === '8' && document.querySelectorAll('#nPick button.sel').length === 3, 'tapping the preset fills 8 h and all three drivers');
-  btn('RACE NOW');
+  btn('Save');
   expect(raceLen() === 480 && S.race.track === 'calabogie' && S.race.minStop === 6 && S.race.name === 'Calabogie 8 h' && S.drivers.map(d => d.name).join() === 'Paul,Luc,Marco', 'the race uses the preset: 8 h, Calabogie, min stop 6, all drivers');
   // presets survive a reload and travel with the team doc
   dbSave(); const stored = JSON.parse(localStorage.getItem('pitdog_db'));

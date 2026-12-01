@@ -12,7 +12,7 @@ __run(() => {
   adv(400); TAP_AT = 0; click('bigBtn');                      // RACE COMPLETE → finish & debrief
   expect(activeRace().status === 'done', 'race 1 saved');
   // race 2 via Race now: 2 h, one stop of 5:10, ended early from the menu
-  go('race'); TAP_AT = 0; click('bigBtn'); document.querySelector('#nHours [data-h="2"]').click(); btn('RACE NOW');
+  go('race'); TAP_AT = 0; click('bigBtn'); document.querySelector('#nHours [data-h="2"]').click(); btn('Save');
   adv(1); click('bigBtn'); TAP_AT = 0; adv(50); click('bigBtn'); TAP_AT = 0; adv(5 + 10 / 60); click('bigBtn'); TAP_AT = 0; adv(20);
   click('menuBtn'); [...document.querySelectorAll('#sheetB .mrow')].find(b => b.textContent.includes('End the race now')).click();
   // a simulation must not count
