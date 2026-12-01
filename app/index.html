@@ -352,7 +352,7 @@
   .cc-brand{font-weight:900;letter-spacing:3px;font-size:18px}.cc-brand b{color:var(--brand)}
   .cc-brand small{font-weight:600;letter-spacing:2px;font-size:10px;color:var(--cc-dim);margin-left:8px}
   .cc-flagbar{flex:1;display:flex;gap:8px;min-width:0;height:30px}
-  .cc-flagbar.has .cc-flag{flex:0 0 auto;min-width:150px;padding:0 14px;letter-spacing:2px}
+  .cc-flagbar.has .cc-flag{flex:0 1 auto;min-width:110px;padding:0 14px;letter-spacing:2px}
   .cc-topalert{flex:1;min-width:0;display:none;align-items:center;gap:8px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:800;white-space:nowrap}
   .cc-topalert span{overflow:hidden;text-overflow:ellipsis}.cc-topalert .more{margin-left:auto;flex:none;font-size:11px;opacity:.85;letter-spacing:.5px}
   .cc-flagbar.has .cc-topalert{display:flex}
@@ -366,7 +366,8 @@
   .cc-ns .ns-k{color:var(--cc-dim);font-weight:800}.cc-ns .ns-t{font-weight:700;color:var(--cc-hi)}.cc-ns .ns-d{color:var(--cc-mid);font-size:12px}
   .cc-ns .ns-who{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
   .cc-ns.next{border-color:var(--cc-acc)}
-  .cc-flag{flex:1;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;letter-spacing:4px;font-size:14px;transition:background .3s}
+  .cc-flag{flex:1;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;letter-spacing:4px;font-size:14px;transition:background .3s;white-space:nowrap;overflow:hidden;min-width:0}
+  .cc-flag.tight{letter-spacing:1.5px}.cc-flag.tight::after{display:none}
   .cc-flag.g::after,.cc-flag.y::after,.cc-flag.r::after{content:' · crew-set';font-size:10px;letter-spacing:1px;opacity:.7;font-weight:700;margin-left:6px}
   .cc-flag.g{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 40%,transparent)}
   .cc-flag.y{background:var(--yellow);color:var(--on-yellow)}
@@ -2050,6 +2051,11 @@ function renderCC(){
   else if(lv.red){ fl.className='cc-flag r'; fl.textContent='RED FLAG'; }
   else if(lv.yellow){ fl.className='cc-flag y'; fl.textContent=R.pitsUnderYellow?'FULL COURSE YELLOW':'FULL COURSE YELLOW · PITS CLOSED'; }
   else { fl.className='cc-flag g'; fl.textContent='GREEN'; }
+  // never wrap: if it doesn't fit, drop the "crew-set" note and tighten, then shorten (the colour still says which flag)
+  const over=()=>fl.scrollWidth>fl.clientWidth+1||fl.scrollHeight>fl.clientHeight+1;
+  if(over()){ fl.classList.add('tight');
+    if(over()&&lv.yellow&&!lv.red) fl.textContent=R.pitsUnderYellow?'YELLOW':'YELLOW · PITS CLOSED';
+    if(over()&&lv.yellow&&!lv.red&&!R.pitsUnderYellow) fl.textContent='YELLOW · CLOSED'; }
   // clock
   const cm=$('ccMap'); if(cm&&cm.dataset.k!==(S.race.track||'')){ cm.dataset.k=S.race.track||''; cm.innerHTML=trackSVG(S.race.track); }
   if(!lv.started){ const until=sched()?(schedStartMs()-nowMs())/60000:0; $('ccClock').textContent=until>0?'-'+hms(until):'0:00:00'; $('ccClockSub').textContent=sched()?`Scheduled ${R.start}–${R.end}`:`${fmt(L)} race`; $('ccToGo').textContent=hms(L); $('ccChk').textContent=sched()?R.end:'–'; }
