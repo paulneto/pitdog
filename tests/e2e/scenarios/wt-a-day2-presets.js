@@ -17,7 +17,7 @@ __run(() => {
   step('Race now again: the preset is offered', () => { ui('#menuBtn'); ui('Race now', '#sheetB'); if (!$('nPresets') || !/Calabogie 4 h/.test(txt('nPresets'))) throw new Error('no preset chip'); });
   step('tap the preset and start', () => { ui('Calabogie 4 h', '#nPresets'); ui('Save', '#sheetF'); const r = activeRace(); if (!r || r.status === 'done') throw new Error('no new race'); if (Math.abs(lenOfRace(r) - 240) > 1) throw new Error('length ' + lenOfRace(r)); if (r.rules.track !== 'calabogie') log('preset track: ' + r.rules.track); });
   const sat = activeRace();
-  step('Team → Races → the race → Same team, new day', () => { ui('Team', '.tabbar'); ui(`#raceList [data-rid="${sat.id}"]`); ui('Same team, new day', '#sheetF'); if (!/new day/i.test(txt('sheetT'))) throw new Error(txt('sheetT')); });
+  step('Season → the race → More → Same team, new day', () => { ui('Season', '.tabbar'); ui(`[data-smore="${sat.id}"]`); ui('Same team, new day', '#sheetF'); if (!/new day/i.test(txt('sheetT'))) throw new Error(txt('sheetT')); });
   step('day 2 keeps the drivers and is dated the next day', () => { const sel = document.querySelectorAll('#rPick button.sel').length; if (sel !== sat.drivers.length) throw new Error(`${sel} of ${sat.drivers.length} drivers selected`); if ($('rDate').value !== addDaysISO(sat.rules.date || todayISO(), 1)) throw new Error('date ' + $('rDate').value); });
   step('Create day 2', () => { ui('Create day 2', '#sheetF'); const r = activeRace(); if (r === sat || r.drivers.length !== sat.drivers.length || r.carId !== sat.carId) throw new Error('day 2 wrong'); if (!$('tab-plan').classList.contains('on')) throw new Error('not on Plan'); });
 });

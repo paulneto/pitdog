@@ -21,7 +21,7 @@ __run(() => {
   show('race'); update();
   expect(getComputedStyle($('raceSwitch')).display !== 'none' && document.getElementById('rsNew'), 'race screen offers “Change” before the green flag');
   // planning a race ahead: Team → Races → + New race. Only Luc then Paul (tap order), at Watkins Glen
-  click('newRaceBtn');
+  go('season'); click('seasonAdd');
   document.querySelectorAll('#rPick button').forEach(b => b.click());           // toggle everyone off
   const pick = n => [...document.querySelectorAll('#rPick button')].find(b => b.textContent.startsWith(n)).click();
   pick('Luc'); pick('Paul'); setv('rName', 'Saturday'); setv('rTrack', 'glen'); btn('Create race');
