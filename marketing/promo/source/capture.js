@@ -23,11 +23,11 @@ class Rec {
 const scenes = {};
 scenes.racenow = async b => {
   const p = await openApp(b, ...PH); await p.evaluate(SETUP); const r = new Rec(p, 'racenow');
-  await r.ev(() => { go('race'); raceNow(); [...document.querySelectorAll('#nPick button.sel')].reverse().forEach(x => x.click()); });
+  await r.ev(() => { go('race'); raceNow(); for (let k = 0; k < 9; k++) { const x = document.querySelector('#nPick button.sel'); if (!x) break; x.click(); } });
   await sleep(500); await r.frame(14);
-  for (const n of ['Maya', 'Luc', 'Marco', 'Sam']) { await r.tap(n => TAPQ([...document.querySelectorAll('#nPick button')].find(b => b.textContent.startsWith(n))), n); await r.frame(9); }
+  for (const n of ['Maya', 'Luc', 'Marco', 'Sam']) { await r.tap(n => TAPQ([...document.querySelectorAll('#nPick button')].find(b => b.textContent.startsWith(n)) || (() => { throw new Error('no ' + n + ' in ' + document.getElementById('nPick').innerText); })()), n); await r.frame(9); }
   await r.tap(() => TAPQ('#nHours [data-h="6"]')); await r.frame(10);
-  await r.tap(() => TAPQ([...document.querySelectorAll('#sheetF button')].find(b => /RACE NOW/.test(b.textContent)))); await sleep(450); await r.frame(16);
+  await r.tap(() => TAPQ('#nGo')); await sleep(450); await r.frame(16);
   await r.ev(() => A(1.6)); await r.frame(6);
   await r.tap(() => TAPQ('#bigBtn')); await r.frame(4);
   for (let k = 0; k < 16; k++) { await r.ev(() => A(1 / 60)); await r.frame(); }

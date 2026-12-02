@@ -174,7 +174,7 @@ scene(34.2, 46.0, el => {
 });
 // 8 · sync (46–52 s)
 scene(46.0, 52.0, el => {
-  el.innerHTML = `<div class="copy" style="left:0;right:0;width:auto;top:${V ? 220 : 70}px;text-align:center;padding:0 60px"><div class="kicker" style="justify-content:center"><i>05</i>Team sync</div><div class="h" style="font-size:72px">Every device. <em>Same race.</em></div><div class="sub" style="max-width:none">No signal at the track? It keeps racing, and catches up when it finds some.</div></div>`;
+  el.innerHTML = `<div class="copy" style="left:0;right:0;width:auto;top:${V ? 220 : 70}px;text-align:center;padding:0 60px"><div class="kicker" style="justify-content:center"><i>05</i>Team sync</div><div class="h" style="font-size:72px">Every device. <em>Same race.</em></div><div class="sub" style="max-width:none">Scan a code to join on another phone. No signal? It keeps racing and catches up later.</div></div>`;
   const ip = device('ipad', 'syncipad'), ph = device('phone', 'syncphone'); el.appendChild(ip.el); el.appendChild(ph.el);
   const wire = h('<svg style="position:absolute;left:0;top:0" width="1920" height="1080"><path id="wp" d="M1260 700 C 1330 640, 1380 640, 1440 690" stroke="#2ee6c5" stroke-width="4" fill="none" stroke-dasharray="10 12"/></svg>'); el.appendChild(wire);
   return { draw(lt, dur) { copyIn(el, lt, dur); const n = META.syncphone.frames; const f = clamp((lt - .4) / 5.4) * (n - 1); ip.show(f); ph.show(f);
