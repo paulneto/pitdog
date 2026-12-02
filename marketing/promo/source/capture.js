@@ -131,6 +131,12 @@ scenes.team = async b => {
   for (let k = 0; k < 20; k++) { const e = (1 - Math.cos(Math.PI * (k + 1) / 20)) / 2; await r.ev(y => window.scrollTo(0, y), y2 * e); await r.frame(); }
   await r.frame(30); r.done();
 };
+// stills for the front page (site/media): the QR sheet, framed for a phone
+scenes.qr = async b => {
+  const p = await openApp(b, ...PH); await p.evaluate(SETUP); const r = new Rec(p, 'qr');
+  await r.ev(() => { DB.team.sid = 't-demo'; DB.team.joinCode = 'DAWG4721'; DB.team.role = 'owner'; activeRace().sid = 'r-demo'; go('plan'); qrSheet('race'); document.querySelector('#sheetB .qrbox').innerHTML = qrSVG('https://pitdogracecontrol.com/app/'); });   // the code may get scanned off the website, so it opens the real app
+  await sleep(300); await r.frame(1); r.done();
+};
 (async () => {
   const b = await launch();
   for (const n of process.argv.slice(2)) await scenes[n](b);

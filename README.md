@@ -2,12 +2,11 @@
 
 **Pit-wall app for endurance race teams.** Rule sets for **Lucky Dog, Enduro Elite (Canada), ChampCar, WRL, AER, 24 Hours of Lemons and PCA Club Racing**, chosen per race (see `docs/rules-comparison.md`). Stint and fuel planning, a one-button race-day pit wall on phones, and an iPad **command center** in landscape. Works offline.
 
-**Live:** https://pitdogracecontrol.com (the old https://paulneto.github.io/pitdog/ forwards there; see `docs/domain-move.md`)
+**Live:** https://pitdogracecontrol.com is the front page (what PitDog is, the film, how to install); the app is at https://pitdogracecontrol.com/app/. Old links to the root (join links, race QR codes, shared plans, home-screen icons from before Dec 2026) forward to `/app/`. The old https://paulneto.github.io/pitdog/ forwards to the domain; see `docs/domain-move.md`.
 
 ## What it does
 - **Race now:** one sheet from nothing to the grid: who's driving (tap in order), how many hours, which car. It asks for the team name and car numbers only when they're missing, remembers the last race, and offers your **presets** as one-tap chips. On scheduled series the clock starts at the green flag. "Change" before the green edits the race in place
-- **Four tabs:** Home · Race · Plan · Team. The race log opens from the race screen, Strategy Lab from Plan, records and debriefs from Home, each with a ‹ Back button
-- **Menu (☰, or MENU on the iPad):** the way out of any state: end the race now (early checkered, synced), abandon it, sign out (this device only, when signed in), end the simulator, leave help mode, race now, home, phone view, sound on/off, start over. Esc closes sheets and help
+- **Menu (☰, or MENU on the iPad):** the way out of any state: end the race now (early checkered, synced), abandon it, sign out (this device only, when signed in), end the simulator, leave help mode, race now, home, phone view, sound on/off, About PitDog (back to the front page), start over. Esc closes sheets and help
 - **Sound alerts:** short tones (and vibration on Android) for gear up, box in 3 minutes, box now, minimum stop served and the cheap stop under yellow; once each, never replayed on reopen, quiet in the simulator; mute per device from the menu
 - **Team records:** season totals (races, hours, laps, stops, fuel, time in the pits), seat time and longest stint per driver, best and average fuel stop and time over the minimums, yellow chances taken, measured burn per track, and every finished race (opens its debrief). Filter by season
 - **Race presets:** save a setup you race often (series, hours, track, car, driver order, rules) from Race now or Plan; start it with one tap; shared with the team; manage on the Team tab
@@ -53,7 +52,9 @@
 
 ## Project layout
 ```
-app/                 the app: deployed as-is, no build step
+site/                the front page, served at / (index.html, media/: screenshots + the web cut of the film;
+                     sw.js retires the old root offline cache; privacy.html, admin.html forward to /app/)
+app/                 the app, served at /app/: deployed as-is, no build step
   index.html         the whole app (HTML + CSS + JS in one file)
   sw.js              offline cache (version stamped on deploy)
   manifest.webmanifest, icon*.png/svg
@@ -71,20 +72,21 @@ docs/
   roadmap-live-sync-sim.md   live timing research, team sync and simulator plan
   rules-comparison.md        all series side by side, with sources
   rules-*.md                 one page per series (lucky-dog, champcar, wrl, aer, lemons, pca)
-scripts/serve.sh     local dev server (http://localhost:8765)
+scripts/serve.sh     local dev server, laid out like the live site (http://localhost:8765, app at /app/)
+scripts/build-site.sh  assembles site/ + app/ into _site/ for Pages
 experiments/         parked prototypes (DriftScore), not deployed
-.github/workflows/pages.yml  auto-deploy app/ to GitHub Pages on push to main
+.github/workflows/pages.yml  test, then deploy site/ (at /) and app/ (at /app/) to GitHub Pages on push to main
 ```
 
 ## Develop
 ```bash
-scripts/serve.sh            # http://localhost:8765 (use http, not file://, for offline/PWA bits)
+scripts/serve.sh            # http://localhost:8765 front page, /app/ the app (use http, not file://, for offline/PWA bits)
 tests/e2e/run.sh            # must pass before pushing
 ```
 Check both layouts: phone (~430×900) and iPad landscape (1180×820).
 
 ## Deploy
-Push to `main`. GitHub Actions publishes `app/` to Pages and stamps the offline-cache version, so phones get the update the next time they open the app with signal.
+Push to `main`. GitHub Actions runs the tests, then publishes the front page (`site/`) at the root and the app (`app/`) at `/app/` and stamps the offline-cache version, so phones get the update the next time they open the app with signal.
 
 ## Architecture notes
 - **Fuel model (read this before touching fuel code):** fuel stops **fill to full** by default (Car → Fuel stops). The car is assumed to start full*, and a stop logged **"filled to full"** resets the tank estimate to full. **Measured burn** comes only from full-to-full stretches, on green-flag time (red = no burn, yellow counted at 30%*, deliberately low so errors over-read the burn). The plan's burn is cautious: your estimate + safety margin (default 15%) until measured, then max(estimate, measured) + 5% after one stretch, then measured + 3%. The **`fuel-truth`** scenario is the gate: a sim crew that *follows the app* (never sees the true tank) must never run dry across series, tank sizes and fill modes.

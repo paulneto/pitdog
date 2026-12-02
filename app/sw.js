@@ -1,6 +1,6 @@
 // PitDog service worker: keeps the app usable with no signal in the paddock.
 // Bump VERSION on every deploy so phones pick up the new version.
-const VERSION = 'pitdog-v1';
+const VERSION = 'pitdog-app-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   ...['inter-latin-400-normal', 'inter-latin-600-normal', 'inter-latin-800-normal', 'inter-latin-800-italic'].map(f => './fonts/' + f + '.woff2'), './vendor/supabase.js'];
 self.addEventListener('install', e => {

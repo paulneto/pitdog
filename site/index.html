@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PitDog · run the pit wall</title>
+<script>
+// The app used to live at this address; it now lives at /app/. Anything that was meant for the app goes straight there:
+// join links and race QR codes (?join= / ?race=), shared plans (#…), and home-screen icons added before the move.
+(function () {
+  var q = location.search, h = location.hash;
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  if (/[?&](join|race)=/.test(q) || h.length > 1 || standalone) location.replace('app/' + q + h);
+})();
+// the old app's offline copy was registered for the whole site; only the app's own (/app/) stays
+if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) {
+  rs.forEach(function (r) { if (!/\/app\/$/.test(r.scope)) r.unregister(); });
+}).catch(function () {});
+</script>
+<meta name="description" content="Stints, fuel and driver changes for endurance racing: planned to your series’ rulebook, then logged on race day with one big button. Works with no signal.">
+<meta property="og:title" content="PitDog · run the pit wall">
+<meta property="og:description" content="Stints, fuel and driver changes for endurance racing. Planned to the rulebook, logged with one big button, works with no signal.">
+<meta property="og:image" content="https://pitdogracecontrol.com/media/poster.jpg">
+<meta property="og:url" content="https://pitdogracecontrol.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090c">
+<link rel="icon" href="app/icon-192.png">
+<link rel="apple-touch-icon" href="app/icon-192.png">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(app/fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(app/fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:800;font-display:swap;src:url(app/fonts/inter-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:800;font-style:italic;font-display:swap;src:url(app/fonts/inter-latin-800-italic.woff2) format("woff2")}
+:root{
+  --bg:#07090c;--panel:#0f1318;--panel2:#151a21;--line:rgba(255,255,255,.09);
+  --text:#f2f4f8;--mute:#9aa3b2;--brand:#ff3b30;--accent:#2ee6c5;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r-lg:28px;--r-md:18px;--r-sm:12px;--wrap:1160px;--gut:clamp(18px,5vw,48px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 var(--font);-webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+img,video{max-width:100%;height:auto;display:block}
+a{color:inherit}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-inline:var(--gut)}
+.glow{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(900px 600px at 75% 10%,rgba(255,59,48,.16),transparent 60%),
+  radial-gradient(700px 600px at 5% 95%,rgba(46,230,197,.07),transparent 60%)}
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0);z-index:10;background:rgba(7,9,12,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.mark{font-weight:800;letter-spacing:4px;font-size:20px;text-decoration:none}
+.mark b{color:var(--brand)}
+.nav{display:flex;align-items:center;gap:22px;font-weight:600;font-size:15px}
+.nav a{text-decoration:none;color:var(--mute)}
+.nav a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:800;text-decoration:none;font-size:16px;letter-spacing:.2px;white-space:nowrap}
+.btn.go{background:var(--brand);color:#fff;box-shadow:0 10px 30px rgba(255,59,48,.35)}
+.btn.go:hover{filter:brightness(1.08)}
+.btn.ghost{border:1px solid rgba(255,255,255,.2);color:var(--text)}
+.btn.ghost:hover{background:rgba(255,255,255,.06)}
+.top .btn{min-height:42px;padding:0 18px;font-size:15px}
+/* hero */
+.hero{position:relative;overflow:hidden;padding-block:clamp(48px,9vw,110px) clamp(40px,7vw,90px)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,70px);align-items:center}
+.kick{font-weight:800;font-size:13px;letter-spacing:5px;text-transform:uppercase;color:var(--brand);display:flex;align-items:center;gap:14px}
+.kick:before{content:"";width:34px;height:3px;background:var(--brand)}
+h1{font-weight:800;font-size:clamp(44px,7.4vw,92px);line-height:.98;letter-spacing:-.045em;margin:18px 0 0}
+h1 em,h2 em{font-style:italic;color:var(--brand)}
+.lede{font-size:clamp(18px,2vw,22px);color:#c3c9d4;max-width:34em;margin:24px 0 0}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.ctas .btn{min-height:56px;padding:0 28px;font-size:17px}
+.series{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.series span{padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;color:#cfd5de;background:rgba(255,255,255,.03)}
+.small{font-size:14px;color:var(--mute);margin-top:14px}
+.phone{position:relative;width:min(100%,340px);margin-inline:auto;padding:11px;border-radius:46px;background:linear-gradient(145deg,#2b2f37,#0d0f13 40%,#1c2027);box-shadow:0 0 0 1.5px #3a3f49,0 40px 90px rgba(0,0,0,.65)}
+.phone img{border-radius:36px;width:100%;aspect-ratio:430/900;object-fit:cover}
+.hero .phone{transform:rotate(3deg)}
+/* sections */
+section{padding-block:clamp(56px,8vw,100px);position:relative}
+.sec-h{max-width:760px}
+h2{font-weight:800;font-size:clamp(34px,4.6vw,58px);line-height:1.02;letter-spacing:-.04em;margin:16px 0 0}
+.sec-h p{font-size:clamp(17px,1.6vw,19px);color:var(--mute);margin:18px 0 0}
+.film{margin-top:36px;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9}
+.film video{width:100%;height:100%;object-fit:cover}
+/* feature rows */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,80px);align-items:center;margin-top:clamp(56px,8vw,96px)}
+.feat:nth-of-type(even) .shot{order:-1}
+.feat h3{font-weight:800;font-size:clamp(26px,3vw,38px);line-height:1.08;letter-spacing:-.03em;margin:14px 0 0}
+.feat p{color:#bcc3ce;margin:16px 0 0;max-width:32em}
+.feat ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.feat li{display:flex;gap:12px;color:#d6dbe3}
+.feat li:before{content:"";flex:0 0 8px;height:8px;margin-top:.6em;border-radius:50%;background:var(--accent)}
+.shots{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+.shots .phone{width:min(46%,280px)}
+.shots .phone:nth-child(2){margin-top:48px}
+.ipad{padding:12px;border-radius:30px;background:linear-gradient(145deg,#2b2f37,#0d0f13 40%,#1c2027);box-shadow:0 0 0 1.5px #3a3f49,0 40px 90px rgba(0,0,0,.6)}
+.ipad img{border-radius:18px;width:100%;aspect-ratio:1180/820;object-fit:cover}
+.feat.wide{grid-template-columns:1fr}
+.feat.wide .txt{max-width:760px}
+/* grid of small points */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:24px}
+.card b{display:block;font-size:18px;letter-spacing:-.01em}
+.card span{display:block;color:var(--mute);font-size:15px;margin-top:8px}
+/* install */
+.install{background:var(--panel);border-block:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-md);padding:24px}
+.step i{font-style:normal;font-weight:800;color:var(--brand);font-size:14px;letter-spacing:3px}
+.step b{display:block;font-size:19px;margin-top:8px}
+.step span{display:block;color:var(--mute);font-size:15px;margin-top:8px}
+/* closing */
+.close{text-align:center;overflow:hidden}
+.close .wrap{position:relative}
+.close h2{margin-inline:auto;max-width:14em}
+.close .ctas{justify-content:center}
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+footer nav{display:flex;gap:20px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--text)}
+@media (max-width:900px){
+  .hero .wrap,.feat{grid-template-columns:1fr}
+  .feat:nth-of-type(even) .shot{order:0}
+  .hero .phone{transform:none;width:min(78%,320px)}
+  .grid,.steps{grid-template-columns:1fr 1fr}
+  .nav .hide-s{display:none}
+}
+@media (max-width:560px){
+  .grid,.steps{grid-template-columns:1fr}
+  .ctas .btn{flex:1 1 100%}
+  .nav{gap:14px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#">PIT<b>DOG</b></a>
+    <nav class="nav">
+      <a class="hide-s" href="#film">The film</a>
+      <a class="hide-s" href="#raceday">Features</a>
+      <a class="hide-s" href="#install">Install</a>
+      <a class="btn go" href="app/">Open PitDog</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div>
+      <div class="kick">Endurance race control</div>
+      <h1>Run the <em>pit wall.</em></h1>
+      <p class="lede">Stints, fuel and driver changes for endurance racing: planned to your series’ rulebook, then logged on race day with one big button. On a phone in a gloved hand, or an iPad on the pit wall. Works with no signal.</p>
+      <div class="ctas">
+        <a class="btn go" href="app/">Open PitDog</a>
+        <a class="btn ghost" href="#film">Watch the film · 76 s</a>
+      </div>
+      <div class="series"><span>Lucky Dog</span><span>Enduro Elite</span><span>ChampCar</span><span>WRL</span><span>AER</span><span>24 Hours of Lemons</span><span>PCA Club Racing</span><span>Your own rules</span></div>
+      <p class="small">Runs in the browser, installs to your home screen, no app store.</p>
+    </div>
+    <div class="phone"><img src="media/race.jpg" alt="PitDog on race day: next stop in 0:28, box at 10:42, then Luc" width="640" height="1340"></div>
+  </div>
+</div>
+
+<section id="film">
+  <div class="wrap">
+    <div class="sec-h">
+      <div class="kick">The film</div>
+      <h2>A race day, <em>start to flag.</em></h2>
+      <p>Every shot is the real app: race now, a pit stop, the iPad command center, team sync, the Strategy Lab and the debrief.</p>
+    </div>
+    <div class="film"><video src="media/pitdog-promo.mp4" poster="media/poster.jpg" controls playsinline preload="none"></video></div>
+  </div>
+</section>
+
+<section id="raceday">
+  <div class="wrap">
+    <div class="sec-h">
+      <div class="kick">What it does</div>
+      <h2>Everything the crew <em>shouts about,</em> in one place.</h2>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <div class="kick">Race day</div>
+        <h3>One button. Glove-sized.</h3>
+        <p>A countdown you can read from the wall, BOX when it’s time, and who goes out next. Tap PIT IN, add fuel in jugs, pick the next driver, and the ring turns green when the minimum stop is served.</p>
+        <ul><li>Yellows and reds move the plan: pit early under a yellow when it pays</li><li>A pit board for the driver: BOX +2, PUSH, who’s next</li><li>Gear-up and box alerts, so nobody is late to the wall</li></ul>
+      </div>
+      <div class="shot shots">
+        <div class="phone"><img src="media/race.jpg" alt="Box in 0:28, fuel and fire bottle ready" loading="lazy" width="640" height="1340"></div>
+        <div class="phone"><img src="media/stop.jpg" alt="A pit stop: minimum 5:00, 2 jugs added, Luc next" loading="lazy" width="640" height="1340"></div>
+      </div>
+    </div>
+
+    <div class="feat wide">
+      <div class="txt">
+        <div class="kick">Command center</div>
+        <h3>The whole race on the iPad.</h3>
+        <p>Race clock, the car, fuel, crew rotation, the next stops and the whole race on one timeline, readable from across the pit. Each stop comes briefed: fuel in jugs, minimum hold, who’s next and when they gear up.</p>
+      </div>
+      <div class="shot ipad"><img src="media/cc.jpg" alt="The iPad command center mid-race" loading="lazy" width="1400" height="973"></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <div class="kick">Team sync</div>
+        <h3>Every device. Same race.</h3>
+        <p>The phone on the wall, the iPad on the table and the driver coach’s phone all see the same stops and flags. Scan a QR code to bring another device in. No signal at the track? It keeps racing, and catches up when it finds some.</p>
+        <ul><li>Sign in with Google; crew join with a code or a scan</li><li>Owners and the pit wall plan; crew follow along</li></ul>
+      </div>
+      <div class="shot shots"><div class="phone"><img src="media/qr.jpg" alt="Join on another device: a QR code that opens this race" loading="lazy" width="640" height="1340"></div></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <div class="kick">Plan &amp; Strategy Lab</div>
+        <h3>Race it 800 times before Saturday.</h3>
+        <p>PitDog works out the stints, stops and fuel from your series’ rules, your car and each driver’s pace and consumption, and splits the seat time evenly. The Strategy Lab then races each strategy through hundreds of simulated races with the same yellows, so you keep the one that wins.</p>
+        <ul><li>Fuel range, minimum stops and maximum stints from the rulebook</li><li>A whole season of races, each with its own plan</li></ul>
+      </div>
+      <div class="shot shots"><div class="phone"><img src="media/lab.jpg" alt="Strategy Lab results: four strategies compared over simulated races" loading="lazy" width="640" height="1340"></div></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <div class="kick">Team, money &amp; debrief</div>
+        <h3>Who drove. Who paid. Who owes.</h3>
+        <p>People, cars and seat time in one place. Log the entry fee, fuel and tyres, split the costs equally, by seat time or by shares, and square up in the fewest payments. After the flag, the debrief shows where the time went.</p>
+      </div>
+      <div class="shot shots">
+        <div class="phone"><img src="media/money.jpg" alt="Team money: balances and who pays whom" loading="lazy" width="640" height="1340"></div>
+        <div class="phone"><img src="media/debrief.jpg" alt="The debrief: race story, fuel and seat time" loading="lazy" width="640" height="1340"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><b>Made for no signal</b><span>Everything runs on the device. Sync waits until there’s a connection.</span></div>
+      <div class="card"><b>Big touch targets</b><span>Sized for gloves and sunlight. Four skins, from night to bright sun.</span></div>
+      <div class="card"><b>Rules you can check</b><span>Each series preset is sourced from its rulebook, and you can change any of it.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <div class="wrap">
+    <div class="sec-h">
+      <div class="kick">Install</div>
+      <h2>On the home screen <em>in a minute.</em></h2>
+      <p>PitDog is a web app. Install it once with signal, and it opens at the track without any.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><i>01</i><b>Open PitDog</b><span>On the phone or iPad you’ll race with, open <a href="app/">pitdogracecontrol.com/app</a>.</span></div>
+      <div class="step"><i>02</i><b>Add to Home Screen</b><span>iPhone and iPad: Share, then Add to Home Screen. Android and Chrome: Install app.</span></div>
+      <div class="step"><i>03</i><b>Bring the crew</b><span>Put the team online, then show the QR code: each crew phone scans it and joins.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="close">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="kick" style="justify-content:center">Saturday’s coming</div>
+    <h2>Try a whole race <em>in minutes.</em></h2>
+    <p class="lede" style="margin-inline:auto">Open the app and run a simulated race, or set up your team and car for the real one.</p>
+    <div class="ctas"><a class="btn go" href="app/">Open PitDog</a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>PitDog · race control for endurance crews</span>
+    <nav><a href="app/">Open the app</a><a href="app/privacy.html">Privacy</a></nav>
+  </div>
+</footer>
+</body>
+</html>

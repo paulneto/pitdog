@@ -1,8 +1,8 @@
-name: Deploy app to GitHub Pages
+name: Deploy site and app to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['app/**', 'tests/**', '.github/workflows/pages.yml']
+    paths: ['app/**', 'site/**', 'scripts/build-site.sh', 'tests/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,10 +32,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Stamp offline-cache version (phones pick up the new build)
-        run: sed -i "s/const VERSION = 'pitdog-[^']*'/const VERSION = 'pitdog-${GITHUB_SHA::7}'/" app/sw.js && grep "const VERSION" app/sw.js
+        run: sed -i "s/const VERSION = 'pitdog-app-[^']*'/const VERSION = 'pitdog-app-${GITHUB_SHA::7}'/" app/sw.js && grep "const VERSION = 'pitdog-app-${GITHUB_SHA::7}'" app/sw.js
+      # the front page (site/) at the root, the app at /app/
+      - name: Assemble the site
+        run: scripts/build-site.sh _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: app
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v4

@@ -40,7 +40,7 @@ correct their clock.
   whatever the app's rules or login providers are doing. The Supabase CLI login on Paul's Mac is a second way in.
 
 ## System admin console: `app/admin.html`
-Live at `https://pitdogracecontrol.com/admin.html` (not linked from the app; `noindex`). Sign in with Google; the
+Live at `https://pitdogracecontrol.com/app/admin.html` (`/admin.html` forwards there) (not linked from the app; `noindex`). Sign in with Google; the
 page opens only for platform admins, and every action is an `admin_*` RPC that re-checks admin rights in the database
 and writes to `admin_audit`. Tabs: **Teams** (rename, new join code, roles, remove people, join as pit wall, delete,
 race settings override, race log with void), **Accounts** (status, teams, suspend 1/7/30 days or indefinitely, restore,

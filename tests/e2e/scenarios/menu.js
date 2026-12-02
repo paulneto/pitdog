@@ -25,6 +25,11 @@ __run(() => {
   expect(backups()[0].why.startsWith('before abandoning'), 'a backup is kept');
   closeSheet(); update();
   expect(activeRace() && !live().started && /RACE NOW/.test(txt('bigBtn')) && /No race today/.test(txt('raceDay')), 'cancelling Race now leaves a usable race screen: No race today, RACE NOW');
+  // About PitDog: back to the website's front page (one level up from /app/)
+  click('menuBtn'); let went = null; const ga = window.goAbout; window.goAbout = () => { went = '../'; };
+  expect(items().includes('About PitDog'), 'the menu has About PitDog');
+  item('About PitDog').click(); window.goAbout = ga;
+  expect(went === '../' && !$('sheetBg').classList.contains('on'), 'About PitDog goes to the front page');
   // help mode: the menu still opens and gets you out
   setHelp(true); click('menuBtn');
   expect(txt('sheetT') === 'Menu' && items()[0] === 'Leave help mode', 'menu works in help mode and offers to leave it');

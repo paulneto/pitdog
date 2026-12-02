@@ -15,3 +15,5 @@ marketing/promo/source/app/
 marketing/promo/source/stills/
 marketing/promo/source/*.wav
 marketing/promo/source/video*.mp4
+_site/
+.serve/
