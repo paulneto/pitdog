@@ -16,6 +16,7 @@ __run(() => {
   adv(500);                                                     // to the checkered flag
   expect(live().finished && /debrief/i.test(txt('bigBtn')), 'at the flag the big button offers the debrief: ' + txt('bigBtn'));
   click('bigBtn');                                              // finishes the race (confirm auto-yes) and opens the debrief
+  expect($('dbSupport') && $('dbSupport').querySelector('a').href === KOFI, 'the debrief ends with a quiet Ko-fi line');
   const r = DB.races.find(x => x.status === 'done');
   expect(r && $('tab-debrief').classList.contains('on'), 'finishing opens the debrief');
   const D = txt('debriefBody');
