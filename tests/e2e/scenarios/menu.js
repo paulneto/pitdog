@@ -33,7 +33,7 @@ __run(() => {
   // Support PitDog: Ko-fi, outside the app
   click('menuBtn'); let sup = null; const gs = window.goSupport; window.goSupport = () => { sup = KOFI; };
   item('Support PitDog').click(); window.goSupport = gs;
-  expect(sup === 'https://ko-fi.com/paulneto' && !$('sheetBg').classList.contains('on'), 'Support PitDog opens the Ko-fi page');
+  expect(sup === 'https://ko-fi.com/pitdogracecontrol' && !$('sheetBg').classList.contains('on'), 'Support PitDog opens the Ko-fi page');
   // help mode: the menu still opens and gets you out
   setHelp(true); click('menuBtn');
   expect(txt('sheetT') === 'Menu' && items()[0] === 'Leave help mode', 'menu works in help mode and offers to leave it');

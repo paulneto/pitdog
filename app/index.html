@@ -2769,7 +2769,7 @@ function menuSheet(){
 // the front page lives one level up (the app is at /app/); a function so tests can stand in for the navigation
 function goAbout(){ location.href='../'; }
 // PitDog is free; donations go through Ko-fi. Opens outside the app (a home-screen install hands it to the browser).
-const KOFI='https://ko-fi.com/paulneto';
+const KOFI='https://ko-fi.com/pitdogracecontrol';
 function goSupport(){ window.open(KOFI,'_blank','noopener'); }
 function leaveCC(tab){ if(document.body.classList.contains('cc-on')){ store.set('pitdog_view','phone'); applyView(); } go(tab); }
 $('crewQR').onclick=()=>qrSheet('race'); $('menuBtn').onclick=menuSheet; $('ccMenu').onclick=menuSheet; $('ccHome').onclick=()=>leaveCC('home');
