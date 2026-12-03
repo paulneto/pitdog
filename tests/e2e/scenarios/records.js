@@ -20,7 +20,7 @@ __run(() => {
   go('records'); const R = computeRecords(null);
   expect(R.n === 2 && R.stops === 3, 'two races, three stops counted (sim excluded): ' + R.n + ' races, ' + R.stops + ' stops');
   expect(Math.abs(R.bestStop.len - (5 + 10 / 60)) < 0.02, 'best fuel stop is the 5:10');
-  expect(Math.abs(R.hours - (7 + 76.17 / 60)) < 0.05, 'hours: a 7 h race plus one ended at ~1:16: ' + R.hours.toFixed(2));
+  expect(Math.abs(R.hours - (8 + 76.17 / 60)) < 0.05, 'hours: an 8 h race plus one ended at ~1:16: ' + R.hours.toFixed(2));
   const drv = Object.values(R.drivers);
   expect(drv.length === 2 && drv.every(o => o.seat > 0 && o.races === 2), 'both drivers have seat time in both races');
   expect(/Team records/.test(txt('tab-records')) && /best fuel stop/i.test(txt('recordsBody')) && document.querySelectorAll('#recordsBody [data-deb]').length === 2, 'page shows totals, pit stops and both races');

@@ -4,7 +4,7 @@
 __run(() => {
   fresh(s => { s.drivers = [{name:'Paul',max:120},{name:'Luc',max:120},{name:'Marco',max:120},{name:'Sam',max:120}]; s.race.track = 'none'; });
   const res = [];
-  for (let seed = 1; seed <= 25; seed++) { startSim({seed, speed:0, auto:true}); simStep(440); res.push({seed, ...simReport()}); closeSheet(); endSim(true); hydrate(); }
+  for (let seed = 1; seed <= 25; seed++) { startSim({seed, speed:0, auto:true}); simStep(500); res.push({seed, ...simReport()}); closeSheet(); endSim(true); hydrate(); }
   const errs = res.filter(x => x.measErr != null).map(x => x.measErr);
   log(`stops ${Math.min(...res.map(x=>x.stops))}-${Math.max(...res.map(x=>x.stops))} · races with a red ${res.filter(x=>x.reds).length} · measured burn error ${Math.round(Math.min(...errs)*100)}%..${Math.round(Math.max(...errs)*100)}% · crew early-exits caught ${res.filter(x=>x.shortStops).length}`);
   res.forEach(x => {

@@ -88,7 +88,7 @@ function copyIn(el, lt, dur, delay = 0) { const c = el.querySelector('.copy'); i
 
 // 1 · cold open: kinetic type on the beat (0–8 s)
 scene(0, 8.0, el => {
-  const words = [['6 hours.', 0], ['4 drivers.', 1], ['1 car.', 2], ['62 litres<br>at a time.', 3]];
+  const words = [['8 hours.', 0], ['4 drivers.', 1], ['1 car.', 2], ['62 litres<br>at a time.', 3]];
   const ws = words.map(([w]) => { const d = h(`<div class="big" style="font-size:${V ? 150 : 210}px;line-height:.9">${w}</div>`); el.appendChild(d); return d; });
   const l2 = h(`<div class="big" style="font-size:${V ? 80 : 96}px;letter-spacing:-3px;flex-direction:column;gap:26px;font-style:normal"><div>Every pit stop is a decision.</div><div style="color:var(--red);font-style:italic">Make it in seconds.</div></div>`); el.appendChild(l2);
   const ck = h('<div class="checker" style="left:0;right:0;bottom:0;height:40px"></div>'); el.appendChild(ck);

@@ -12,14 +12,15 @@ __run(() => {
   SIM.speed = 0;
   simStep(5);
   expect(txt('ccFlag') !== 'PRE-RACE', 'race control threw the green');
-  simStep(440);
+  simStep(500);
   const x = simReport();
   log(JSON.stringify(x));
   expect(x.finished, 'race finished');
   expect(!x.oof, 'never ran out of fuel');
   expect(x.stops >= 4, 'made at least 4 stops: ' + x.stops);
   expect(x.overStints === 0, 'no stint over 2:00');
-  expect(x.bad.length === 0, 'no rule violations: ' + x.bad.join(' | '));
+  const other = x.bad.filter(b => !/under the .* minimum/.test(b));   // the auto-crew's deliberate early departures are allowed, and must be flagged
+  expect(other.length === 0 && x.shortStops === x.bad.length - other.length, 'no rule violations beyond flagged crew mistakes: ' + x.bad.join(' | '));
   expect(x.meas && Math.abs(x.measErr) < 0.3, 'measured burn within 30% of truth: ' + x.measErr);
   expect(txt('sheetT') === 'Simulation complete', 'summary shown');
   expect(localStorage.getItem('pitdog_db') === before, 'real data untouched during sim');

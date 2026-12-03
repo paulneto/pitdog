@@ -4,7 +4,7 @@ const PH = [430, 900], IP = [1180, 820];
 const SETUP = () => {
   const s = clone(DEFAULT);
   s.drivers = [{ name: 'Maya', max: 120 }, { name: 'Luc', max: 120 }, { name: 'Marco', max: 120 }, { name: 'Sam', max: 120 }];
-  s.race.track = 'glen'; s.race.name = 'Saturday'; s.race.end = '16:00';   // 6 h: four drivers come out equal
+  s.race.track = 'glen'; s.race.name = 'Saturday'; s.race.end = '18:00';   // 8 h, the default day
   adoptS(s, 'Dawg Days Racing'); TAP_AT = 0;
   DB.team.cars[0].name = '#47 E36'; dbSave();
   const ll = trackLL(); const day = new Date(Date.now()).toISOString().slice(0, 10);
@@ -26,7 +26,7 @@ scenes.racenow = async b => {
   await r.ev(() => { go('race'); raceNow(); for (let k = 0; k < 9; k++) { const x = document.querySelector('#nPick button.sel'); if (!x) break; x.click(); } });
   await sleep(500); await r.frame(14);
   for (const n of ['Maya', 'Luc', 'Marco', 'Sam']) { await r.tap(n => TAPQ([...document.querySelectorAll('#nPick button')].find(b => b.textContent.startsWith(n)) || (() => { throw new Error('no ' + n + ' in ' + document.getElementById('nPick').innerText); })()), n); await r.frame(9); }
-  await r.tap(() => TAPQ('#nHours [data-h="6"]')); await r.frame(10);
+  await r.tap(() => TAPQ('#nHours [data-h="8"]')); await r.frame(10);
   await r.tap(() => TAPQ('#nGo')); await sleep(450); await r.frame(16);
   await r.ev(() => A(1.6)); await r.frame(6);
   await r.tap(() => TAPQ('#bigBtn')); await r.frame(4);

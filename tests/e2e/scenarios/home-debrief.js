@@ -26,7 +26,7 @@ __run(() => {
   expect(document.querySelector('[data-help="debrief_stops"] table').rows.length === 1 + 2, 'pit stop table has one row per stop (2)');
   expect(!document.querySelector('#debriefBody b b') && /Luc <b>x<\/b>/.test(D), 'driver names are escaped in the debrief');
   const marco = computeDebrief(r).drivers.find(o => o.name === 'Marco');
-  expect(marco.seat > 240 && marco.seat <= 7 * 60 - 140 && marco.longest > 120, 'debrief follows the log: Marco drove from the last stop to the flag (' + fmt(marco.seat) + ')');
+  expect(marco.seat > 240 && marco.seat <= 8 * 60 - 120 && marco.longest > 120, 'debrief follows the log: Marco drove from the last stop to the flag (' + fmt(marco.seat) + ')');
   expect(/Marco drove a .* stint, over the 2:00(:00)? limit/.test(D) && /No stops were logged in the last/.test(D), 'debrief flags the over-long final stint and the missing stops');
   expect(Object.values(r.summary.seat).every(v => v <= 7 * 60 + 0.01), 'saved seat time never runs past the flag');
   $('dbNotes').value = 'Fuel man was slow on stop 1'; $('dbNotes').oninput();

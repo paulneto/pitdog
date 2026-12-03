@@ -14,14 +14,14 @@ __run(() => {
     if (S.drivers.some(d => /^Driver [A-D]$/.test(d.name))) throw new Error('placeholder drivers: ' + S.drivers.map(d => d.name));
     endSim(); });
 
-  // a real team: four drivers, a 7 h Lucky Dog race at Watkins Glen being planned
+  // a real team: four drivers, an 8 h Lucky Dog race at Watkins Glen being planned
   fresh(s => { s.drivers = [{ name: 'Maya', max: 120 }, { name: 'Luc', max: 120 }, { name: 'Marco', max: 120 }, { name: 'Sam', max: 120 }]; s.race.track = 'glen'; });
   dbSave(); const before = localStorage.getItem('pitdog_db'); go('team');   // baseline after a normal save (it fills in empty defaults)
   step('prefilled from the race being planned', () => {
     ui('Start a simulated race');
     const sel = [...document.querySelectorAll('#sPick button.sel')].map(b => b.textContent.replace(/\d+$/, ''));
     if (sel.join() !== 'Maya,Luc,Marco,Sam') throw new Error('drivers: ' + sel);
-    if (txt('sHours').indexOf('7 h') < 0 || !document.querySelector('#sHours .sel') || document.querySelector('#sHours .sel').dataset.v !== '7') throw new Error('hours not 7');
+    if (txt('sHours').indexOf('8 h') < 0 || !document.querySelector('#sHours .sel') || document.querySelector('#sHours .sel').dataset.v !== '8') throw new Error('hours not 8');
     if (val('sSeries') !== 'luckydog' || val('sTrack') !== 'glen') throw new Error('series/track: ' + val('sSeries') + ' ' + val('sTrack'));
   });
   step('change it: three drivers, 3 h, Lemons, Road America, wet, 120×, you run the stops', () => {

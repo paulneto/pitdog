@@ -1152,7 +1152,7 @@ const SERIES={
   custom:{label:'Custom',sched:false,race:Object.assign({},RULEKEYS),glance:null,rules:['Set your own rules in the Race settings above.'],pit:'',src:''}
 };
 const DEFAULT={series:'luckydog',
-  race:Object.assign({weighting:'seat',lastBy:'',track:'none',lat:0,lon:0,name:'Saturday',date:'',start:'10:00',end:'17:00',len:120,startG:'13:00'},SERIES.luckydog.race),
+  race:Object.assign({weighting:'seat',lastBy:'',track:'none',lat:0,lon:0,name:'Saturday',date:'',start:'10:00',end:'18:00',len:120,startG:'13:00'},SERIES.luckydog.race),
   car:{unit:'L',cap:62,burn:1.44,reserve:1,lap:'2:20',pitLoss:45,fillRate:15,changeSec:60,jug:20,useMeasured:1,fill:'full',margin:15},   // litres by default (20 L jerry cans); gallons is one tap in the car settings
   drivers:[{name:'Driver A',max:120},{name:'Driver B',max:120},{name:'Driver C',max:120},{name:'Driver D',max:120}],
   events:[],archive:[]};
@@ -2375,7 +2375,7 @@ function presetSheet(id){ const T=DB&&DB.team, x=T&&(T.presets||[]).find(q=>q.id
   $('prDel').onclick=()=>{ if(!confirm(`Delete the preset “${x.name}”?`)) return; T.presets=(T.presets||[]).filter(q=>q.id!==x.id); T.presetDel=[...(T.presetDel||[]),x.id].slice(-200); dbSave(); pushSoon(); closeSheet(); renderTeamTab(); }; }
 function startOnboarding(){
   SHEET_LOCK=false; closeSheet(); let w=$('welcome'); if(!w){ w=document.createElement('div'); w.id='welcome'; w.className='welcome'; document.body.appendChild(w); }
-  const C=COLORS, st=[['Paul',C[0],19],['Luc',C[1],19],['Marco',C[2],19],['Sam',C[3],19],['Paul',C[0],16]];
+  const C=COLORS, st=[['Paul',C[0],19],['Luc',C[1],19],['Marco',C[2],19],['Sam',C[3],20],['Paul',C[0],20]];
   w.innerHTML=`<div class="wl-in">
     <div class="wl-copy">
       <div class="wl-mark">PIT<b>DOG</b></div>
@@ -2398,9 +2398,9 @@ function startOnboarding(){
         <div class="wl-btn">PIT IN</div>
       </div>
       <div class="wl-plan">
-        <div class="wl-lbl">TODAY’S PLAN · 7 H · 4 STOPS</div>
+        <div class="wl-lbl">TODAY’S PLAN · 8 H · 4 STOPS</div>
         <div class="wl-tl">${st.map(([n,c,f])=>`<i style="flex:${f};background:${c}">${n}</i>`).join('<u></u>')}</div>
-        <div class="wl-ax"><span>10:00</span><span>13:30</span><span>17:00</span></div>
+        <div class="wl-ax"><span>10:00</span><span>14:00</span><span>18:00</span></div>
       </div>
       <div class="wl-feat">
         <div>${ic('plan')}<b>Planned to the rules</b><small>Max stints, minimum stops, fuel range and jugs</small></div>
@@ -2535,7 +2535,7 @@ function newRaceSheet(base){
     $('rPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const id=b.dataset.m; sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id]; draw(); }); };
   openSheet(base?'Same team, new day':'New race',fld('Race name',`<input id="rName" type="text" value="${esc(nm)}">`)+fld('Series',`<select id="rSeries">${seriesOpts(series)}</select>`)+`<div id="rGlance" style="margin-top:8px">${glanceHTML((SERIES[series]||{}).glance)}</div>`+fld('Track',`<select id="rTrack">${trackOpts(R0.track||'none')}</select>`)+
     fld('Date',`<input id="rDate" type="date" value="${base&&R0.date?addDaysISO(R0.date,1):todayISO()}">`)+
-    `<div id="rSched" style="display:${sched0?'block':'none'}">`+fld('Start',`<input id="rStart" type="time" value="${R0.start||'10:00'}">`)+fld('End',`<input id="rEnd" type="time" value="${R0.end||'17:00'}">`)+`</div><div id="rLenBox" style="display:${sched0?'none':'block'}">`+fld('Length (min)',`<input id="rLen" type="number" inputmode="numeric" step="5" value="${R0.len||120}">`)+`</div>`+
+    `<div id="rSched" style="display:${sched0?'block':'none'}">`+fld('Start',`<input id="rStart" type="time" value="${R0.start||'10:00'}">`)+fld('End',`<input id="rEnd" type="time" value="${R0.end||'18:00'}">`)+`</div><div id="rLenBox" style="display:${sched0?'none':'block'}">`+fld('Length (min)',`<input id="rLen" type="number" inputmode="numeric" step="5" value="${R0.len||120}">`)+`</div>`+
     fld('Car',`<select id="rCar">${DB.team.cars.map(c=>`<option value="${c.id}" ${base&&base.carId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`)+
     `<div class="sub" style="margin:14px 0 8px">Who's driving? Tap in rotation order.</div><div class="pick" id="rPick"></div>`+
     `<div class="row" style="gap:8px;margin-top:10px"><input id="rAddName" type="text" maxlength="40" placeholder="Add a driver: name" style="flex:1;min-width:0;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel2);color:var(--text);font:inherit"><button class="btn" id="rAddBtn" style="min-height:44px;font-weight:800">+ Add</button></div>`,
@@ -3145,9 +3145,9 @@ function simSetup(){
   const DEMO=['Paul','Luc','Marco','Sam'], demo=!people.length;
   const pool=demo?DEMO.map((n,i)=>({id:'demo'+i,name:n,color:COLORS[i]})):people.map(m=>({id:m.id,name:m.name,color:m.color}));
   const fromRace=cur?cur.drivers.map(d=>d.mid).filter(id=>pool.some(p=>p.id===id)):[];
-  const st={sel:fromRace.length?fromRace:pool.map(p=>p.id),series:cur?cur.series:(T&&T.series)||'luckydog',hours:cur?Math.round(lenOfRace(cur)/30)/2:7,
+  const st={sel:fromRace.length?fromRace:pool.map(p=>p.id),series:cur?cur.series:(T&&T.series)||'luckydog',hours:cur?Math.round(lenOfRace(cur)/30)/2:8,
     track:cur&&TRACKS[cur.rules.track]&&!['none','custom'].includes(cur.rules.track)?cur.rules.track:'glen',wx:'random',speed:60,auto:true};
-  if(!(st.hours>0)) st.hours=7;
+  if(!(st.hours>0)) st.hours=8;
   const HOURS=[1,2,3,4,6,7,8,12,24], chips=(id,list,cur_,fmtv)=>`<div class="chips" id="${id}" style="margin-bottom:0">${list.map(v=>`<button class="chipbtn ${v===cur_?'sel':''}" style="flex:0 0 auto" data-v="${v}">${fmtv(v)}</button>`).join('')}</div>`;
   const lockedWelcome=!DB; SHEET_LOCK=lockedWelcome;
   openSheet('Simulate a race',

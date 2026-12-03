@@ -33,6 +33,6 @@ __run(() => {
   expect(!P.W.some(w => w[0] === 'bad'), 'plan stays legal: ' + P.W.filter(w => w[0]==='bad').map(w => w[1]).join(' | '));
   expect(cur.fuelEnd >= S.car.reserve * P.burn - 0.01, 'current stint re-planned to fuel actually in the tank');
   adv(400);
-  expect(txt('statusPill') === 'FINISHED' && txt('raceClock') === '7:00:00', 'finishes at scheduled 17:00');
+  expect(txt('statusPill') === 'FINISHED' && txt('raceClock') === '8:00:00', 'finishes at scheduled 18:00');
   log('log: ' + S.events.map(e => e.type).join(','));
 });
