@@ -233,6 +233,16 @@ Each use case below is walked through in a test by tapping only what's on screen
 **Expected:** the lists update straight away. A removed person comes off upcoming races, while finished races and team money keep their name. Car numbers stay correct in the new unit.
 **Test:** `tests/e2e/scenarios/wt-c-people-cars.js`
 
+### C1b. Add a track PitDog doesn't list
+**Who / goal:** a team racing at a local circuit that isn't in the list.
+1. Tap **Team**. On the Your tracks card, tap **+ Add** (or in **Plan → Race → Track**, pick **+ Add your own track…**).
+2. Type the **Name** and the **Lap length** (pick km or miles).
+3. For the weather: type the nearest town and tap **Find**, then tap the right place; or at the track tap **Use my location**; or type the latitude and longitude. The location is optional.
+4. Tap **Save**. The track is at the top of every track list (Plan, Race now, new race) for the whole team; from Plan it's picked for the race straight away.
+
+**Expected:** races there count distance (season, car service) from the lap length and get the forecast and radar from the location. A track used by a race can't be removed; crew see tracks read-only.
+**Test:** `tests/e2e/scenarios/tracks-own.js`; syncing in `wt-c-sync-team.js`
+
 ### C2. Do the books after a race weekend
 **Who / goal:** the team member who keeps the books records what everyone paid and squares the team up.
 1. Run the race. To finish early: **Menu (☰) → End the race now**. Seat time is now known.

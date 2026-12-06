@@ -121,13 +121,17 @@ setTimeout(async () => {
       become('A'); ui('Team', '.tabbar'); ui('Service log and what’s due'); ui('Add a starter list'); await pushAll();
       const t = SRV.teams[0]; if (!((t.doc.cars || [])[0] || {}).svc || t.doc.cars[0].svc.length !== SVC_STARTER.length) throw new Error('plan not in the team doc');
     });
+    await astep('owner: Team → Your tracks → + Add: Grand Bend, 2.5 mi a lap', async () => {
+      ui('‹ Team'); ui('#addTrack'); fill('Name', 'Grand Bend'); fill('Lap length', '2.5'); ui('Save', '#sheetF'); await pushAll();
+      if (!((SRV.teams[0].doc.tracks || [])[0] || {}).name) throw new Error('track not in the team doc');
+    });
     await astep('crew (now pit wall) adds an expense from the Team tab', async () => {
       become('B'); await pull(false); ui('Team', '.tabbar'); ui('#addExpense');
       fill('#xAmt', '45'); fill('#xCat', 'food'); fill('#xNote', 'pizza'); ui('Save', '#sheetF'); await pushAll();
       if (!SRV.ledger.some(r => r.kind === 'exp' && r.payload.note === 'pizza')) throw new Error('expense not on the server');
     });
     await astep('crew sees the plan and logs the oil change from Car service', async () => {
-      ui('Team', '.tabbar'); ui('Service log and what’s due'); const it = DB.team.cars[0].svc.find(i => /oil/i.test(i.name)); if (!it) throw new Error('no plan on the crew phone');
+      ui('Team', '.tabbar'); ui('Service log and what’s due'); const it = DB.team.cars[0].svc.find(i => /oil/i.test(i.name)); if (!it) throw new Error('no plan on the crew phone'); if (!(DB.team.tracks || []).some(x => x.name === 'Grand Bend') || !seen) throw new Error('no track on the crew phone'); if (!trackOptsHTML('none').includes('Grand Bend')) throw new Error('track not in the lists');
       ui(`[data-sdone="${it.id}"]`); fill('#sWhere', 'Paddock'); ui('Save', '#sheetF'); await pushAll();
       if (!SRV.ledger.some(r => r.kind === 'svc' && r.payload.item === it.id && r.payload.where === 'Paddock')) throw new Error('service entry not on the server');
       ui('‹ Team');
