@@ -113,9 +113,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   @media (min-width:1000px){
     body:not(.land) main{max-width:min(1360px,100%)}
     /* a grid, not CSS columns: card tops line up in rows in every browser (Safari offsets column tops) */
-    #homeBody,#moneyBody,#recordsBody,#debriefBody,#seasonBody,#tab-team,#tab-plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:stretch}
+    #homeBody,#moneyBody,#svcBody,#recordsBody,#debriefBody,#seasonBody,#tab-team,#tab-plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:stretch}
     #tab-team:not(.on),#tab-plan:not(.on){display:none}
-    #homeBody>*,#moneyBody>*,#recordsBody>*,#debriefBody>*,#seasonBody>*,#tab-team>*,#tab-plan>*{margin:0;min-width:0}
+    #homeBody>*,#moneyBody>*,#svcBody>*,#recordsBody>*,#debriefBody>*,#seasonBody>*,#tab-team>*,#tab-plan>*{margin:0;min-width:0}
     #homeBody>.racenow,#tab-plan>#planCtx,#seasonBody>.ssec,#tab-plan>#kpis,#tab-plan>#warnings,#tab-plan>.card:has(#timeline),#tab-plan>.card:has(#plan),#recordsBody>.wide,#debriefBody>.wide{grid-column:1/-1}
     #homeBody>.racenow{width:100%;max-width:720px;justify-self:center}
     #tab-plan>#warnings:empty{display:none}
@@ -524,6 +524,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .mini{background:var(--btn);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;cursor:pointer}
   .lrow{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
   .lrow:last-child{border-bottom:0}
+  .svcw{display:flex;align-items:center;gap:8px;width:100%;text-align:left;color:var(--text);font:inherit;font-size:14px;cursor:pointer;min-height:48px;margin:4px 0 12px}.svcw .chev{margin-left:auto}
   .lrow .dot{width:12px;height:12px;margin:0;flex:none}
   .lmain{flex:1;min-width:0}.lmain b{display:block;font-size:16px}.lmain small{color:var(--muted);font-size:12px}
   .chev{color:var(--muted);font-size:20px}
@@ -845,6 +846,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <section class="tab" id="tab-records"><div class="backbar"><button class="btn" data-back="home">‹ Home</button><b>Team records</b></div><div id="recordsBody"></div></section>
 <section class="tab" id="tab-season"><div class="backbar"><b>Season</b><button class="btn pri2" id="seasonAdd" style="margin-left:auto;min-height:44px">+ New race</button></div><div id="seasonBody"></div></section>
 <section class="tab" id="tab-money"><div class="backbar"><button class="btn" data-back="team">‹ Team</button><b>Team money</b></div><div id="moneyBody"></div></section>
+<section class="tab" id="tab-service"><div class="backbar"><button class="btn" data-back="team">‹ Team</button><b>Car service</b></div><div id="svcBody"></div></section>
 <section class="tab" id="tab-debrief"><div class="backbar"><button class="btn" data-back="home">‹ Home</button><b>Debrief</b></div><div id="debriefBody"></div></section>
 <!-- ================= RACE ================= -->
 <section class="tab on" id="tab-race">
@@ -926,6 +928,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <h2><span>Team money</span><button class="mini" id="addExpense">+ Expense</button></h2>
     <div id="moneySum"></div>
     <button class="btn full" id="openMoney">Expenses, balances and settle up</button>
+  </div>
+  <div class="card" id="svcCard" data-help="service">
+    <h2><span>Car service</span><button class="mini" id="svcAddLog">+ Log work</button></h2>
+    <div id="svcSum"></div>
+    <button class="btn full" id="openSvc">Service log and what’s due</button>
   </div>
   <div class="card" data-help="presets">
     <h2><span>Race presets</span><button class="mini" id="presetAdd">+ Save current race</button></h2>
@@ -1990,9 +1997,9 @@ function fixStopSheet(){
 }
 const lv0=()=>live();
 document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-act="fix"]'); if(b){ ev.stopPropagation(); fixStopSheet(); return; } const rd=ev.target.closest('[data-radar]'); if(rd){ ev.stopPropagation(); if(rd.closest('#homeBody')){ const nr=nextRace(); if(nr&&nr.id!==DB.activeRaceId){ dbSave(); DB.activeRaceId=nr.id; reloadActive(); } } radarSheet(); } });
-const TAB_PARENT={lab:'plan',log:'race',debrief:'season',records:'home',money:'team'};
+const TAB_PARENT={lab:'plan',log:'race',debrief:'season',records:'home',money:'team',service:'team'};
 function show(tab){ const par=TAB_PARENT[tab]||tab; document.body.dataset.tab=tab; document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+tab)); document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===par)); $('actionBar').style.display=tab==='race'?'block':'none'; window.scrollTo(0,0); }
-function go(tab){ show(tab); if(tab==='race'&&DB) update(); if(tab==='records') renderRecords(); if(tab==='lab') renderLab(); if(tab==='home') renderHome(); if(tab==='log') renderLog(); if(tab==='team') renderTeamTab(); if(tab==='money') renderMoney(); if(tab==='season') renderSeason(); if(tab==='plan') renderPlanCtx(true); }
+function go(tab){ show(tab); if(tab==='race'&&DB) update(); if(tab==='records') renderRecords(); if(tab==='lab') renderLab(); if(tab==='home') renderHome(); if(tab==='log') renderLog(); if(tab==='team') renderTeamTab(); if(tab==='money') renderMoney(); if(tab==='service') renderService(); if(tab==='season') renderSeason(); if(tab==='plan') renderPlanCtx(true); }
 document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{ buzz(8); go(b.dataset.tab); });
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.back));
 // the plan as text for the team chat: stints in order with each stop's fuel, then each driver's times
@@ -2266,7 +2273,7 @@ function normalizeDB(db){
   T.presetDel=(Array.isArray(T.presetDel)?T.presetDel:[]).filter(x=>typeof x==='string').slice(-200);
   T.cars=T.cars.filter(c=>c&&typeof c==='object'); if(!T.cars.length) return null;
   T.cars.forEach(c=>{ const meas={}; Object.entries(c.measured&&typeof c.measured==='object'?c.measured:{}).forEach(([k,v])=>{ if(own(TRACKS,k)&&isFinite(+v)&&+v>0) meas[k]=+v; });
-    Object.assign(c,cleanCar(c),{id:safeId(c.id),name:str(c.name,40)||'Car',measured:meas}); });
+    Object.assign(c,cleanCar(c),{id:safeId(c.id),name:str(c.name,40)||'Car',measured:meas}); const sv=cleanSvcPlan(c.svc); if(sv.length) c.svc=sv; else delete c.svc; });
   db.races=db.races.filter(r=>r&&typeof r==='object'); db.races.forEach(r=>{ r.id=safeId(r.id); r.series=safeSeries(r.series); r.rules=cleanRules(r.rules); r.events=cleanEvents(r.events);
     r.drivers=(Array.isArray(r.drivers)?r.drivers:[]).filter(d=>d&&typeof d==='object'&&typeof d.mid==='string').map(d=>({mid:d.mid,max:nonneg(d.max,120)}));
     if(!['planned','live','done'].includes(r.status)) r.status='planned'; r.copy=r.copy===true; r.abandoned=r.abandoned===true; r.anchor=r.anchor===true;
@@ -2308,7 +2315,7 @@ function hydrate(){
 function syncSToDB(){
   const r=activeRace(); if(!r||!S) return;
   r.series=S.series; r.rules=S.race; r.events=S.events; r.drivers=S.drivers.map(d=>({mid:d.mid,max:d.max})); if(S.manual) r.manual=S.manual; else delete r.manual;
-  const car=carById(r.carId); if(car&&car!==S.car) Object.assign(car,S.car);
+  const car=carById(r.carId); if(car&&car!==S.car){ const {svc,...rest}=S.car; Object.assign(car,rest); }   // the service plan isn't race state: never copy it back
   if(r.status!=='done') r.status=S.events.some(e=>e.type==='green')?'live':'planned';
 }
 function dbSave(){ if(!DB) return; syncSToDB(); if(!SIM.on) store.set('pitdog_db',JSON.stringify(DB)); }
@@ -2470,6 +2477,7 @@ function raceStatus(r){ if(SIM.on&&r.sim) return ['SIM','live']; if(r.status==='
 function renderTeamTab(){
   renderSyncCard(); renderSyncPill(); renderBackup();
   if($('moneySum')){ $('moneySum').innerHTML=DB?moneySummaryHTML():''; $('addExpense').onclick=()=>{ if(DB) expenseSheet(null); }; $('openMoney').onclick=()=>{ if(DB) go('money'); }; $('addExpense').disabled=$('openMoney').disabled=!DB||SIM.on; }
+  if($('svcSum')){ $('svcSum').innerHTML=DB?svcSummaryHTML():''; $('svcSum').querySelectorAll('[data-svcar]').forEach(r=>r.onclick=()=>openService(r.dataset.svcar)); $('svcAddLog').onclick=()=>{ const c=DB&&svcCar(); if(c) svcLogSheet(c.id,null); }; $('openSvc').onclick=()=>{ if(DB) openService(); }; $('svcAddLog').disabled=$('openSvc').disabled=!DB||SIM.on; }
   if(!DB){ $('teamTitle').textContent='No team yet'; $('teamSub').textContent=''; ['memberList','carList'].forEach(i=>$(i).innerHTML=''); return; }
   const T=DB.team, seat=seatByMember(), done=DB.races.filter(r=>r.status==='done');
   $('teamTitle').textContent=T.name;
@@ -2852,6 +2860,7 @@ function renderHome(){
       ${f?`<div class="fcast">${ic(f.rain>=50?'rain':'sun')}<b>${Math.round(f.hi)}° / ${Math.round(f.lo)}°${f.imp?'F':'C'}</b><span>${WMO[f.code]||''} · rain ${f.rain??'–'}% · wind ${Math.round(f.wind)} ${f.imp?'mph':'km/h'}</span>${today&&radarOn()?`<button class="rdbtn" data-radar="1" style="margin-left:auto">${ic('radar')} Radar</button>`:''}</div>`:''}
       <div class="pick" style="margin:6px 0 12px">${nr.drivers.map((d,i)=>{ const m=member(d.mid); return m?`<span class="hdrv" style="--c:${safeColor(m.color,i)}">${i+1}. ${esc(m.name)}</span>`:''; }).join('')}</div>
       ${glanceHTML(ser.glance)}
+      ${(sv=>sv.length?`<button class="w w-warn svcw" id="hSvc">${ic('wrench')}<span><b>Before this race:</b> ${esc(sv.slice(0,4).map(x=>x.it.name).join(', '))}${sv.length>4?'…':''}</span><span class="chev">›</span></button>`:'')(car?svcAll(car,nr).filter(x=>x.st==='due'||x.st==='next'):[])}
       <div class="row" style="gap:8px"><button class="btn full" id="hOpen" style="margin:0;font-weight:800;flex:2">${today?ic('race')+' Open the race screen':ic('plan')+' Plan this race'}</button><button class="btn" id="hNew3" style="margin:0;flex:1">Plan a race</button></div></div>`;
     h+=`<div class="card" data-help="home_prep"><h2><span>Prep checklist</span><span>${pr.err?'':`${Object.values(nr.prep).filter(Boolean).length}/${pr.items.length}`}</span></h2>${pr.err?`<div class="w w-bad">${esc(pr.err)}</div><button class="btn" id="hFix" data-drv="${/driver/i.test(pr.err)?1:''}">${/driver/i.test(pr.err)?'Add drivers':'Fix it in Plan'}</button>`:pr.items.map(([k,t])=>`<label class="chk"><input type="checkbox" data-prep="${k}" ${nr.prep[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
     h+=devCardHTML();
@@ -2873,6 +2882,7 @@ function renderHome(){
   const on=(id,fn)=>{ const e=$(id); if(e) e.onclick=fn; };
   on('hSeason',()=>go('season'));
   on('hQuote',()=>{ QI=((QI==null?QDAY():QI)+1)%QUOTES.length; const q=QUOTES[QI], b=$('hQuote'); b.innerHTML=`<span>“${esc(q[0])}”</span><small>${esc(q[1])} · tap for another</small>`; });
+  on('hSvc',()=>openService(nr.carId));
   on('hOpen',()=>{ if(nr.id!==DB.activeRaceId){ dbSave(); DB.activeRaceId=nr.id; reloadActive(); } show(nr.rules.date===todayISO()?'race':'plan'); });
   on('hFix',()=>{ const drv=!!$('hFix').dataset.drv; go('plan'); setTimeout(()=>{ const c=$(drv?'pcDrivers':'warnings'); if(c) c.scrollIntoView({block:'start'}); const i=$('pAddName'); if(drv&&i) i.focus(); },60); });
   on('hNow',()=>{ if(liveR||ready){ show('race'); update(); } else raceNow(); }); on('hNew',()=>newRaceSheet(null)); on('hNew2',()=>newRaceSheet(null)); on('hNew3',()=>newRaceSheet(null)); on('hSim',()=>simSetup()); on('hLab',()=>{ show('lab'); renderLab(); });
@@ -3129,10 +3139,11 @@ function renderDebrief(){
     <div class="hint">* The saving from a yellow stop is an estimate (${Math.round(YELLOW_STOP_SAVING*100)}% of your pit-lane loss).</div></div>
   ${d.rules.length?`<div class="card"><h2>Rule checks</h2>${d.rules.map(([k,m])=>`<div class="w w-${k}">${m}</div>`).join('')}</div>`:''}
   <div class="card" data-help="debrief_notes"><h2>Notes</h2><textarea id="dbNotes" rows="4" placeholder="What went well, what to change next time…" style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit">${esc(r.notes||'')}</textarea></div>
+  ${!SIM.on&&!r.sim&&carById(r.carId)?(fx=>`<div class="card" id="dbCar" data-help="service_log"><h2><span>${ic('wrench')} The car</span></h2><div class="sub" style="margin:0 0 10px">${fx?`${fx} Fix stop${fx===1?'':'s'} in this race. Log what was fixed while it’s fresh.`:'Anything break or wear out? Log it while it’s fresh. This race already counts towards the service plan.'}</div><button class="btn full" id="dbSvc" style="font-weight:800">Log work on ${esc(carById(r.carId).name)}</button></div>`)(d.stops.filter(s=>s.kind==='mech').length):''}
   <div class="card"><div class="row" style="flex-wrap:wrap"><button class="btn" id="dbCopy">Copy summary</button>${SIM.on?'<button class="btn pri2" id="dbEndSim">End simulation</button>':'<button class="btn pri2" id="dbNext">Race now</button>'}<button class="btn" id="dbHome">${ic('race')} Home</button></div>${SIM.on?'':`<div class="hint" id="dbSupport" style="margin-top:12px">PitDog is free. If it helped today, <a href="${KOFI}" target="_blank" rel="noopener">buy the crew a coffee</a>.</div>`}</div>`;
   drawCharts();
   $('dbNotes').oninput=()=>{ r.notes=$('dbNotes').value.slice(0,4000); if(!SIM.on) dbSave(); };
-  if($('dbNext')) $('dbNext').onclick=()=>raceNow(); if($('dbEndSim')) $('dbEndSim').onclick=()=>endSim(); $('dbHome').onclick=()=>{ show('home'); renderHome(); };
+  if($('dbNext')) $('dbNext').onclick=()=>raceNow(); if($('dbEndSim')) $('dbEndSim').onclick=()=>endSim(); $('dbHome').onclick=()=>{ show('home'); renderHome(); }; if($('dbSvc')) $('dbSvc').onclick=()=>svcLogSheet(r.carId,null,{race:r.id,date:r.rules.date||todayISO()});
   $('dbCopy').onclick=()=>{ const t=[`PitDog debrief: ${r.rules.name||'Race'} (${d.seriesLabel})`,`~${d.laps} laps · ${d.stops.length} stops · ${fmt(d.pitTime)} in the pits · ${d.overMin>0.5?sec(d.overMin)+' over minimums':'no time over minimums'}`,...lessons.map(l=>'• '+l[1].replace(/<[^>]+>/g,'')),...d.drivers.map(o=>`${d.names[o.i]}: ${fmt(o.seat)} in ${o.stints} stint${o.stints===1?'':'s'}`),r.notes?'Notes: '+r.notes:''].filter(Boolean).join('\n');
     try{ navigator.clipboard.writeText(t).then(()=>{ $('dbCopy').textContent='Copied ✓'; },()=>prompt('Copy:',t)); }catch(e){ prompt('Copy:',t); } };
 }
@@ -3474,6 +3485,9 @@ const HELP={
   an_sim:{t:'Simulator truth',read:'How the app did against the simulated car it couldn’t see: ran dry or not, measured burn vs the true burn, the worst gap between the app’s fuel estimate and the real tank, and the rain.',means:'The simulated crew only follows the app, so this grades the app.',can:'Run more seeds or conditions in the Strategy Lab.',cant:'Only for simulated races.'},
   plan_ctx:{t:'Which plan this is',read:'The race you’re planning: its name, series, track, date and car. Each race has its own plan.',means:'PitDog works out the stints, stops and fuel from the drivers, race rules and car further down. Every change saves straight away and reaches the team; there’s no apply or save button. On race day the race screen follows this plan.',can:'‹ Season goes back to every race, to plan another one. Share shows a QR code so another phone or iPad opens this race. The numbered steps jump to each section.',cant:'One plan per race (copy a race with “Same team, new day”).'},
   money:{t:'Team money',read:'Who paid what for the team: parts, fuel, tyres, repairs, entry fees, accommodation, travel. Each expense is for the team, a race or a car.',means:'PitDog works out each person’s share and the fewest payments that square everyone up. Shared with the whole team when it’s online; works with no signal.',can:'Anyone on the team can add an expense. Edit or delete your own (the owner and pit wall can fix anyone’s).',cant:'It doesn’t move money: record payments when people actually pay each other.'},
+  service:{t:'Car service',read:'Each car’s service plan (jobs to do every so many races, km/mi, hours in the car or months, or by an expiry date) and the log of work done.',means:'PitDog counts the races, distance (laps × track length) and time in the car from your finished races, plus any track sessions you add. It warns on Home before the race that would take a job past its interval.',can:'Anyone on the team logs work and sessions. The owner and pit wall set up the plan. A cost goes to Team money for that car.',cant:'Distance needs a track with a map: other tracks count races and hours only.'},
+  service_due:{t:'What’s due',read:'Red = due now; amber = due before the next race (or soon); green = fine; grey = not logged yet.',means:'Each job counts from the last time it was logged. Whichever interval runs out first makes it due.',can:'Tap Done when the job is done (set the date to log an earlier one). Tap a job to change its intervals or see when it was done.',cant:'A job never logged has no counter yet: log the last time it was done.'},
+  service_log:{t:'Service log',read:'Work done on the car and track sessions, newest first, with the races in between.',means:'Shared with the team and works with no signal, like Team money.',can:'Tap an entry to edit or delete it (your own; the owner and pit wall can fix anyone’s).',cant:'—'},
   money_bal:{t:'Balances',read:'Paid = what someone spent for the team; share = their part of the costs. A + means the team owes them; a − means they owe.',means:'“Settle up” lists the fewest payments that make everyone square.',can:'Tap Paid when a settle-up payment happens: it’s recorded and both balances move.',cant:'Balances cover everything logged, whatever the Show filter says.'},
   money_totals:{t:'Spending',read:'The total and the split by category for what you’ve chosen to show: the whole season, team costs, one race or one car.',means:'A car includes its own costs plus the costs of races it ran.',can:'Pick a race to see each person’s share of that weekend.',cant:'Amounts are in one currency (set the symbol in “How costs are split”).'},
   money_rule:{t:'How costs are split',read:'Equally, by seat time (minutes in the car), or fixed shares (e.g. the car owner 50%, two renters 25% each).',means:'Most specific wins: an expense’s own choice, then the race’s rule, then the team rule, then equally.',can:'Set a team default, give one race its own rule (e.g. split this weekend by seat time), or choose per expense.',cant:'Seat time counts once the race is finished; until then those costs split equally.'},
@@ -3826,7 +3840,7 @@ function applyRemoteRace(row){ if(!teamOnline()||SIM.on||!row) return; let r=DB.
   r.settingsHash=hashOf(settingsKey(r)); const n=normalizeDB(DB); if(n) DB=n; if(r.id===DB.activeRaceId){ hydrate(); bind(); } store.set('pitdog_db',JSON.stringify(DB)); update(); }
 function applyRemoteTeam(row){ if(!teamOnline()||SIM.on||!row) return; if(canPlan()&&hashOf(teamDoc())!==DB.team.docHash){ mergePresets(row.doc||{}); return; } const d=row.doc||{};
   DB.team.name=row.name; if(d.members){ Object.assign(DB.team,{series:d.series||DB.team.series,members:d.members,cars:d.cars&&d.cars.length?d.cars:DB.team.cars,presets:Array.isArray(d.presets)?d.presets:(DB.team.presets||[]),presetDel:Array.isArray(d.presetDel)?d.presetDel:(DB.team.presetDel||[])}); }
-  DB.team.docHash=hashOf(teamDoc()); const n=normalizeDB(DB); if(n) DB=n; hydrate(); bind(); store.set('pitdog_db',JSON.stringify(DB)); update(); }
+  DB.team.docHash=hashOf(teamDoc()); const n=normalizeDB(DB); if(n) DB=n; hydrate(); bind(); store.set('pitdog_db',JSON.stringify(DB)); update(); if($('tab-service').classList.contains('on')) renderService(); }
 function startSync(){ const sb=sbClient(); if(!sb||!SYNC.user||!teamOnline()) return; stopSync(); setSync('syncing'); watchAuth();
   measureSkew().then(()=>pull(false)).then(pushAll);
   try{ SYNC.ch=sb.channel('team-'+DB.team.sid)
@@ -3982,7 +3996,7 @@ const CATS={parts:'Parts',fuel:'Fuel',tyres:'Tyres',repairs:'Repairs',entry:'Ent
 const SPLITS={equal:'Equally',seat:'By seat time',shares:'Fixed shares'};
 const isMid=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(v);
 function cleanShares(o){ const out={}; if(o&&typeof o==='object') Object.entries(o).slice(0,40).forEach(([k,v])=>{ const x=+v; if(isMid(k)&&isFinite(x)&&x>0) out[k]=Math.min(1e6,x); }); return out; }
-function cleanMoneyItem(x){ if(!x||typeof x!=='object'||!isMid(x.id)||!['exp','pay','rule'].includes(x.k)) return null;
+function cleanMoneyItem(x){ if(!x||typeof x!=='object'||!isMid(x.id)||!['exp','pay','rule','svc'].includes(x.k)) return null;
   const o={id:x.id,k:x.k,t:isFinite(+x.t)?+x.t:0}; if(isMid(x.u)) o.u=x.u;
   const amt=Math.round(+x.amt), date=/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date:'';
   if(x.k==='exp'){ if(!(amt>0&&amt<1e10)||!isMid(x.by)) return null;
@@ -3990,6 +4004,9 @@ function cleanMoneyItem(x){ if(!x||typeof x!=='object'||!isMid(x.id)||!['exp','p
     const sp=x.split&&typeof x.split==='object'?x.split:{}; const who=Array.isArray(sp.who)?sp.who.filter(isMid).slice(0,40):[];
     o.split={m:['auto','equal','seat','shares'].includes(sp.m)?sp.m:'auto',who:who.length?who:null,sh:cleanShares(sp.sh)}; }
   else if(x.k==='pay'){ if(!(amt>0&&amt<1e10)||!isMid(x.from)||!isMid(x.to)||x.from===x.to) return null; Object.assign(o,{date,amt,from:x.from,to:x.to,note:str(x.note,200)}); }
+  else if(x.k==='svc'){ if(!isMid(x.car)) return null; const kind=x.kind==='sess'?'sess':'work'; Object.assign(o,{kind,date,car:x.car,note:str(x.note,200)});   // car service: work done, or a track session
+    if(kind==='work'){ const what=str(x.what,60); if(!what) return null; Object.assign(o,{what,item:isMid(x.item)?x.item:null,where:str(x.where,60),by:isMid(x.by)?x.by:null,race:isMid(x.race)?x.race:null,exp:isMid(x.exp)?x.exp:null}); if(/^\d{4}-\d{2}-\d{2}$/.test(x.next)) o.next=x.next; }
+    else { const km=Math.min(1e5,nonneg(x.km,0)), hrs=Math.min(1e4,nonneg(x.hrs,0)); if(!(km>0||hrs>0)) return null; Object.assign(o,{km,hrs}); } }
   else { if(!(x.scope==='team'||isMid(x.scope))||!(own(SPLITS,String(x.m))||(x.m==='inherit'&&x.scope!=='team'))) return null;
     Object.assign(o,{scope:x.scope,m:x.m,sh:cleanShares(x.sh)}); if(x.cur!==undefined&&str(x.cur,4)) o.cur=str(x.cur,4); }
   return o; }
@@ -4063,7 +4080,7 @@ async function pushLedger(sb){ const L=ensureLedger(); if(!L||!L.outbox.length) 
           toast2('The team didn’t accept a money change: '+(e1.message||'not allowed')); } }
       else throw error; } }
   finally{ sending.forEach(o=>SYNC.inflight.delete(o.id)); L.outbox=L.outbox.filter(o=>!done.has(o.id)); } }
-function applyRemoteLedger(row){ if(!teamOnline()||SIM.on||!row) return; if(mergeLedger([row])){ store.set('pitdog_db',JSON.stringify(DB)); if($('tab-money').classList.contains('on')) renderMoney(); if($('tab-team').classList.contains('on')) renderTeamTab(); } }
+function applyRemoteLedger(row){ if(!teamOnline()||SIM.on||!row) return; if(mergeLedger([row])){ store.set('pitdog_db',JSON.stringify(DB)); if($('tab-money').classList.contains('on')) renderMoney(); if($('tab-team').classList.contains('on')) renderTeamTab(); if($('tab-service').classList.contains('on')) renderService(); } }
 // ---- screens
 let MONEY_F='all';
 function moneyScope(f){ const ex=moneyItems().filter(i=>i.k==='exp'); if(f==='all') return ex; if(f==='team') return ex.filter(e=>!e.race&&!e.car);
@@ -4164,6 +4181,144 @@ function paySheet(id,sug){ if(!DB) return; const p=id?moneyItems().find(x=>x.id=
       const x={k:'pay',from:val('yFrom'),to:val('yTo'),amt:Math.round((parseFloat(val('yAmt'))||0)*100),date:val('yDate'),note:val('yNote')};
       if(x.from===x.to){ alert('Pick two different people.'); return; } if(!(x.amt>0)){ alert('Enter the amount.'); return; }
       if(p) moneyVoid(p.id); moneyAdd(x); closeSheet(); renderMoney(); toast2('Payment recorded'); }}]); }
+/* ================= CAR SERVICE ================= */
+// Each car has a service plan (car.svc, in the team doc: the owner and pit wall edit it) of things to do every so many races,
+// km/mi or hours in the car, every so many months, or by a date (an expiry). The log of work done and of extra track sessions
+// rides the team-money ledger as kind 'svc' (append-only, works offline, anyone on the team adds). A car's counters come
+// from its finished races (laps × track length, time in the car) plus those sessions, so nobody types in a mileage.
+const KM_MI=1.609344;
+const svcImp=car=>!!car&&car.unit==='gal';
+const distU=car=>svcImp(car)?'mi':'km';
+const toDist=(km,car)=>svcImp(car)?km/KM_MI:km;
+const fromDist=(v,car)=>svcImp(car)?v*KM_MI:v;
+const fmtDist=(km,car)=>Math.round(toDist(km,car)).toLocaleString()+' '+distU(car);
+const noonTs=d=>new Date(d+'T12:00').getTime();
+const addDays=(d,n)=>isoOf(new Date(noonTs(d)+n*864e5));
+const addMonths=(d,m)=>{ const x=new Date(d+'T12:00'), day=x.getDate(); x.setDate(1); x.setMonth(x.getMonth()+Math.round(m)); x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate())); return isoOf(x); };
+const SVC_STARTER=[['Engine oil and filter',{races:1}],['Brake pads: check wear',{races:1}],['Nut and bolt check',{races:1}],['Brake fluid bleed',{races:2}],['Fire extinguisher service',{mo:12}],['Harness (belts) expiry',{}]];
+const SVC_ORD={due:0,next:1,soon:2,new:3,ok:4};
+const SVC_COL={due:'var(--red)',next:'var(--amber)',soon:'var(--amber)',new:'var(--muted)',ok:'var(--green)'};
+function cleanSvcPlan(a){ return (Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').slice(0,60).map(x=>{ const o={id:isMid(x.id)?x.id:uid(),name:str(x.name,60)||'Service item'};
+  ['races','km','hrs','mo'].forEach(k=>{ const v=+x[k]; if(x[k]!=null&&x[k]!==''&&isFinite(v)&&v>0) o[k]=Math.min(k==='km'?1e5:1e4,v); }); if(/^\d{4}-\d{2}-\d{2}$/.test(x.due)) o.due=x.due; return o; }); }
+const svcEntries=carId=>moneyItems().filter(i=>i.k==='svc'&&i.car===carId);
+// when it happened: an entry dated the day it was typed in sorts at that moment (so oil changed after a race counts as after it)
+const svcTs=e=>e.date&&e.date!==isoOf(new Date(e.t))?noonTs(e.date):e.t;
+function raceUse(r){ const sm=r.summary||{}, mins=Object.values(sm.seat||{}).reduce((a,v)=>a+(+v||0),0), tm=TRACKMAP[r.rules.track];
+  const start=typeof r.date==='number'?r.date:r.rules.date?noonTs(r.rules.date):(r.created||0);
+  return {ts:start+mins*60000,races:1,km:tm?(sm.laps||0)*tm.km:0,hrs:mins/60,r}; }
+function carUse(carId){ return DB.races.filter(r=>!r.sim&&!r.abandoned&&r.status==='done'&&r.carId===carId&&r.summary).map(raceUse)
+  .concat(svcEntries(carId).filter(e=>e.kind==='sess').map(e=>({ts:svcTs(e),races:0,km:e.km||0,hrs:e.hrs||0,e}))).sort((a,b)=>a.ts-b.ts); }
+function nextRaceFor(carId){ const t=todayISO(); return DB.races.filter(r=>!r.sim&&!r.abandoned&&r.status!=='done'&&r.carId===carId&&(r.status==='live'||!r.rules.date||r.rules.date>=t))
+  .sort((a,b)=>((a.rules.date||'9999')<(b.rules.date||'9999')?-1:1))[0]||null; }
+function raceEst(r,car){ const mins=lenOfRace(r), lap=lapMin(car.lap), tm=TRACKMAP[r.rules.track]; return {races:1,hrs:mins/60,km:tm&&lap>0?mins/lap*tm.km:0}; }
+// where one plan item stands: due (now), next (do it before the next race), soon, ok, or new (never logged)
+function svcStatus(car,it,use,nx){ use=use||carUse(car.id); if(nx===undefined) nx=nextRaceFor(car.id);
+  const done=svcEntries(car.id).filter(e=>e.kind==='work'&&e.item===it.id).sort((a,b)=>svcTs(a)-svcTs(b)), last=done[done.length-1]||null, since=last?svcTs(last):-Infinity;
+  const u={races:0,km:0,hrs:0}; use.forEach(x=>{ if(x.ts>since){ u.races+=x.races; u.km+=x.km; u.hrs+=x.hrs; } });
+  const ld=last?(last.date||isoOf(new Date(last.t))):null;
+  const due=last&&last.next?last.next:last&&it.mo?addMonths(ld,it.mo):it.due&&(!last||it.due>ld)?it.due:null;
+  const dims=[]; if(it.races) dims.push(['races',u.races,it.races]); if(it.km) dims.push(['km',u.km,it.km]); if(it.hrs) dims.push(['hrs',u.hrs,it.hrs]);
+  const today=todayISO(), est=nx?raceEst(nx,car):null; let st='ok';
+  if(!last&&!due) st='new';
+  else if(dims.some(([,v,l])=>v>=l-1e-9)||(due&&due<=today)) st='due';
+  else if(nx&&(dims.some(([k,v,l])=>v+est[k]>l+1e-9)||(due&&nx.rules.date&&due<=nx.rules.date))) st='next';
+  else if(dims.some(([,v,l])=>v>=0.8*l)||(due&&due<=addDays(today,30))) st='soon';
+  return {it,last,u,due,dims,st,nx}; }
+function svcAll(car,nx){ if(!car) return []; const use=carUse(car.id); nx=nx===undefined?nextRaceFor(car.id):nx; return (car.svc||[]).map(it=>svcStatus(car,it,use,nx)).sort((a,b)=>SVC_ORD[a.st]-SVC_ORD[b.st]); }
+function svcLine(s,car){ const p=[];
+  if(s.st==='due') p.push('Due now'); else if(s.st==='next') p.push('Due before '+(s.nx.rules.name||'the next race')); else if(s.st==='soon') p.push('Due soon'); else if(s.st==='new') p.push(s.dims.length||s.it.mo?'Not logged yet: tap Done when you do it, or log the last time':s.it.due?'':'Set its date: tap to edit');
+  if(s.last||s.st!=='new') s.dims.forEach(([k,v,l])=>p.push(k==='races'?`${v} of ${l} race${l===1?'':'s'}`:k==='km'?`${fmtDist(v,car)} of ${fmtDist(l,car)}`:`${r1(v)} of ${r1(l)} h`));
+  if(s.due) p.push((s.it.mo&&!(s.last&&s.last.next)?'due ':'expires ')+dateLbl(s.due));
+  if(s.last) p.push('last '+dateLbl(s.last.date||isoOf(new Date(s.last.t)))+(s.last.where?' at '+s.last.where:''));
+  return p.filter(Boolean).join(' · '); }
+function svcEvery(it,car){ const p=[]; if(it.races) p.push(`every ${it.races===1?'race':it.races+' races'}`); if(it.km) p.push(`every ${fmtDist(it.km,car)}`); if(it.hrs) p.push(`every ${r1(it.hrs)} h in the car`); if(it.mo) p.push(`every ${it.mo} month${it.mo===1?'':'s'}`); if(it.due) p.push('by '+dateLbl(it.due)); return p.join(' or ')||'no interval: logged when it’s done'; }
+const canSvcPlan=()=>!!DB&&!SIM.on&&canPlan();
+let SVC_CAR=null;
+function svcCar(){ let c=carById(SVC_CAR); if(!c){ const nr=nextRace(); c=(nr&&carById(nr.carId))||DB.team.cars[0]; SVC_CAR=c?c.id:null; } return c; }
+function openService(carId){ if(carId) SVC_CAR=carId; go('service'); }
+function svcRerender(){ if($('tab-service').classList.contains('on')) renderService(); if($('tab-team').classList.contains('on')) renderTeamTab(); if($('tab-home').classList.contains('on')) renderHome(); if($('tab-money').classList.contains('on')) renderMoney(); }
+// the Team tab card: a line per car
+function svcSummaryHTML(){ if(!DB) return ''; return DB.team.cars.map(c=>{ const s=svcAll(c), bad=s.filter(x=>x.st==='due'||x.st==='next');
+  return `<div class="lrow" data-svcar="${c.id}"><span class="dot" style="background:${!s.length?'var(--muted)':SVC_COL[bad.length?bad[0].st:s.some(x=>x.st==='soon')?'soon':s.every(x=>x.st==='new')?'new':'ok']}"></span><div class="lmain"><b>${esc(c.name)}</b><small>${!s.length?'No service plan yet':bad.length?`${bad.length} due: ${esc(bad.slice(0,3).map(x=>x.it.name).join(', '))}${bad.length>3?'…':''}`:s.some(x=>x.st==='soon')?'Due soon: '+esc(s.filter(x=>x.st==='soon').map(x=>x.it.name).join(', ')):'Nothing due'}</small></div><span class="chev">›</span></div>`; }).join(''); }
+function renderService(){ const box=$('svcBody'); if(!box||!DB) return; const car=svcCar(); if(!car){ box.innerHTML='<div class="card"><div class="sub">Add a car first.</div></div>'; return; }
+  const use=carUse(car.id), nx=nextRaceFor(car.id), sts=svcAll(car,nx), ro=!canMoney(), est=nx?raceEst(nx,car):null;
+  const tot=use.reduce((a,x)=>({races:a.races+x.races,km:a.km+x.km,hrs:a.hrs+x.hrs}),{races:0,km:0,hrs:0});
+  let h=`<div class="card" id="svcTop" data-help="service"><h2><span>${ic('wrench')} ${esc(car.name)}</span></h2>`+
+    (DB.team.cars.length>1?fld('Car',`<select id="svcCarSel">${DB.team.cars.map(c=>`<option value="${c.id}" ${c.id===car.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`):'')+
+    `<div class="kpis" style="margin:8px 0"><div class="stat"><div class="v">${tot.races}</div><div class="l">races</div></div><div class="stat"><div class="v">${Math.round(toDist(tot.km,car)).toLocaleString()}</div><div class="l">${distU(car)} raced</div></div><div class="stat"><div class="v">${r1(tot.hrs)}</div><div class="l">hours in the car</div></div></div>
+    <div class="hint">Counted from finished races (laps × track length) and the track sessions you add.${nx?` Next: ${esc(nx.rules.name||'Race')}${nx.rules.date?' ('+esc(dateLbl(nx.rules.date))+')':''}, about ${est.km?fmtDist(est.km,car)+' and ':''}${r1(est.hrs)} h.`:''}</div>
+    <div class="row" style="gap:10px;margin-top:10px"><button class="btn pri2" id="svcLog" style="flex:2;min-height:52px;font-size:16px" ${ro?'disabled':''}>+ Log work</button><button class="btn" id="svcSess" style="flex:1;min-height:52px" ${ro?'disabled':''}>+ Track session</button></div></div>`;
+  h+=`<div class="card" id="svcDue" data-help="service_due"><h2><span>What’s due</span>${canSvcPlan()?'<button class="mini" id="svcAddItem">+ Item</button>':''}</h2>`+
+    (sts.length?sts.map(s=>`<div class="lrow" data-sit="${s.it.id}"><span class="dot" style="background:${SVC_COL[s.st]}"></span><div class="lmain"><b>${esc(s.it.name)}</b><small>${esc(svcLine(s,car))}</small><small style="display:block">${esc(svcEvery(s.it,car))}</small></div>${ro?'':`<button class="btn" data-sdone="${s.it.id}" style="min-height:44px;min-width:76px;font-weight:800">Done</button>`}</div>`).join('')
+      :`<div class="sub" style="margin:0 0 10px">The jobs this car needs every so many races, ${distU(car)} or hours, or by a date: oil, brake pads, fluid, safety kit expiry. PitDog counts the races and warns you before the one that would take it over.</div>`+(canSvcPlan()?'<button class="btn full" id="svcStarter">Add a starter list</button>':'<div class="hint">The owner or pit wall sets up the service plan.</div>'))+
+    (sts.length&&sts.every(s=>s.st==='new')?'<div class="hint">Log when each job was last done (set the date) to start its counter.</div>':'')+'</div>';
+  const rows=svcEntries(car.id).map(e=>({ts:svcTs(e),e})).concat(use.filter(x=>x.r).map(x=>({ts:x.ts,r:x.r,x}))).sort((a,b)=>b.ts-a.ts);
+  h+=`<div class="card" id="svcList" data-help="service_log"><h2>Log</h2>`+(rows.length?rows.map(o=>{ if(o.r){ const r=o.r; return `<div class="lrow" style="cursor:default;opacity:.75"><span style="color:var(--muted)">${ic('flag')}</span><div class="lmain"><b>Race: ${esc(r.rules.name||'Race')}</b><small>${esc(dateLbl(r.rules.date||isoOf(new Date(o.ts))))}${o.x.km?' · '+fmtDist(o.x.km,car):''} · ${r1(o.x.hrs)} h</small></div></div>`; }
+      const e=o.e, ex=e.exp?moneyItems().find(x=>x.id===e.exp&&x.k==='exp'):null;
+      return e.kind==='sess'?`<div class="lrow" data-slog="${e.id}"><span style="color:var(--muted)">${ic('car')}</span><div class="lmain"><b>Track session${e.note?' · '+esc(e.note):''}</b><small>${dateLbl(e.date)}${e.km?' · '+fmtDist(e.km,car):''}${e.hrs?' · '+r1(e.hrs)+' h':''}</small></div><span class="chev">›</span></div>`
+        :`<div class="lrow" data-slog="${e.id}"><span style="color:var(--muted)">${ic('wrench')}</span><div class="lmain"><b>${esc(e.what)}${e.note?' · '+esc(e.note):''}</b><small>${dateLbl(e.date)}${e.where?' · '+esc(e.where):''}${e.by?' · '+esc(nameOf(e.by)):''}${ex?' · '+money(ex.amt):''}${e.next?' · next '+dateLbl(e.next):''}</small></div><span class="chev">›</span></div>`; }).join('')
+    :'<div class="sub" style="margin:0">Nothing yet. Tap + Log work.</div>')+'</div>';
+  box.innerHTML=h;
+  if($('svcCarSel')) $('svcCarSel').onchange=()=>{ SVC_CAR=val('svcCarSel'); renderService(); };
+  $('svcLog').onclick=()=>svcLogSheet(car.id,null);
+  $('svcSess').onclick=()=>svcSessSheet(car.id,null);
+  if($('svcAddItem')) $('svcAddItem').onclick=()=>svcItemSheet(car.id,null);
+  if($('svcStarter')) $('svcStarter').onclick=()=>{ if(!canSvcPlan()) return; car.svc=SVC_STARTER.map(([name,o])=>Object.assign({id:uid(),name},o)); dbSave(); pushSoon(); renderService(); toast2('Starter list added: change the intervals to suit your car'); };
+  box.querySelectorAll('[data-sit]').forEach(r=>r.onclick=()=>svcItemSheet(car.id,r.dataset.sit));
+  box.querySelectorAll('[data-sdone]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); svcLogSheet(car.id,null,{item:b.dataset.sdone}); });
+  box.querySelectorAll('[data-slog]').forEach(r=>r.onclick=()=>{ const e=svcEntries(car.id).find(x=>x.id===r.dataset.slog); if(e&&e.kind==='sess') svcSessSheet(car.id,e.id); else svcLogSheet(car.id,r.dataset.slog); }); }
+function svcLogSheet(carId,id,preset){ if(!DB) return; const car=carById(carId); if(!car) return; const e=id?svcEntries(carId).find(x=>x.id===id):null;
+  if(id&&!e){ toast2('That entry was removed on another device.'); svcRerender(); return; }
+  if(!e&&!canMoney()){ toast2('The service log is read-only during a simulation.'); return; } if(!SIM.on) dbSave();
+  const M=DB.team.members, ro=!!e&&!canEditMoney(e), dis=ro?'disabled':'', plan=car.svc||[];
+  const d=e?clone(e):Object.assign({kind:'work',item:null,what:'',date:todayISO(),where:store.get('pitdog_svcwhere')||'',by:member(store.get('pitdog_paidby'))?store.get('pitdog_paidby'):null,note:'',race:null},preset||{});
+  const pi=plan.find(p=>p.id===d.item), wheres=[...new Set(moneyItems().filter(i=>i.k==='svc'&&i.where).map(i=>i.where))].slice(-12);
+  const ex=e&&e.exp?moneyItems().find(x=>x.id===e.exp&&x.k==='exp'):null, who=v=>`<option value="">—</option>${M.map(m=>`<option value="${m.id}" ${m.id===v?'selected':''}>${esc(m.name)}</option>`).join('')}${v&&!member(v)?`<option value="${esc(v)}" selected>Former member</option>`:''}`;
+  openSheet(e?(ro?'Service entry':'Edit service entry'):'Log work on '+car.name,
+    fld('What',`<select id="sItem" ${dis}>${plan.map(p=>`<option value="${p.id}" ${pi&&pi.id===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}<option value="" ${pi?'':'selected'}>Other work…</option></select>`)+
+    `<div id="sWhatF">${fld('Work done',`<input id="sWhat" type="text" maxlength="60" placeholder="e.g. new clutch, fixed the door bar" value="${esc(pi?'':d.what)}" ${dis}>`)}</div>`+
+    fld('Date',`<input id="sDate" type="date" value="${d.date||todayISO()}" ${dis}>`)+
+    fld('Where',`<input id="sWhere" type="text" maxlength="60" list="sWhereL" placeholder="home garage, at the track, a shop" value="${esc(d.where||'')}" ${dis}><datalist id="sWhereL">${wheres.map(w=>`<option value="${esc(w)}">`).join('')}</datalist>`)+
+    fld('Done by',`<select id="sBy" ${dis}>${who(d.by)}</select>`)+
+    fld('Note',`<input id="sNote" type="text" maxlength="200" placeholder="parts, part numbers, what you found" value="${esc(d.note||'')}" ${dis}>`)+
+    `<div id="sNextF">${fld('Next due or expiry date (optional)',`<input id="sNext" type="date" value="${d.next||''}" ${dis}>`)}</div>`+
+    (e?(ex?`<div class="hint">Cost: ${money(ex.amt)}, in Team money (edit it there).</div>`:''):M.length?`<div class="sub" style="margin:12px 0 4px">Cost (optional: goes to Team money, for this car)</div>`+
+      fld('Amount ('+esc(curSym())+')',`<input id="sCost" type="number" inputmode="decimal" step="0.01" min="0">`)+
+      `<div id="sCostF" style="display:none">${fld('Paid by',`<select id="sPaid">${M.map(m=>`<option value="${m.id}" ${m.id===(member(store.get('pitdog_paidby'))?store.get('pitdog_paidby'):M[0].id)?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`)+fld('What for',`<select id="sCat"><option value="parts">Parts</option><option value="repairs">Repairs</option></select>`)}</div>`:''),
+    ro?[{label:'Close',cls:'pri',fn:closeSheet}]:[...(e?[{label:'Delete',cls:'dng',fn:()=>{ if(!confirm('Delete this entry?')) return;
+        const alsoExp=ex&&canEditMoney(ex)&&confirm(`Also delete its ${money(ex.amt)} expense in Team money?`); moneyVoid(e.id); if(alsoExp) moneyVoid(ex.id); closeSheet(); svcRerender(); }}]:[]),{label:'Cancel',fn:closeSheet},{label:'Save',cls:'pri',id:'sSave',fn:()=>{
+      const it=plan.find(p=>p.id===val('sItem')), what=it?it.name:str(val('sWhat'),60); if(!what){ alert('Say what was done.'); return; }
+      const x={k:'svc',kind:'work',car:carId,item:it?it.id:null,what,date:val('sDate')||todayISO(),where:str(val('sWhere'),60),by:val('sBy')||null,note:val('sNote'),race:d.race||null,exp:e?e.exp:null};
+      if(val('sNext')) x.next=val('sNext');
+      if(!e&&$('sCost')){ const amt=Math.round((parseFloat(val('sCost'))||0)*100); if(amt>0){ const pb=val('sPaid'); store.set('pitdog_paidby',pb);
+        const xe=moneyAdd({k:'exp',amt,by:pb,cat:val('sCat'),car:carId,note:what+(x.note?' · '+x.note:''),date:x.date,split:{m:'auto',who:null,sh:{}}}); if(xe) x.exp=xe.id; } }
+      if(x.where) store.set('pitdog_svcwhere',x.where); if(e) moneyVoid(e.id); const saved=moneyAdd(x); closeSheet(); svcRerender(); toast2(saved?(e?'Entry updated':what+' logged'):'Couldn’t save that entry'); }}]);
+  const sync=()=>{ const it=plan.find(p=>p.id===val('sItem')); $('sWhatF').style.display=it?'none':''; $('sNextF').style.display=!it||it.due||it.mo||!(it.races||it.km||it.hrs)||d.next?'':'none'; };
+  $('sItem').onchange=sync; sync();
+  if($('sCost')) $('sCost').oninput=()=>{ $('sCostF').style.display=parseFloat(val('sCost'))>0?'':'none'; }; }
+function svcSessSheet(carId,id){ if(!DB) return; const car=carById(carId); if(!car) return; const e=id?svcEntries(carId).find(x=>x.id===id):null;
+  if(id&&!e){ toast2('That entry was removed on another device.'); svcRerender(); return; }
+  if(!e&&!canMoney()){ toast2('The service log is read-only during a simulation.'); return; } const ro=!!e&&!canEditMoney(e), dis=ro?'disabled':'';
+  const d=e||{date:todayISO(),km:0,hrs:0,note:''};
+  openSheet(e?'Track session':'Add a track session',`<div class="sub" style="margin:0 0 8px">Test days, track days and practice: running the car outside a logged race. It adds to the counters.</div>`+
+    fld('Date',`<input id="tsDate" type="date" value="${d.date||todayISO()}" ${dis}>`)+fld('Distance ('+distU(car)+')',`<input id="tsDist" type="number" inputmode="decimal" step="any" min="0" value="${d.km?Math.round(toDist(d.km,car)*10)/10:''}" ${dis}>`)+
+    fld('Hours in the car',`<input id="tsHrs" type="number" inputmode="decimal" step="any" min="0" value="${d.hrs?r1(d.hrs):''}" ${dis}>`)+fld('Note',`<input id="tsNote" type="text" maxlength="200" placeholder="e.g. test day at Calabogie" value="${esc(d.note||'')}" ${dis}>`),
+    ro?[{label:'Close',cls:'pri',fn:closeSheet}]:[...(e?[{label:'Delete',cls:'dng',fn:()=>{ if(!confirm('Delete this session?')) return; moneyVoid(e.id); closeSheet(); svcRerender(); }}]:[]),{label:'Cancel',fn:closeSheet},{label:'Save',cls:'pri',id:'tsSave',fn:()=>{
+      const km=fromDist(parseFloat(val('tsDist'))||0,car), hrs=parseFloat(val('tsHrs'))||0; if(!(km>0||hrs>0)){ alert('Enter the distance or the hours.'); return; }
+      if(e) moneyVoid(e.id); moneyAdd({k:'svc',kind:'sess',car:carId,date:val('tsDate')||todayISO(),km,hrs,note:val('tsNote')}); closeSheet(); svcRerender(); toast2('Session added'); }}]); }
+function svcItemSheet(carId,id){ if(!DB) return; const car=carById(carId); if(!car) return; const it=id?(car.svc||[]).find(x=>x.id===id):null; if(id&&!it){ svcRerender(); return; }
+  const ro=!canSvcPlan(), dis=ro?'disabled':'', d=it||{name:''};
+  const hist=it?svcEntries(carId).filter(e=>e.kind==='work'&&e.item===it.id).sort((a,b)=>svcTs(b)-svcTs(a)).slice(0,6):[];
+  const num=(k,lbl,v)=>fld(lbl,`<input id="si_${k}" type="number" inputmode="decimal" step="any" min="0" placeholder="—" value="${v?Math.round(v*10)/10:''}" ${dis}>`);
+  openSheet(it?(ro?it.name:'Edit service item'):'Add service item',fld('Job',`<input id="siName" type="text" maxlength="60" placeholder="e.g. engine oil and filter" value="${esc(d.name)}" ${dis}>`)+
+    `<div class="sub" style="margin:12px 0 4px">Do it every… (fill any; whichever comes first)</div>`+num('races','Races',d.races)+num('km',distU(car)+' raced',d.km?toDist(d.km,car):0)+num('hrs','Hours in the car',d.hrs)+num('mo','Months',d.mo)+
+    fld('Or by a date (an expiry, e.g. belts or a seat)',`<input id="si_due" type="date" value="${d.due||''}" ${dis}>`)+
+    (hist.length?`<div class="sub" style="margin:12px 0 4px">Done</div>`+hist.map(e=>`<div class="lrow" style="cursor:default"><div class="lmain"><b>${dateLbl(e.date)}${e.where?' · '+esc(e.where):''}</b><small>${e.by?esc(nameOf(e.by)):''}${e.note?(e.by?' · ':'')+esc(e.note):''}</small></div></div>`).join(''):'')+
+    (ro?'<div class="hint">The owner or pit wall changes the service plan.</div>':''),
+    ro?[{label:'Close',cls:'pri',fn:closeSheet}]:[...(it?[{label:'Remove',cls:'dng',fn:()=>{ if(!confirm(`Remove “${it.name}” from the plan? Its log entries stay.`)) return; car.svc=(car.svc||[]).filter(x=>x.id!==it.id); if(!car.svc.length) delete car.svc; dbSave(); pushSoon(); closeSheet(); svcRerender(); }}]:[]),{label:'Cancel',fn:closeSheet},{label:'Save',cls:'pri',id:'siSave',fn:()=>{
+      const name=str(val('siName'),60); if(!name){ alert('Name the job.'); return; } const n=k=>{ const v=parseFloat(val('si_'+k)); return v>0?v:null; };
+      const o={id:it?it.id:uid(),name,races:n('races')&&Math.round(n('races')),km:n('km')&&fromDist(n('km'),car),hrs:n('hrs'),mo:n('mo')&&Math.round(n('mo')),due:val('si_due')||null};
+      const c=cleanSvcPlan([o])[0]; car.svc=car.svc||[]; const i=car.svc.findIndex(x=>x.id===c.id); if(i>=0) car.svc[i]=c; else car.svc.push(c); dbSave(); pushSoon(); closeSheet(); svcRerender(); }}]); }
 /* ================= APP UPDATES ================= */
 // A deploy reaches an open app quietly: the new service worker installs in the background and takes over, but the page
 // keeps running the old code until it reloads. Say so, but never mid-race (the race screen must not move under a tap):

@@ -250,13 +250,26 @@ Each use case below is walked through in a test by tapping only what's on screen
 **Expected:** shares follow the most specific rule: the expense's own split, then the race's rule, then the team rule, then equal. Balances add up to zero, and Settle up uses the fewest payments.
 **Test:** `tests/e2e/scenarios/wt-c-money.js`
 
+### C2b. Look after the car: service plan and log
+**Who / goal:** the team member who wrenches on the car between races keeps a record and knows what's due.
+1. Tap **Team**. On the Car service card, tap **Service log and what's due**.
+2. Tap **Add a starter list** (oil and filter, brake pads, nut and bolt check, brake fluid, extinguisher, harness expiry). Tap a job to change it: every N **races**, **km/mi raced**, **hours in the car**, **months**, or **by a date** (an expiry); whichever comes first. **+ Item** adds your own.
+3. Tap **Done** on a job. Set the **Date** (backdate it to log the last time it was done), **Where**, **Done by** and a note. An **Amount** goes to Team money for this car, with who paid. Tap **Save**.
+4. Tap **+ Track session** for a test day: distance and hours add to the counters.
+5. Race. Finished races count by themselves: races, distance (laps × track length) and time in the car.
+6. On the debrief, the car card offers **Log work on** the car (a Fix stop is a reminder).
+7. On **Home**, the next race warns **Before this race:** with any job that's due, or would run out during that race. Tap it to open Car service.
+
+**Expected:** each job counts from the last time it was logged; due now is red, due before the next race or soon is amber. Anyone on the team logs work; only the owner and pit wall change the plan. On a shared team it syncs like Team money.
+**Test:** `tests/e2e/scenarios/wt-c-service.js`, `service.js`; syncing in `wt-c-sync-team.js`
+
 ### C3. Put the team online and bring in the crew
 **Who / goal:** the team owner on the iPad shares the team, and a crew member joins on their phone.
 1. Owner, signed in with Google: tap **Team**, then **Put "team" online**. The join code and **Send the invite link** appear.
 2. Crew, opening PitDog for the first time: on the welcome page, tap **Have a join code? Join your team**. Sign in, type the code (any case), then tap **Join**. They join as crew.
 3. Owner: in the members list on the Team sync card, change the crew member's role (e.g. Pit wall).
 4. Owner: tap **New code (the old one stops working)**. The old code and invite links stop working, and current members stay on.
-5. Crew: on the Team tab, tap **+ Expense** and save it. The owner sees it in Team money.
+5. Crew: on the Team tab, tap **+ Expense** and save it. The owner sees it in Team money. The owner's service plan (Car service → Add a starter list) reaches the crew phone; the crew taps **Done** on the oil, and the owner sees it in the service log.
 6. Crew: tap **Stop syncing here**. The phone keeps its copy and leaves the team.
 7. Owner: tap **Team → Edit → Delete team** and type the team name. It's deleted for everyone, and this device returns to the welcome page.
 

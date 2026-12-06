@@ -74,6 +74,12 @@ CHECKS = [
   ("money entries are append-only: no deletes", 'A', "delete from ledger returning id", 'rows:0'),
   ("money entries are append-only: no edits", 'A', "update ledger set kind='pay' returning id", 'rows:0'),
   ("an oversized entry is refused", 'A', f"insert into ledger(id,team_id,t,kind,payload) values (gen_random_uuid(),{TEAM},5,'exp',jsonb_build_object('note',repeat('x',5000))) returning id", 'denied'),
+  # --- car service log (ledger kind 'svc')
+  ('crew logs work on the car', 'B', f"insert into ledger(id,team_id,t,kind,payload) values (gen_random_uuid(),{TEAM},6,'svc',jsonb_build_object('kind','work','car','c1','what','oil change')) returning id", 'rows:1'),
+  ("a non-member can't log car work", 'D', f"insert into ledger(id,team_id,t,kind,payload) values (gen_random_uuid(),{TEAM},6,'svc',jsonb_build_object('kind','work','car','c1','what','x')) returning id", 'denied'),
+  ('owner logs work on the car', 'A', f"insert into ledger(id,team_id,t,kind,payload) values (gen_random_uuid(),{TEAM},7,'svc',jsonb_build_object('kind','sess','car','c1','km',80)) returning id", 'rows:1'),
+  ("crew can't remove the owner's service entry", 'B', f"insert into ledger(id,team_id,t,kind,payload) values (gen_random_uuid(),{TEAM},9,'void',jsonb_build_object('target',(select id from ledger where created_by={ID('userA')} and kind='svc' limit 1))) returning id", 'denied'),
+  ("an unknown ledger kind is refused", 'A', f"insert into ledger(id,team_id,t,kind,payload) values (gen_random_uuid(),{TEAM},8,'zzz','{{}}') returning id", 'denied'),
   ("events are append-only: the owner can't delete one", 'A', "delete from events returning id", 'rows:0'),
   ("events are append-only: no edits (UNDO is a void event)", 'A', "update events set type='out' returning id", 'rows:0'),
   ('UNDO is logged as a void event', 'A', "insert into events(id,race_id,team_id,t,type,payload) select gen_random_uuid(),race_id,team_id,5,'void',jsonb_build_object('target',id) from events where type='in' limit 1 returning id", 'rows:1'),

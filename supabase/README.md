@@ -19,7 +19,7 @@ team with its 8-character join code. Site URL `https://pitdogracecontrol.com`; a
 | `memberships` | user ↔ team with role `owner` · `pitwall` · `crew` · `viewer` | only via `create_team()` / `join_team()`; owner changes roles |
 | `races` | one race's plan (`settings` JSON, last write wins) | owner / pit wall |
 | `events` | the race log, **append-only** (device-generated ids; UNDO = a `void` event) | owner / pit wall / crew, as themselves only |
-| `ledger` | team money (expenses, settle-up payments, split rules), **append-only**; an edit = `void` + new entry | any member adds, as themselves; split rules: owner / pit wall; a void: whoever added the entry, or owner / pit wall (trigger `ledger_guard`) |
+| `ledger` | team money (expenses, settle-up payments, split rules) and the car service log (`svc`: work done, track sessions), **append-only**; an edit = `void` + new entry | any member adds, as themselves; split rules: owner / pit wall; a void: whoever added the entry, or owner / pit wall (trigger `ledger_guard`) |
 
 Row-level security is on for every table; realtime is enabled on `events`, `races`, `teams` and `ledger`.
 
@@ -48,7 +48,7 @@ delete), **App settings** (`app_settings`: banner, maintenance, series_overrides
 **Admins** (add/remove; the last admin can't be removed) and **Audit log**. Destructive actions need the name typed.
 
 ## Checks
-`python3 supabase/tests/rls_check.py` runs 87 permission checks (team roles, team money, join codes, membership history, last owner, platform admins, admin console RPCs) **inside the real database** (simulated users,
+`python3 supabase/tests/rls_check.py` runs 92 permission checks (team roles, team money, car service log, join codes, membership history, last owner, platform admins, admin console RPCs) **inside the real database** (simulated users,
 everything it creates is deleted in the same request). Run it after any migration.
 
 ## Applying a migration

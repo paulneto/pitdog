@@ -117,10 +117,20 @@ setTimeout(async () => {
       if (SRV.team_codes.some(c => c.join_code === code0)) throw new Error('old code still valid');
     });
     park('A');
+    await astep('owner: Team → Car service → Add a starter list (it syncs with the team)', async () => {
+      become('A'); ui('Team', '.tabbar'); ui('Service log and what’s due'); ui('Add a starter list'); await pushAll();
+      const t = SRV.teams[0]; if (!((t.doc.cars || [])[0] || {}).svc || t.doc.cars[0].svc.length !== SVC_STARTER.length) throw new Error('plan not in the team doc');
+    });
     await astep('crew (now pit wall) adds an expense from the Team tab', async () => {
       become('B'); await pull(false); ui('Team', '.tabbar'); ui('#addExpense');
       fill('#xAmt', '45'); fill('#xCat', 'food'); fill('#xNote', 'pizza'); ui('Save', '#sheetF'); await pushAll();
       if (!SRV.ledger.some(r => r.kind === 'exp' && r.payload.note === 'pizza')) throw new Error('expense not on the server');
+    });
+    await astep('crew sees the plan and logs the oil change from Car service', async () => {
+      ui('Team', '.tabbar'); ui('Service log and what’s due'); const it = DB.team.cars[0].svc.find(i => /oil/i.test(i.name)); if (!it) throw new Error('no plan on the crew phone');
+      ui(`[data-sdone="${it.id}"]`); fill('#sWhere', 'Paddock'); ui('Save', '#sheetF'); await pushAll();
+      if (!SRV.ledger.some(r => r.kind === 'svc' && r.payload.item === it.id && r.payload.where === 'Paddock')) throw new Error('service entry not on the server');
+      ui('‹ Team');
     });
     await astep('crew taps Stop syncing here', async () => {
       ui('#syncLeave'); await wait(40); if (teamOnline()) throw new Error('still syncing');
@@ -129,6 +139,9 @@ setTimeout(async () => {
     park('B'); become('A'); await pull(false);
     await astep('owner sees the crew’s expense in Team money', async () => {
       ui('Team', '.tabbar'); ui('Expenses, balances and settle up'); if (!/pizza/.test(txt('moneyList'))) throw new Error('no pizza: ' + txt('moneyList'));
+    });
+    await astep('owner sees the crew’s oil change in Car service', async () => {
+      ui('‹ Team'); ui('Service log and what’s due'); if (!/Engine oil and filter/.test(txt('svcList')) || !/Paddock/.test(txt('svcList'))) throw new Error('no oil change: ' + txt('svcList'));
     });
     await astep('owner: Team → Edit → Delete team, typing the name', async () => {
       ui('Team', '.tabbar'); window.prompt = () => DB.team.name; ui('#teamEdit'); ui('Delete team', '#sheetF'); await wait(60);
