@@ -11,6 +11,13 @@ __run(() => {
   expect(/sign in/i.test(txt('syncBody')) || $('syncBody').innerHTML.length > 0, 'Team tab: sign in and join a team from there');
   const back = normalizeDB(JSON.parse(localStorage.getItem('pitdog_db')));
   expect(back && back.team.cars.length === 1, 'the empty team is saved, so the welcome doesn’t come back');
+  // Race now from Home after Skip asks for the team and car, like the welcome's Race now (not the placeholder car's numbers)
+  window.alert = () => {}; raceNow();
+  expect($('nTeam') && $('nCap') && $('nBurn') && $('nLap'), 'Race now after Skip asks for the team name and the car');
+  $('nTeam').value = 'Dawg Days'; $('nName').value = 'Paul'; click('nAdd'); $('nCap').value = '50'; $('nBurn').value = '1.2'; $('nLap').value = '2:10'; click('nGo');
+  expect(DB.team.name === 'Dawg Days' && DB.team.cars.length === 1 && DB.team.cars[0].cap === 50 && DB.team.cars[0].burn === 1.2 && activeRace().drivers.length === 1, 'saved: team name, the car’s numbers, the driver');
+  raceNow(); expect(!$('nTeam') && !$('nCap') && /50/.test(txt('nCar')), 'next time it shows the car instead of asking again'); closeSheet();
+  DB.team.members = []; DB.races.forEach(r => { r.drivers = []; }); dbSave(); go('home');
   // Plan a race on an empty team: drivers can be added right in the sheet (it used to dead-end at "add people first")
   newRaceSheet(null);
   expect(/add them below/.test(txt('rPick')) && $('rAddName'), 'New race on an empty team offers to add drivers in place');

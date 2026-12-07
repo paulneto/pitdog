@@ -2608,13 +2608,16 @@ function raceNow(presetId){
   const people=()=>T?T.members.filter(m=>isDriverRole(m.role)):[];
   st.sel=(last?last.drivers.map(d=>d.mid).filter(id=>member(id)):[]); if(!st.sel.length) st.sel=people().map(m=>m.id);
   st.hours=last?Math.round(lenOfRace(last)/30)/2:Math.round(lenOfRace({series:st.series,rules:Object.assign(clone(DEFAULT.race),SERIES[st.series].race||{})})/30)/2;
-  const car0=()=>T?carById(st.carId):null, needCar=!carReady(car0());
+  // a brand-new team (Skip, go to Home: a placeholder car, nobody added yet) asks for the team and car the same way the
+  // welcome screen's Race now does, so the plan isn't built on the placeholder's numbers
+  const firstRun=!DB||emptyTeam(DB);
+  const car0=()=>T?carById(st.carId):null, needCar=firstRun||!carReady(car0());
   const C0=car0()||clone(DEFAULT.car);
   const HOURS=[1,2,3,4,6,7,8,12,24];
   const inp=x=>`style="background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px;min-width:0;${x||''}"`;
   SHEET_LOCK=!DB;
   openSheet('Race now',
-    (DB?'':fld('Team name',`<input id="nTeam" type="text" placeholder="My team">`))+
+    (firstRun?fld('Team name',`<input id="nTeam" type="text" placeholder="My team" value="${T&&T.name!=='My team'?esc(T.name):''}">`):'')+
     (T?`<div id="nPresetBox"></div>`:'')+
     `<div class="sub" style="margin:0 0 8px">Who’s driving? Tap in order.</div><div class="pick" id="nPick"></div>
      <div class="row" style="gap:8px;margin-top:8px"><input id="nName" type="text" placeholder="Add a driver" ${inp('flex:1')}><button class="btn" id="nAdd" style="flex:0 0 auto">Add</button></div>
@@ -2667,7 +2670,7 @@ function raceNow(presetId){
       if(!carReady(carPatch)){ alert('The car needs a tank size, burn per lap and a lap time (like 2:20).'); return; } }
     const ser=SERIES[st.series], maxS=(ser.race||{}).maxStint||120;
     if(!DB){ DB={v:2,team:{id:uid(),name:val('nTeam').trim()||'My team',series:st.series,members:[],cars:[]},races:[],activeRaceId:null,ledger:{items:[],voids:[],outbox:[]}}; }
-    const TM=DB.team, idMap={};
+    const TM=DB.team, idMap={}; if(firstRun&&val('nTeam').trim()) TM.name=val('nTeam').trim().slice(0,40);
     st.names.forEach((n,i)=>{ const ex=TM.members.find(m=>m.name.toLowerCase()===n.toLowerCase()); const m=ex||{id:uid(),name:n,role:TM.members.length?'driver':'owner',maxStint:maxS,color:COLORS[TM.members.length%COLORS.length]}; if(!ex) TM.members.push(m); idMap['new'+i]=m.id; });
     let car=carById(st.carId); if(carPatch){ if(car) Object.assign(car,carPatch); else { car=Object.assign({id:uid(),measured:{}},clone(DEFAULT.car),carPatch); TM.cars.push(car); } }
     const t=new Date(nowMs()), pad=x=>String(x).padStart(2,'0'), start=pad(t.getHours())+':'+pad(t.getMinutes()), mins=Math.round(st.hours*60), e=new Date(t.getTime()+mins*60000);
