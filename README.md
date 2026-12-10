@@ -104,4 +104,4 @@ Push to `main`. GitHub Actions runs the tests, then publishes the front page (`s
 - Other storage keys: `pitdog_view` (layout choice) and `pitdog_wx` (last weather reading).
 
 ## Roadmap
-See `docs/roadmap-live-sync-sim.md`: race simulator mode, Supabase team sync, an in-car GPS "beacon" for laps and auto pit in/out, and Race Monitor positions (API key and permission pending).
+See `docs/roadmap-live-sync-sim.md`: race simulator mode, Supabase team sync, an in-car GPS "beacon" for laps and auto pit in/out, and Race Monitor positions (API key and permission pending). Live timing from an Orbits scoreboard feed (RMonitor) works today as a replay (Team → Live timing); the live link is next.

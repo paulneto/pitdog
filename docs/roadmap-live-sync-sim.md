@@ -21,6 +21,12 @@ Live timing is meant for timers and organisers. Third-party reports say the live
 - **RaceCapture / Podium** (Autosport Labs, a Lucky Dog sponsor). If the car has it, it gives real lap times, real **fuel level**, GPS and engine data. Worth checking whether your car runs it or could.
 - **PitDog "car beacon" (buildable now):** a phone mounted in the car runs PitDog in *car mode*. It uses GPS to count laps across the start/finish line and to detect pit-lane entry and exit (geofences), and sends lap times to the team over Supabase. That gives **exact lap count, lap times and automatic PIT IN/OUT** for our own car, with no licence needed. It can't give positions against other cars; only Race Monitor can.
 
+### Enduro Elite: the organiser's own scoreboard feed (in progress)
+Enduro Elite's timer runs **MyLaps Orbits** (4.6 in 2025, **Orbits 5 from 2026**). Orbits has a *scoreboard feed*: an **RMonitor** text stream served over TCP (port 50000 by default; Distribution → Scoreboard settings shows the IP and port). It's the same feed that drives Race Monitor and physical scoreboards, and the organiser offered it to us directly, so no third-party terms apply. One timing loop (start/finish only), so there's no pit-lane data: stops are spotted from laps much slower than the rest of the field at the same moment.
+
+- **Step 1 (done):** PitDog reads RMonitor (`rmonLine`) and shows position in class and overall, laps, last/best lap, the cars ahead and behind, the flag and stops, on the Race tab and the command center. Team → Live timing replays a recorded feed. `tools/orbits_backup.py` turns an Orbits backup (`.rbf`) into a replayable feed. The organiser's 2025 data stays in the git-ignored `timing-data/` folder: it holds other teams' names and transponders and the repo is public.
+- **Step 2 (next):** a live connection. The browser can't open a raw TCP socket, so something at the timing stand (a small relay on the timing laptop's network, or a Raspberry Pi) forwards the stream to the team's devices, ideally offline over the track Wi-Fi as well as through Supabase when there's signal. Needs the organiser's OK and a test against Orbits 5.
+
 **Recommendation:** build the car beacon (we own the data), and in parallel email Race Monitor (draft below) for a hobby/team key and written permission. Add positions and gaps only if they say yes.
 
 ## 2. Team sync (Supabase + Vercel)

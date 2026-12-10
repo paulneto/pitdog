@@ -33,6 +33,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .pill.track{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
   .pill.pit{background:color-mix(in srgb,var(--amber) 15%,transparent);color:var(--amber)}
   .pill.done{background:var(--text);color:var(--bg)}
+  .tmflag{font-size:11px;font-weight:900;letter-spacing:1px;padding:4px 9px;border-radius:20px;background:var(--btn);color:var(--muted);white-space:nowrap}
+  .tmflag.g{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}.tmflag.y{background:var(--yellow);color:var(--on-yellow)}
+  .tmflag.r{background:var(--red);color:var(--on-fill)}.tmflag.f{background:var(--text);color:var(--bg)}
+  .tmhero{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tmhero div{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;min-width:0}
+  .tmhero b{display:block;font-size:28px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.tmhero small{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tmgaps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tmgaps div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+  .tmgaps small{display:block;font-size:11px;color:var(--muted)}.tmgaps b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmgaps span{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+  .tmtable{margin-top:10px;border-top:1px solid var(--line)}.tmtable div{display:grid;grid-template-columns:26px 1fr 44px 64px;gap:8px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+  .tmtable div b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmtable div span:not(:first-child){text-align:right;color:var(--muted)}
+  .tmtable div.me{background:color-mix(in srgb,var(--brand) 10%,transparent)}.tmtable div.me b{font-weight:900}
+  .tmbar{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden;margin:8px 0}.tmbar b{display:block;height:100%;background:var(--green)}
+  #ccTiming{margin-top:10px;padding-top:8px;border-top:1px solid var(--cc-line)}#ccTiming .v small{font-size:.55em;opacity:.7}
   main{max-width:720px;margin:0 auto;padding:14px 14px calc(var(--tab) + 156px + env(safe-area-inset-bottom))}
   .tab{display:none}.tab.on{display:block}
   /* plan context + season */
@@ -795,6 +807,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="cc-p">
       <div class="cc-h"><span><i></i>Crew rotation</span><span id="ccCrewSum"></span></div>
       <div class="cc-roster" id="ccRoster"></div>
+      <div id="ccTiming" style="display:none"></div>
     </div>
     <!-- col 1 row 2: fuel + weather -->
     <div class="cc-p">
@@ -888,6 +901,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="sub" id="raceSub" style="margin-top:2px"></div>
     <div class="bar" style="margin-top:10px"><i id="raceBar" style="width:0;background:var(--blue)"></i></div>
   </div>
+  <div class="card" id="timingCard" data-help="timing" style="display:none"></div>
   <div class="card" id="upNextCard">
     <h2>Up next</h2>
     <div id="upNextBody" class="sub" style="margin:0"></div>
@@ -924,7 +938,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <h2><span>Cars</span><button class="mini" id="addCar">+ Add</button></h2>
     <div id="carList"></div>
   </div>
-  <div class="card" id="trackCard" data-help="tracks">
+  <div class="card" id="tracksCard" data-help="tracks">
     <h2><span>Your tracks</span><button class="mini" id="addTrack">+ Add</button></h2>
     <div id="trackList"></div>
   </div>
@@ -937,6 +951,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <h2><span>Car service</span><button class="mini" id="svcAddLog">+ Log work</button></h2>
     <div id="svcSum"></div>
     <button class="btn full" id="openSvc">Service log and what’s due</button>
+  </div>
+  <div class="card" id="tmCard" data-help="timing">
+    <h2><span>Live timing</span></h2>
+    <div id="tmBody"></div><input type="file" id="tmFile" accept=".rmon,.txt,.log,text/plain" hidden>
   </div>
   <div class="card" data-help="presets">
     <h2><span>Race presets</span><button class="mini" id="presetAdd">+ Save current race</button></h2>
@@ -2300,7 +2318,7 @@ function normalizeDB(db){
   { const tt=cleanTeamTracks(T.tracks); if(tt.length) T.tracks=tt; else delete T.tracks; }
   T.cars=T.cars.filter(c=>c&&typeof c==='object'); if(!T.cars.length) return null;
   T.cars.forEach(c=>{ const meas={}; Object.entries(c.measured&&typeof c.measured==='object'?c.measured:{}).forEach(([k,v])=>{ if(okTrack(k)&&isFinite(+v)&&+v>0) meas[k]=+v; });
-    Object.assign(c,cleanCar(c),{id:safeId(c.id),name:str(c.name,40)||'Car',measured:meas}); const sv=cleanSvcPlan(c.svc); if(sv.length) c.svc=sv; else delete c.svc; });
+    Object.assign(c,cleanCar(c),{id:safeId(c.id),name:str(c.name,40)||'Car',measured:meas}); { const n=str(c.num,6).replace(/[^0-9A-Za-z]/g,''); if(n) c.num=n; else delete c.num; } const sv=cleanSvcPlan(c.svc); if(sv.length) c.svc=sv; else delete c.svc; });
   db.races=db.races.filter(r=>r&&typeof r==='object'); db.races.forEach(r=>{ r.id=safeId(r.id); r.series=safeSeries(r.series); r.rules=cleanRules(r.rules); r.events=cleanEvents(r.events);
     r.drivers=(Array.isArray(r.drivers)?r.drivers:[]).filter(d=>d&&typeof d==='object'&&typeof d.mid==='string').map(d=>({mid:d.mid,max:nonneg(d.max,120)}));
     if(!['planned','live','done'].includes(r.status)) r.status='planned'; r.copy=r.copy===true; r.abandoned=r.abandoned===true; r.anchor=r.anchor===true;
@@ -2503,7 +2521,7 @@ async function finishOnboarding(){
 function seatByMember(){ const m={}; (DB?DB.races:[]).forEach(r=>{ if(r.summary&&r.summary.seat) for(const [k,v] of Object.entries(r.summary.seat)) m[k]=(m[k]||0)+v; }); return m; }
 function raceStatus(r){ if(SIM.on&&r.sim) return ['SIM','live']; if(r.status==='done') return ['DONE','done']; if(r.id===DB.activeRaceId) return [r.status==='live'?'LIVE':'ACTIVE',r.status==='live'?'live':'active']; return ['PLANNED','']; }
 function renderTeamTab(){
-  ttSync(); renderSyncCard(); renderSyncPill(); renderBackup();
+  ttSync(); renderSyncCard(); renderSyncPill(); renderBackup(); renderTmCard();
   if($('moneySum')){ $('moneySum').innerHTML=DB?moneySummaryHTML():''; $('addExpense').onclick=()=>{ if(DB) expenseSheet(null); }; $('openMoney').onclick=()=>{ if(DB) go('money'); }; $('addExpense').disabled=$('openMoney').disabled=!DB||SIM.on; }
   if($('svcSum')){ $('svcSum').innerHTML=DB?svcSummaryHTML():''; $('svcSum').querySelectorAll('[data-svcar]').forEach(r=>r.onclick=()=>openService(r.dataset.svcar)); $('svcAddLog').onclick=()=>{ const c=DB&&svcCar(); if(c) svcLogSheet(c.id,null); }; $('openSvc').onclick=()=>{ if(DB) openService(); }; $('svcAddLog').disabled=$('openSvc').disabled=!DB||SIM.on; }
   if(!DB){ $('teamTitle').textContent='No team yet'; $('teamSub').textContent=''; ['memberList','carList'].forEach(i=>$(i).innerHTML=''); return; }
@@ -2557,9 +2575,9 @@ function carSheet(id){
   const F=[['unit','Fuel unit','sel'],['cap','Usable fuel (tank)'],['burn','Burn per lap (planned)'],['reserve','Reserve (laps)'],['lap','Race lap time (m:ss)','txt'],['pitLoss','Pit-lane loss (s)'],['fillRate','Fill rate (per min)'],['changeSec','Driver change (s)'],['jug','Jug size']];
   const ms=Object.entries(c.measured||{});
   const inUse=id&&DB.races.some(r=>r.status!=='done'&&r.carId===id);
-  openSheet(id?'Edit car':'Add car',fld('Name',`<input id="cName" type="text" value="${esc(c.name)}">`)+F.map(([k,l,t])=>fld(l,t==='sel'?`<select id="c_${k}"><option value="gal">US gal</option><option value="L" ${c[k]==='L'?'selected':''}>litres</option></select>`:`<input id="c_${k}" type="${t==='txt'?'text':'number'}" inputmode="decimal" step="any" value="${esc(c[k])}">`)).join('')+(ms.length?`<div class="hint">Measured burn: ${ms.map(([k,v])=>`${trackName(k)} ${Math.round(v*1000)/1000}/lap`).join(' · ')}</div>`:''),
+  openSheet(id?'Edit car':'Add car',fld('Name',`<input id="cName" type="text" value="${esc(c.name)}">`)+fld('Race number',`<input id="cNum" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 55" value="${esc(c.num||'')}">`)+F.map(([k,l,t])=>fld(l,t==='sel'?`<select id="c_${k}"><option value="gal">US gal</option><option value="L" ${c[k]==='L'?'selected':''}>litres</option></select>`:`<input id="c_${k}" type="${t==='txt'?'text':'number'}" inputmode="decimal" step="any" value="${esc(c[k])}">`)).join('')+(ms.length?`<div class="hint">Measured burn: ${ms.map(([k,v])=>`${trackName(k)} ${Math.round(v*1000)/1000}/lap`).join(' · ')}</div>`:''),
     [...(id&&!inUse&&DB.team.cars.length>1?[{label:'Remove',cls:'dng',fn:()=>{ if(confirm('Remove '+c.name+'?')){ DB.team.cars=DB.team.cars.filter(x=>x.id!==id); closeSheet(); reloadActive(); } }}]:[]),
-     {label:'Save',cls:'pri',fn:()=>{ if(c.measured&&c.unit&&val('c_unit')!==c.unit) Object.keys(c.measured).forEach(t=>{ c.measured[t]=convVol('burn',c.measured[t],c.unit,val('c_unit')); }); c.name=val('cName').trim()||'Car'; F.forEach(([k,,t])=>{ c[k]=t==='sel'||t==='txt'?val('c_'+k):(parseFloat(val('c_'+k))||0); }); if(!id){ c.id=uid(); c.useMeasured=1; DB.team.cars.push(c); } closeSheet(); hydrate(); bind(); update(); dbSave(); }}]);
+     {label:'Save',cls:'pri',fn:()=>{ if(c.measured&&c.unit&&val('c_unit')!==c.unit) Object.keys(c.measured).forEach(t=>{ c.measured[t]=convVol('burn',c.measured[t],c.unit,val('c_unit')); }); c.name=val('cName').trim()||'Car'; { const n=val('cNum').replace(/[^0-9A-Za-z]/g,'').slice(0,6); if(n) c.num=n; else delete c.num; } F.forEach(([k,,t])=>{ c[k]=t==='sel'||t==='txt'?val('c_'+k):(parseFloat(val('c_'+k))||0); }); if(!id){ c.id=uid(); c.useMeasured=1; DB.team.cars.push(c); } closeSheet(); hydrate(); bind(); update(); dbSave(); }}]);
   watchUnit('c_unit',{cap:'c_cap',burn:'c_burn',fillRate:'c_fillRate',jug:'c_jug'});
 }
 function teamSheet(){
@@ -3523,6 +3541,7 @@ const HELP={
   plan_ctx:{t:'Which plan this is',read:'The race you’re planning: its name, series, track, date and car. Each race has its own plan.',means:'PitDog works out the stints, stops and fuel from the drivers, race rules and car further down. Every change saves straight away and reaches the team; there’s no apply or save button. On race day the race screen follows this plan.',can:'‹ Season goes back to every race, to plan another one. Share shows a QR code so another phone or iPad opens this race. The numbered steps jump to each section.',cant:'One plan per race (copy a race with “Same team, new day”).'},
   money:{t:'Team money',read:'Who paid what for the team: parts, fuel, tyres, repairs, entry fees, accommodation, travel. Each expense is for the team, a race or a car.',means:'PitDog works out each person’s share and the fewest payments that square everyone up. Shared with the whole team when it’s online; works with no signal.',can:'Anyone on the team can add an expense. Edit or delete your own (the owner and pit wall can fix anyone’s).',cant:'It doesn’t move money: record payments when people actually pay each other.'},
   tracks:{t:'Your tracks',read:'Tracks PitDog doesn’t list, added by your team: the name, the lap length and where it is.',means:'They show at the top of every track list. The lap length counts distance (season, car service); the location gives the race-day weather and radar.',can:'The owner and pit wall add and change them; everyone on the team sees them.',cant:'No track map for your own tracks.'},
+  timing:{t:'Live timing',read:'Your car in the timer’s live feed: position in class and overall, laps, last and best lap, laps since the last stop, and the cars just ahead and behind in your class, with the flag the timer has out.',means:'The timer’s MyLaps Orbits sends its results as a “scoreboard feed”. PitDog matches your car by its race number (Team → Cars). Stops are spotted from laps much slower than the rest of the field, because the timing loop is only at the start/finish line.',can:'Replay a recorded feed (Team → Live timing) at ×1 to ×300 and pick any car to follow. It runs only on this device and never touches your race log.',cant:'Not live at the track yet: that needs the timer’s OK and a small relay at the timing stand. Gaps are taken at the line, so they lag by up to a lap.'},
   service:{t:'Car service',read:'Each car’s service plan (jobs to do every so many races, km/mi, hours in the car or months, or by an expiry date) and the log of work done.',means:'PitDog counts the races, distance (laps × track length) and time in the car from your finished races, plus any track sessions you add. It warns on Home before the race that would take a job past its interval.',can:'Anyone on the team logs work and sessions. The owner and pit wall set up the plan. A cost goes to Team money for that car.',cant:'Distance needs the track’s lap length: listed tracks have it; add it to your own tracks.'},
   service_due:{t:'What’s due',read:'Red = due now; amber = due before the next race (or soon); green = fine; grey = not logged yet.',means:'Each job counts from the last time it was logged. Whichever interval runs out first makes it due.',can:'Tap Done when the job is done (set the date to log an earlier one). Tap a job to change its intervals or see when it was done.',cant:'A job never logged has no counter yet: log the last time it was done.'},
   service_log:{t:'Service log',read:'Work done on the car and track sessions, newest first, with the races in between.',means:'Shared with the team and works with no signal, like Team money.',can:'Tap an entry to edit or delete it (your own; the owner and pit wall can fix anyone’s).',cant:'—'},
@@ -4249,6 +4268,145 @@ function trackSheet(id,onSaved){ if(!DB) return; ttSync(); if(!SIM.on) dbSave();
     catch(e){ if($('tkRes')) box.innerHTML='<div class="hint">No signal. Type the latitude and longitude, or tap Use my location at the track.</div>'; } };
   $('tkHere').onclick=()=>{ if(!navigator.geolocation){ toast2('This device can’t share its location.'); return; }
     navigator.geolocation.getCurrentPosition(p=>{ if($('tkLat')){ setLL(p.coords.latitude,p.coords.longitude); toast2('Location set'); } },()=>toast2('Couldn’t get the location (allow it in the browser).'),{enableHighAccuracy:false,timeout:15000,maximumAge:600000}); }; }
+/* ================= LIVE TIMING (Orbits scoreboard feed, RMonitor) =================
+The timer's MyLaps Orbits serves its results live as an RMonitor stream (the "scoreboard feed", TCP port 50000): one
+text line per message. PitDog reads it line by line (rmonLine) into TIMING: the field, each car's laps, position, last
+and best lap, every passing, and the flag. Your car is TIMING.follow (its race number). The only source so far is a
+recorded feed replayed on this device (Team → Live timing); a live relay from the timing stand comes later. Nothing here
+is saved or synced: it's display only and never touches the race log. One timing loop (start/finish) means no pit
+lane data, so stops are spotted from laps much slower than the rest of the field at the same moment. */
+let TIMING=null;
+const tmNew=()=>({cars:{},cls:{},flag:'',raceTime:0,tod:'',run:'',track:'',src:'',at:0,follow:''});
+function rmonCSV(line){ const out=[]; let cur='',q=false; for(const ch of line){ if(ch==='"'){ q=!q; continue; } if(ch===','&&!q){ out.push(cur); cur=''; continue; } cur+=ch; } out.push(cur); return out; }
+// "HH:MM:SS.sss", "MM:SS.sss" or "SS.sss" → seconds
+const rmT=s=>{ const p=String(s==null?'':s).trim().split(':').map(Number); if(!p.length||p.some(x=>!isFinite(x))||String(s).trim()==='') return NaN; return p.reduce((a,x)=>a*60+x,0); };
+function rmonLine(line){
+  line=String(line||'').trim(); if(line[0]!=='$') return false;
+  if(!TIMING) TIMING=tmNew(); const T=TIMING, f=rmonCSV(line), k=f[0];
+  const car=r=>{ r=String(r||'').trim(); if(!r) return null; return T.cars[r]||(T.cars[r]={reg:r,num:r,name:'',car:'',cls:'',laps:0,pos:0,total:0,last:0,best:0,bestLap:0,pass:[]}); };
+  let c;
+  switch(k){
+    case '$I': TIMING=Object.assign(tmNew(),{follow:T.follow,src:T.src,at:nowMs()}); return true;        // the timer reset the session
+    case '$E': if(f[1]==='TRACKNAME') T.track=f[2]||''; break;
+    case '$B': T.run=f[2]||''; break;
+    case '$C': T.cls[f[1]]=f[2]||''; break;
+    case '$A': if(!(c=car(f[1]))) return false; c.num=f[2]||c.reg; c.tx=f[3]||''; c.name=[f[4],f[5]].filter(Boolean).join(' ')||c.name; c.team=f[4]||''; c.car=f[5]||''; c.cls=f[7]||c.cls; break;
+    case '$COMP': if(!(c=car(f[1]))) return false; c.num=f[2]||c.num; c.cls=f[3]||c.cls; c.team=f[4]||c.team||''; c.car=f[5]||c.car||''; break;
+    case '$F': { const rt=rmT(f[4]); if(isFinite(rt)) T.raceTime=rt; T.tod=f[3]||''; T.flag=(f[5]||'').trim(); break; }
+    case '$G': if(!(c=car(f[2]))) return false; c.pos=parseInt(f[1])||0; c.laps=parseInt(f[3])||0; { const t=rmT(f[4]); if(isFinite(t)) c.total=t; } break;
+    case '$H': if(!(c=car(f[2]))) return false; c.bestLap=parseInt(f[3])||0; { const t=rmT(f[4]); if(isFinite(t)&&t>0) c.best=t; } break;
+    case '$J': { if(!(c=car(f[1]))) return false; const lt=rmT(f[2]), tt=rmT(f[3]);
+      if(isFinite(lt)&&lt>0){ c.last=lt; if(!c.best||lt<c.best) c.best=lt; c.pass.push({t:isFinite(tt)?tt:0,lap:lt,flag:T.flag}); if(c.pass.length>2000) c.pass.shift(); }
+      break; }
+    default: return false;
+  }
+  T.at=nowMs(); return true;
+}
+const tmName=c=>c?(c.team||c.car||''):'';
+const tmFmt=s=>!(s>0)?'–':s>=3600?fmt(s/60):`${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,'0')}`;
+// everything the screens show, for the followed car
+function tmView(){ const T=TIMING; if(!T) return null; const all=Object.values(T.cars); if(!all.length) return null;
+  const run=all.filter(c=>c.pos>0).sort((a,b)=>a.pos-b.pos), me=T.cars[T.follow]||null;
+  const v={T,run,all,me,cpos:0,ccount:0,ahead:null,behind:null,stops:[],since:0,med:0,mates:[],cls:''};
+  if(!me) return v;
+  v.mates=run.filter(c=>String(c.cls)===String(me.cls)); v.cpos=v.mates.indexOf(me)+1; v.ccount=v.mates.length; v.cls=T.cls[me.cls]||'';
+  if(v.cpos>1) v.ahead=v.mates[v.cpos-2]; if(v.cpos&&v.cpos<v.mates.length) v.behind=v.mates[v.cpos];
+  const green=me.pass.filter(p=>/green/i.test(p.flag)).map(p=>p.lap), laps=green.length>=5?green:me.pass.map(p=>p.lap);
+  if(laps.length){ const s=[...laps].sort((a,b)=>a-b); v.med=s[Math.floor(s.length/2)]; }
+  // a stop: a lap at least 2½ minutes slower than the rest of the field's laps at the same moment. Under a red or a
+  // yellow everyone is slow together, so only the car that went into the pits stands out (stops are 5 minutes or more).
+  const key=T.at+'|'+me.reg+'|'+me.pass.length;
+  if(tmView.key!==key){ tmView.key=key; tmView.stops=tmStops(T,me,v.med); }
+  v.stops=tmView.stops;
+  v.since=me.pass.length-(v.stops.length?v.stops[v.stops.length-1].lapNo:0);
+  return v; }
+function tmStops(T,me,own){ const others=Object.values(T.cars).filter(c=>c!==me&&c.pass.length), out=[];
+  const field=t=>{ const xs=[]; for(const c of others){ const ps=c.pass; let lo=0,hi=ps.length; while(lo<hi){ const m=(lo+hi)>>1; if(ps[m].t<t-60) lo=m+1; else hi=m; } for(let i=lo;i<ps.length&&ps[i].t<=t+60;i++) xs.push(ps[i].lap); }
+    if(xs.length<3) return 0; xs.sort((a,b)=>a-b); return xs[xs.length>>1]; };
+  me.pass.forEach((p,i)=>{ const base=field(p.t)||own; if(base&&p.lap>base+150) out.push({lapNo:i+1,lap:p.lap,t:p.t}); });
+  return out; }
+function tmGap(a,b){ if(!a||!b) return ''; if(a.laps!==b.laps){ const n=Math.abs(a.laps-b.laps); return n+' lap'+(n===1?'':'s'); } return Math.abs(a.total-b.total).toFixed(1)+' s'; }
+const tmFlagCls=f=>/green/i.test(f)?'g':/yellow/i.test(f)?'y':/red/i.test(f)?'r':/finish|check/i.test(f)?'f':'n';
+const tmFlagTxt=f=>/finish|check/i.test(f)?'CHEQUERED':(f||'–').toUpperCase();
+function tmSrcLine(v){ const T=v.T, bits=[TREPLAY.lines.length?'Replay'+(TREPLAY.timer?' ×'+TREPLAY.speed:' · paused'):'Live',T.track,T.run,T.raceTime>0?fmt(T.raceTime/60):''].filter(Boolean); return bits.map(esc).join(' · '); }
+function tmPickHTML(v,id){ const cs=[...v.all].sort((a,b)=>(parseInt(a.num)||1e9)-(parseInt(b.num)||1e9));
+  return `<label class="f" style="margin:8px 0 0">Your car <select id="${id}"><option value="">Pick your car…</option>${cs.map(c=>`<option value="${esc(c.reg)}" ${c.reg===v.T.follow?'selected':''}>#${esc(c.num)}${tmName(c)?' · '+esc(tmName(c)):''}</option>`).join('')}</select></label>`; }
+function tmCardHTML(v){ const me=v.me, T=v.T;
+  let h=`<h2><span>${ic('flag')} Live timing</span><span class="tmflag ${tmFlagCls(T.flag)}">${esc(tmFlagTxt(T.flag))}</span></h2><div class="sub" style="margin:0 0 10px">${tmSrcLine(v)}</div>`;
+  if(!me) return h+`<div class="hint" style="margin:0">${v.all.length} cars in the feed. Pick yours to see its position, laps and lap times.</div>`;
+  const last=v.stops[v.stops.length-1];
+  h+=`<div class="tmhero"><div><b>P${v.cpos||'–'}</b><small>${v.cls?esc(v.cls)+' · ':''}of ${v.ccount}</small></div><div><b>P${me.pos||'–'}</b><small>overall · of ${v.run.length}</small></div><div><b>${me.laps}</b><small>laps</small></div></div>
+    <div class="kpis" style="margin:10px 0"><div class="stat"><div class="v">${tmFmt(me.last)}</div><div class="l">last lap</div></div><div class="stat"><div class="v">${tmFmt(me.best)}</div><div class="l">best${me.bestLap?' · lap '+me.bestLap:''}</div></div><div class="stat"><div class="v">${v.since}</div><div class="l">laps since ${last?'stop':'start'}</div></div></div>
+    <div class="tmgaps"><div><small>Ahead in class</small><b>${v.ahead?'#'+esc(v.ahead.num)+' '+esc(tmName(v.ahead)):'–'}</b><span>${v.ahead?'+'+tmGap(v.ahead,me):'leading'}</span></div><div><small>Behind in class</small><b>${v.behind?'#'+esc(v.behind.num)+' '+esc(tmName(v.behind)):'–'}</b><span>${v.behind?'−'+tmGap(me,v.behind):''}</span></div></div>
+    <div class="hint" style="margin:8px 0 0">${v.stops.length?`Stops (spotted from slow laps): ${v.stops.length}, last on lap ${last.lapNo} (${tmFmt(last.lap)}).`:'No stops yet. PitDog spots them from laps much slower than the field.'} Your usual lap: ${tmFmt(v.med)}.</div>`;
+  const k=Math.max(0,Math.min(v.cpos-3,v.mates.length-5)), rows=v.mates.slice(k,k+5);
+  h+=`<div class="tmtable">${rows.map(c=>`<div class="${c===me?'me':''}"><span>${v.mates.indexOf(c)+1}</span><b>#${esc(c.num)} ${esc(tmName(c))}</b><span>${c.laps}</span><span>${tmFmt(c.last)}</span></div>`).join('')}</div>`;
+  return h; }
+function tmFollow(reg){ if(!TIMING) return; TIMING.follow=reg||''; TREPLAY.follow=TIMING.follow; renderTiming(true); renderTmCard(); }
+// a <select> rebuilt while it's open closes on the user: only rebuild it when the field or the pick changes
+function tmPickInto(box,v,id){ const sig=v.all.length+'|'+v.T.follow; if(box.dataset.sig===sig) return; box.dataset.sig=sig; box.innerHTML=tmPickHTML(v,id); const s=$(id); if(s) s.onchange=()=>tmFollow(s.value); }
+function renderTiming(force){ const box=$('timingCard'); if(!box) return; const v=tmView();
+  if(!v){ box.style.display='none'; box.dataset.sig=''; } else { box.style.display='block';
+    if(!$('tmMain')){ box.innerHTML='<div id="tmMain"></div><div id="tmPickBox"></div>'; force=true; }
+    const sig=[TIMING.at,TIMING.follow,TREPLAY.timer?TREPLAY.speed:0].join('|');
+    if(force||box.dataset.sig!==sig){ box.dataset.sig=sig; $('tmMain').innerHTML=tmCardHTML(v); }
+    if(force) $('tmPickBox').dataset.sig=''; tmPickInto($('tmPickBox'),v,'tmFollow'); }
+  const cc=$('ccTiming'); if(!cc) return;
+  if(!v||!v.me){ cc.style.display='none'; return; } cc.style.display='block'; const me=v.me;
+  cc.innerHTML=`<div class="cc-h"><span><i></i>Timing</span><span class="tmflag ${tmFlagCls(v.T.flag)}">${esc(tmFlagTxt(v.T.flag))}</span></div>
+    <div class="cc-row"><div class="cc-kv"><div class="cc-lbl">${v.cls?esc(v.cls):'Class'}</div><div class="v mono">P${v.cpos||'–'}<small>/${v.ccount}</small></div></div><div class="cc-kv"><div class="cc-lbl">Overall</div><div class="v mono">P${me.pos||'–'}</div></div><div class="cc-kv"><div class="cc-lbl">Laps</div><div class="v mono">${me.laps}</div></div></div>
+    <div class="cc-row"><div class="cc-kv"><div class="cc-lbl">Last</div><div class="v mono">${tmFmt(me.last)}</div></div><div class="cc-kv"><div class="cc-lbl">Best</div><div class="v mono">${tmFmt(me.best)}</div></div><div class="cc-kv"><div class="cc-lbl">Since stop</div><div class="v mono">${v.since}</div></div></div>
+    <div class="cc-sub mono" style="margin-top:6px">${v.ahead?'ahead #'+esc(v.ahead.num)+' +'+tmGap(v.ahead,me):'leading class'}${v.behind?' · behind #'+esc(v.behind.num)+' −'+tmGap(me,v.behind):''}</div>`; }
+/* ---- replay a recorded feed: lines "ms<TAB>$…" (tools/orbits_backup.py, or a capture); plain lines play all at once */
+const TREPLAY={lines:[],i:0,t0:0,base:0,speed:60,timer:null,name:'',follow:'',green:0,end:0};
+function tmLoad(text,name){
+  const lines=[]; String(text||'').split(/\r?\n/).forEach(l=>{ const m=l.match(/^(\d+)\t(\$.*)$/); if(m) lines.push({ms:+m[1],line:m[2]}); else if(l.trim()[0]==='$') lines.push({ms:0,line:l.trim()}); });
+  if(!lines.some(x=>/^\$(A|COMP|G|J)\b/.test(x.line))) return false;
+  tmStop(); Object.assign(TREPLAY,{lines,i:0,base:0,name:String(name||'').slice(0,80)});
+  const g=lines.find(x=>/^\$F,/.test(x.line)&&/green/i.test(rmonCSV(x.line)[5]||'')); TREPLAY.green=g?Math.max(0,g.ms-5000):0; TREPLAY.end=lines[lines.length-1].ms;
+  TIMING=tmNew(); TIMING.src='replay'; TIMING.follow=TREPLAY.follow||''; return true; }
+function tmAt(ms){ // play the feed up to ms (from the start when going back)
+  if(ms<TREPLAY.base||TREPLAY.i===0){ TIMING=Object.assign(tmNew(),{src:'replay',follow:TREPLAY.follow||(TIMING&&TIMING.follow)||''}); TREPLAY.i=0; }
+  const L=TREPLAY.lines; while(TREPLAY.i<L.length&&L[TREPLAY.i].ms<=ms){ rmonLine(L[TREPLAY.i].line); TREPLAY.i++; }
+  TREPLAY.base=ms; if(TIMING&&TREPLAY.follow&&!TIMING.follow) TIMING.follow=TREPLAY.follow; }
+function tmPlay(speed){ if(!TREPLAY.lines.length) return; if(speed) TREPLAY.speed=speed;
+  if(TREPLAY.base<TREPLAY.green) tmAt(TREPLAY.green);           // nobody wants to watch the warm-up
+  TREPLAY.t0=nowMs(); TREPLAY.from=TREPLAY.base; clearInterval(TREPLAY.timer); TREPLAY.timer=setInterval(tmTick,250); tmTick(); }
+function tmTick(){ if(!TREPLAY.timer) return; const ms=TREPLAY.from+(nowMs()-TREPLAY.t0)*TREPLAY.speed; tmAt(Math.min(ms,TREPLAY.end));
+  if(ms>=TREPLAY.end){ clearInterval(TREPLAY.timer); TREPLAY.timer=null; } renderTiming(); renderTmCard(); }
+function tmStop(){ clearInterval(TREPLAY.timer); TREPLAY.timer=null; }
+function tmClose(){ tmStop(); TREPLAY.lines=[]; TREPLAY.i=0; TREPLAY.base=0; TIMING=null; renderTiming(true); renderTmCard(); }
+// Team tab card: what live timing is, and the replay controls
+function renderTmCard(){ const b=$('tmBody'); if(!b) return;
+  if(!TREPLAY.lines.length){ if(b.dataset.sig==='empty') return; b.dataset.sig='empty';
+    b.innerHTML=`<div class="sub" style="margin:0 0 10px">When the timer shares their timing feed (MyLaps Orbits’ scoreboard feed), PitDog shows your car’s position, laps, lap times and gaps in class on the Race tab. It isn’t live at the track yet: you can replay a recorded feed to see how it works.</div>
+      <div class="hint" style="margin:0 0 10px">Your car is matched by its race number: set it in Team → Cars.</div>
+      <button class="btn full" id="tmOpen">Replay a recorded feed…</button>`;
+    $('tmOpen').onclick=()=>$('tmFile').click(); return; }
+  const v=tmView(), pct=TREPLAY.end?Math.min(100,TREPLAY.base/TREPLAY.end*100):0;
+  const sig=[TREPLAY.speed,!!TREPLAY.timer,TREPLAY.name].join('|');
+  if(b.dataset.sig===sig&&$('tmInfo')){ $('tmInfo').innerHTML=v?tmSrcLine(v):''; $('tmBar').style.width=pct+'%'; if(v) tmPickInto($('tmPick2'),v,'tmFollow2'); return; }
+  b.dataset.sig=sig;
+  b.innerHTML=`<div class="sub" style="margin:0 0 6px"><b>${esc(TREPLAY.name||'Recorded feed')}</b><br><span id="tmInfo">${v?tmSrcLine(v):''}</span></div>
+    <div class="tmbar"><b id="tmBar" style="width:${pct}%"></b></div>
+    <div class="chips" id="tmSpeeds" style="margin-bottom:8px">${[1,10,60,300].map(s=>`<button class="chipbtn ${TREPLAY.speed===s?'sel':''}" data-sp="${s}">×${s}</button>`).join('')}</div>
+    <div id="tmPick2"></div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="tmPause" style="flex:1">${TREPLAY.timer?'Pause':'Play'}</button><button class="btn" id="tmRace" style="flex:1">Race tab</button><button class="btn" id="tmEnd" style="flex:1">Close</button></div>
+    <div class="hint" style="margin:10px 0 0">Only on this device. Nothing is saved, and your race log isn’t touched.</div>`;
+  b.querySelectorAll('[data-sp]').forEach(x=>x.onclick=()=>tmPlay(+x.dataset.sp));
+  $('tmPause').onclick=()=>{ if(TREPLAY.timer) tmStop(); else tmPlay(); renderTmCard(); };
+  $('tmRace').onclick=()=>go('race');
+  $('tmEnd').onclick=()=>tmClose();
+  if(v) tmPickInto($('tmPick2'),v,'tmFollow2'); }
+function tmPickFile(file){ if(!file) return; const rd=new FileReader();
+  rd.onload=()=>{ if(!tmLoad(rd.result,file.name)){ alert('That file isn’t a timing feed PitDog can read (RMonitor lines starting with $).'); return; }
+    const num=tmTeamNum(); if(num&&TIMING){ /* follow your own car when it's in the feed (after the field is known) */ tmAt(TREPLAY.green); const c=Object.values(TIMING.cars).find(x=>String(x.num)===num); if(c){ TIMING.follow=c.reg; TREPLAY.follow=c.reg; } }
+    tmPlay(); };
+  rd.readAsText(file); }
+// the race number of the car racing today (or the team's first car with one)
+$('tmFile').onchange=e=>{ tmPickFile(e.target.files[0]); e.target.value=''; };
+function tmTeamNum(){ if(!DB) return ''; const r=activeRace(), c=r&&carById(r.carId); return String((c&&c.num)||(DB.team.cars.find(x=>x.num)||{}).num||''); }
+
 /* ================= CAR SERVICE ================= */
 // Each car has a service plan (car.svc, in the team doc: the owner and pit wall edit it) of things to do every so many races,
 // km/mi or hours in the car, every so many months, or by a date (an expiry). The log of work done and of extra track sessions
@@ -4446,7 +4604,7 @@ function devCardHTML(){ const it=devReady(); if(!it.length) return ''; const bad
   return `<div class="card" id="devCard" data-help="home_device"><h2><span>This device</span><span class="${bad.length?'dv-warn':'dv-ok'}">${bad.length?bad.length+' to fix':'ready'}</span></h2>`+
     (bad.length?it.map(([t,ok,tip])=>`<div class="dvrow ${ok?'ok':'no'}">${ic(ok?'check':'alert')}<div><b>${t}</b>${ok?'':`<small>${tip}</small>`}</div></div>`).join(''):`<div class="dvrow ok">${ic('check')}<div><b>Ready for race day</b><small>${it.map(x=>x[0]).join(' · ')}</small></div></div>`)+'</div>'; }
 function setSound(on){ SND.on=on; store.set('pitdog_sound',on?'1':'0'); if(on){ sndUnlock(); tone('served'); } else silentLoop(false); toast2(on?'Sound alerts on'+(IOS?' (they play even with the silent switch on)':''):'Sound alerts off'); }
-setInterval(()=>{ try{ const lv=live(); P=plan(lv); renderRace(); soundTick(lv,P); updBar(); if($('tab-race').classList.contains('on')) renderTeam(lv); if($('tab-plan').classList.contains('on')) renderPlan(P,lv); }catch(e){} },500);
+setInterval(()=>{ try{ renderTiming(); }catch(e){} try{ const lv=live(); P=plan(lv); renderRace(); soundTick(lv,P); updBar(); if($('tab-race').classList.contains('on')) renderTeam(lv); if($('tab-plan').classList.contains('on')) renderPlan(P,lv); }catch(e){} },500);
 show(SYNC.joinCode&&DB?'team':startTab()); if(SYNC.joinCode) setTimeout(()=>{ const sc=$('syncCard'); if(sc) sc.scrollIntoView({block:'start'}); },60); if($('tab-home').classList.contains('on')) renderHome(); if($('tab-team').classList.contains('on')) renderTeamTab();
 restoreSession();
 applyView();

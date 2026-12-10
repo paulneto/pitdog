@@ -17,3 +17,6 @@ marketing/promo/source/*.wav
 marketing/promo/source/video*.mp4
 _site/
 .serve/
+
+# race timing data from organisers (other teams' names, transponders): private, never commit
+timing-data/

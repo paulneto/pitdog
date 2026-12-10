@@ -14,7 +14,7 @@ setTimeout(async () => {
   expect(listed.length >= 50 && listed.every(k => lapKm(k) > 0.5 && lapKm(k) < 10), 'every listed track has a lap length: ' + listed.filter(k => !(lapKm(k) > 0.5)).join(','));
   expect(Object.keys(TRACKMAP).every(k => TRACKS[k]) && listed.every(k => TRACKS[k][1] != null), 'every outline belongs to a listed track; every listed track has a location');
   go('team');
-  expect($('trackCard') && /PitDog doesn’t list/.test(txt('trackList')), 'Team tab: a Your tracks card that says what it’s for');
+  expect($('tracksCard') && /PitDog doesn’t list/.test(txt('trackList')), 'Team tab: a Your tracks card that says what it’s for');
 
   // + Add: validation, then save in miles
   click('addTrack'); expect(/Add your own track/.test(txt('sheetT')) && val('tkU') === 'mi', 'the sheet opens, in miles for a gallon car');
