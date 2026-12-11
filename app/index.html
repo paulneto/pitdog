@@ -40,6 +40,44 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .tmhero b{display:block;font-size:28px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.tmhero small{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tmgaps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tmgaps div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
   .tmgaps small{display:block;font-size:11px;color:var(--muted)}.tmgaps b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmgaps span{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+  .tmsay{margin:0 0 10px;font-size:16px;line-height:1.4}
+  .tmlines{margin-top:10px;border-top:1px solid var(--line)}.tmlines div{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+  .tmlines span{color:var(--muted);flex:0 0 auto}.tmlines b{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;min-width:0}
+  body[data-tab="timing"] main{max-width:1180px}
+  .tvgrid{display:grid;gap:12px}.tvgrid>.tvcol{min-width:0}.tvgrid .card{margin-bottom:0}.tvcol>.card+.card{margin-top:12px}
+  @media (min-width:900px){ .tvgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start} .tvmap{max-height:calc(100vh - 380px)} }
+  .tvtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tvtop b{font-family:var(--font-num);font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+  .tvtl{position:relative;height:36px;margin:12px 0 4px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;touch-action:none;cursor:pointer}
+  .tvtl i{position:absolute;top:0;bottom:0}.tvtl i.g{background:color-mix(in srgb,var(--green) 30%,transparent)}.tvtl i.y{background:var(--yellow)}.tvtl i.r{background:var(--red)}.tvtl i.f{background:color-mix(in srgb,var(--text) 35%,transparent)}
+  .tvtl .mk{position:absolute;bottom:0;width:0;height:0;margin-left:-6px;border:6px solid transparent;border-bottom:9px solid var(--text);pointer-events:none}
+  .tvtl .hd{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--text);box-shadow:0 0 0 1px var(--bg);pointer-events:none}
+  .tvtlx{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tvctl{display:flex;gap:8px;margin-top:12px;align-items:stretch}.tvctl>.btn{flex:0 0 96px;min-height:48px;font-weight:800}.tvctl .chips{margin:0;flex:1;flex-wrap:nowrap}.tvctl .chipbtn{min-width:0}
+  .tvmap{display:block;width:100%;height:auto;max-height:62vh;color:var(--text)}
+  .tvmap .tl{fill:none;stroke:currentColor;stroke-width:9px;stroke-linejoin:round;stroke-linecap:round;opacity:.22}
+  .tvmap .tp{fill:none;stroke:var(--muted);stroke-width:3px;stroke-dasharray:6 4;stroke-linecap:round}
+  .tvmap .tvsf{fill:var(--text)}
+  .tvd{cursor:pointer}.tvd circle{fill:var(--k);stroke:var(--bg);stroke-width:2px}.tvd.me circle{stroke:var(--text);stroke-width:3px}
+  .tvd text{font:800 40px var(--font-num);fill:var(--text);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:10px;pointer-events:none}
+  .tvd.dim{opacity:.2}.tvd.pit circle{stroke-dasharray:4 3}
+  .tvleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+  .tvleg i,.tvsw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--k)}
+  .tvleg i.s{background:var(--amber)}.tvleg i.y{background:var(--yellow)}.tvleg i.r{background:var(--red)}.tvleg i.b{background:var(--green)}
+  .cc-link{background:none;border:1px solid var(--cc-line);color:var(--cc-acc);font:inherit;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:var(--cc-r);cursor:pointer;min-height:36px}
+  #tvFilt{margin-bottom:10px}#tvFilt .chipbtn{flex:0 1 auto;min-width:64px;min-height:44px}
+  .tvlist{border-top:1px solid var(--line)}
+  .tvlist .r{display:grid;grid-template-columns:28px minmax(0,1fr) 40px 70px 62px;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums;cursor:pointer;min-height:48px}
+  .tvlist .r>span:nth-child(n+3){text-align:right}.tvlist .r>span:first-child{color:var(--muted);font-weight:700}
+  .tvlist .r.hd{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;cursor:default;min-height:0;font-weight:700}
+  .tvlist .r b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tvlist .r small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tvlist .r.me{background:color-mix(in srgb,var(--brand) 10%,transparent)}
+  .tvpit{font-style:normal;font-weight:800;color:var(--amber)}
+  .tvh3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+  .tvchart{display:block;width:100%;height:140px;background:var(--panel2);border-radius:8px}
+  .tvchart rect{fill:color-mix(in srgb,var(--text) 40%,transparent)}.tvchart rect.s{fill:var(--amber)}.tvchart rect.y{fill:var(--yellow)}.tvchart rect.r{fill:var(--red)}.tvchart rect.b{fill:var(--green)}
+  .tvchart line{stroke:var(--text);stroke-width:1.5px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;opacity:.7}
+  .tvpick .f{margin:0 0 12px !important}
   .tmtable{margin-top:10px;border-top:1px solid var(--line)}.tmtable div{display:grid;grid-template-columns:26px 1fr 44px 64px;gap:8px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
   .tmtable div b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmtable div span:not(:first-child){text-align:right;color:var(--muted)}
   .tmtable div.me{background:color-mix(in srgb,var(--brand) 10%,transparent)}.tmtable div.me b{font-weight:900}
@@ -859,6 +897,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <section class="tab" id="tab-records"><div class="backbar"><button class="btn" data-back="home">‹ Home</button><b>Team records</b></div><div id="recordsBody"></div></section>
 <section class="tab" id="tab-season"><div class="backbar"><b>Season</b><button class="btn pri2" id="seasonAdd" style="margin-left:auto;min-height:44px">+ New race</button></div><div id="seasonBody"></div></section>
 <section class="tab" id="tab-money"><div class="backbar"><button class="btn" data-back="team">‹ Team</button><b>Team money</b></div><div id="moneyBody"></div></section>
+<section class="tab" id="tab-timing"><div class="backbar"><button class="btn" data-back="team">‹ Team</button><b>Timing</b></div><div id="tvBody"></div></section>
 <section class="tab" id="tab-service"><div class="backbar"><button class="btn" data-back="team">‹ Team</button><b>Car service</b></div><div id="svcBody"></div></section>
 <section class="tab" id="tab-debrief"><div class="backbar"><button class="btn" data-back="home">‹ Home</button><b>Debrief</b></div><div id="debriefBody"></div></section>
 <!-- ================= RACE ================= -->
@@ -2021,9 +2060,10 @@ function fixStopSheet(){
 }
 const lv0=()=>live();
 document.addEventListener('click',ev=>{ const b=ev.target.closest('[data-act="fix"]'); if(b){ ev.stopPropagation(); fixStopSheet(); return; } const rd=ev.target.closest('[data-radar]'); if(rd){ ev.stopPropagation(); if(rd.closest('#homeBody')){ const nr=nextRace(); if(nr&&nr.id!==DB.activeRaceId){ dbSave(); DB.activeRaceId=nr.id; reloadActive(); } } radarSheet(); } });
-const TAB_PARENT={lab:'plan',log:'race',debrief:'season',records:'home',money:'team',service:'team'};
+const TAB_PARENT={lab:'plan',log:'race',debrief:'season',records:'home',money:'team',service:'team',timing:'team'};
 function show(tab){ const par=TAB_PARENT[tab]||tab; document.body.dataset.tab=tab; document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+tab)); document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===par)); $('actionBar').style.display=tab==='race'?'block':'none'; window.scrollTo(0,0); }
-function go(tab){ show(tab); if(tab==='race'&&DB) update(); if(tab==='records') renderRecords(); if(tab==='lab') renderLab(); if(tab==='home') renderHome(); if(tab==='log') renderLog(); if(tab==='team') renderTeamTab(); if(tab==='money') renderMoney(); if(tab==='service') renderService(); if(tab==='season') renderSeason(); if(tab==='plan') renderPlanCtx(true); }
+function go(tab){ if(tab==='timing'&&document.body.classList.contains('cc-on')){ store.set('pitdog_view','phone'); applyView(); }   // the Timing view is a page of its own; ⊞ COMMAND CENTER brings the CC back
+  show(tab); if(tab==='race'&&DB) update(); if(tab==='records') renderRecords(); if(tab==='lab') renderLab(); if(tab==='home') renderHome(); if(tab==='log') renderLog(); if(tab==='team') renderTeamTab(); if(tab==='money') renderMoney(); if(tab==='service') renderService(); if(tab==='timing') renderTV(true); if(tab==='season') renderSeason(); if(tab==='plan') renderPlanCtx(true); }
 document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{ buzz(8); go(b.dataset.tab); });
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.back));
 // the plan as text for the team chat: stints in order with each stop's fuel, then each driver's times
@@ -3541,7 +3581,7 @@ const HELP={
   plan_ctx:{t:'Which plan this is',read:'The race you’re planning: its name, series, track, date and car. Each race has its own plan.',means:'PitDog works out the stints, stops and fuel from the drivers, race rules and car further down. Every change saves straight away and reaches the team; there’s no apply or save button. On race day the race screen follows this plan.',can:'‹ Season goes back to every race, to plan another one. Share shows a QR code so another phone or iPad opens this race. The numbered steps jump to each section.',cant:'One plan per race (copy a race with “Same team, new day”).'},
   money:{t:'Team money',read:'Who paid what for the team: parts, fuel, tyres, repairs, entry fees, accommodation, travel. Each expense is for the team, a race or a car.',means:'PitDog works out each person’s share and the fewest payments that square everyone up. Shared with the whole team when it’s online; works with no signal.',can:'Anyone on the team can add an expense. Edit or delete your own (the owner and pit wall can fix anyone’s).',cant:'It doesn’t move money: record payments when people actually pay each other.'},
   tracks:{t:'Your tracks',read:'Tracks PitDog doesn’t list, added by your team: the name, the lap length and where it is.',means:'They show at the top of every track list. The lap length counts distance (season, car service); the location gives the race-day weather and radar.',can:'The owner and pit wall add and change them; everyone on the team sees them.',cant:'No track map for your own tracks.'},
-  timing:{t:'Live timing',read:'Your car in the timer’s live feed: position in class and overall, laps, last and best lap, laps since the last stop, and the cars just ahead and behind in your class, with the flag the timer has out.',means:'The timer’s MyLaps Orbits sends its results as a “scoreboard feed”. PitDog matches your car by its race number (Team → Cars). Stops are spotted from laps much slower than the rest of the field, because the timing loop is only at the start/finish line.',can:'Replay a recorded feed (Team → Live timing) at ×1 to ×300 and pick any car to follow. It runs only on this device and never touches your race log.',cant:'Not live at the track yet: that needs the timer’s OK and a small relay at the timing stand. Gaps are taken at the line, so they lag by up to a lap.'},
+  timing:{t:'Live timing',read:'Your car in the timer’s live feed: position in class and overall, laps, last and best lap, laps since the last stop, and the cars just ahead and behind in your class, with the flag the timer has out.',means:'The timer’s MyLaps Orbits sends its results as a “scoreboard feed”. PitDog matches your car by its race number (Team → Cars). Stops are spotted from laps much slower than the rest of the field, because the timing loop is only at the start/finish line.',can:'Open the Timing view to watch the race: every car as a dot on the track map, the running order (all cars, one class or one car), a timeline of the flags you can drag through, and any car’s laps as bars with its stops. Replay a recorded feed (Team → Live timing) at ×1 to ×300 and pick any car to follow. It runs only on this device and never touches your race log.',cant:'Not live at the track yet: that needs the timer’s OK and a small relay at the timing stand. Gaps are taken at the line, so they lag by up to a lap.'},
   service:{t:'Car service',read:'Each car’s service plan (jobs to do every so many races, km/mi, hours in the car or months, or by an expiry date) and the log of work done.',means:'PitDog counts the races, distance (laps × track length) and time in the car from your finished races, plus any track sessions you add. It warns on Home before the race that would take a job past its interval.',can:'Anyone on the team logs work and sessions. The owner and pit wall set up the plan. A cost goes to Team money for that car.',cant:'Distance needs the track’s lap length: listed tracks have it; add it to your own tracks.'},
   service_due:{t:'What’s due',read:'Red = due now; amber = due before the next race (or soon); green = fine; grey = not logged yet.',means:'Each job counts from the last time it was logged. Whichever interval runs out first makes it due.',can:'Tap Done when the job is done (set the date to log an earlier one). Tap a job to change its intervals or see when it was done.',cant:'A job never logged has no counter yet: log the last time it was done.'},
   service_log:{t:'Service log',read:'Work done on the car and track sessions, newest first, with the races in between.',means:'Shared with the team and works with no signal, like Team money.',can:'Tap an entry to edit or delete it (your own; the owner and pit wall can fix anyone’s).',cant:'—'},
@@ -4306,9 +4346,10 @@ const tmName=c=>c?(c.team||c.car||''):'';
 const tmFmt=s=>!(s>0)?'–':s>=3600?fmt(s/60):`${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,'0')}`;
 // everything the screens show, for the followed car
 function tmView(){ const T=TIMING; if(!T) return null; const all=Object.values(T.cars); if(!all.length) return null;
-  const run=all.filter(c=>c.pos>0).sort((a,b)=>a.pos-b.pos), me=T.cars[T.follow]||null;
-  const v={T,run,all,me,cpos:0,ccount:0,ahead:null,behind:null,stops:[],since:0,med:0,mates:[],cls:''};
-  if(!me) return v;
+  // the running order: most laps, then who got there first. Orbits' own positions go stale for a car that retires.
+  const run=all.filter(c=>c.pos>0||c.laps>0).sort((a,b)=>(b.laps-a.laps)||((a.total||1e9)-(b.total||1e9))||(a.pos-b.pos)), me=T.cars[T.follow]||null;
+  const v={T,run,all,me,cpos:0,opos:0,ccount:0,ahead:null,behind:null,stops:[],since:0,med:0,mates:[],cls:''};
+  if(!me) return v; v.opos=run.indexOf(me)+1;
   v.mates=run.filter(c=>String(c.cls)===String(me.cls)); v.cpos=v.mates.indexOf(me)+1; v.ccount=v.mates.length; v.cls=T.cls[me.cls]||'';
   if(v.cpos>1) v.ahead=v.mates[v.cpos-2]; if(v.cpos&&v.cpos<v.mates.length) v.behind=v.mates[v.cpos];
   const green=me.pass.filter(p=>/green/i.test(p.flag)).map(p=>p.lap), laps=green.length>=5?green:me.pass.map(p=>p.lap);
@@ -4331,51 +4372,57 @@ const tmFlagTxt=f=>/finish|check/i.test(f)?'CHEQUERED':(f||'–').toUpperCase();
 function tmSrcLine(v){ const T=v.T, bits=[TREPLAY.lines.length?'Replay'+(TREPLAY.timer?' ×'+TREPLAY.speed:' · paused'):'Live',T.track,T.run,T.raceTime>0?fmt(T.raceTime/60):''].filter(Boolean); return bits.map(esc).join(' · '); }
 function tmPickHTML(v,id){ const cs=[...v.all].sort((a,b)=>(parseInt(a.num)||1e9)-(parseInt(b.num)||1e9));
   return `<label class="f" style="margin:8px 0 0">Your car <select id="${id}"><option value="">Pick your car…</option>${cs.map(c=>`<option value="${esc(c.reg)}" ${c.reg===v.T.follow?'selected':''}>#${esc(c.num)}${tmName(c)?' · '+esc(tmName(c)):''}</option>`).join('')}</select></label>`; }
-function tmCardHTML(v){ const me=v.me, T=v.T;
+const tmOrd=n=>!(n>0)?'–':n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+function tmCardHTML(v){ const me=v.me, T=v.T, open='<button class="btn full" id="tmTV" style="margin-top:12px">Open timing view: map, every car, laps</button>';
   let h=`<h2><span>${ic('flag')} Live timing</span><span class="tmflag ${tmFlagCls(T.flag)}">${esc(tmFlagTxt(T.flag))}</span></h2><div class="sub" style="margin:0 0 10px">${tmSrcLine(v)}</div>`;
-  if(!me) return h+`<div class="hint" style="margin:0">${v.all.length} cars in the feed. Pick yours to see its position, laps and lap times.</div>`;
+  if(!me) return h+`<div class="hint" style="margin:0">${v.all.length} cars in the feed. Pick yours below to see where it is.</div>`+open;
   const last=v.stops[v.stops.length-1];
-  h+=`<div class="tmhero"><div><b>P${v.cpos||'–'}</b><small>${v.cls?esc(v.cls)+' · ':''}of ${v.ccount}</small></div><div><b>P${me.pos||'–'}</b><small>overall · of ${v.run.length}</small></div><div><b>${me.laps}</b><small>laps</small></div></div>
-    <div class="kpis" style="margin:10px 0"><div class="stat"><div class="v">${tmFmt(me.last)}</div><div class="l">last lap</div></div><div class="stat"><div class="v">${tmFmt(me.best)}</div><div class="l">best${me.bestLap?' · lap '+me.bestLap:''}</div></div><div class="stat"><div class="v">${v.since}</div><div class="l">laps since ${last?'stop':'start'}</div></div></div>
-    <div class="tmgaps"><div><small>Ahead in class</small><b>${v.ahead?'#'+esc(v.ahead.num)+' '+esc(tmName(v.ahead)):'–'}</b><span>${v.ahead?'+'+tmGap(v.ahead,me):'leading'}</span></div><div><small>Behind in class</small><b>${v.behind?'#'+esc(v.behind.num)+' '+esc(tmName(v.behind)):'–'}</b><span>${v.behind?'−'+tmGap(me,v.behind):''}</span></div></div>
-    <div class="hint" style="margin:8px 0 0">${v.stops.length?`Stops (spotted from slow laps): ${v.stops.length}, last on lap ${last.lapNo} (${tmFmt(last.lap)}).`:'No stops yet. PitDog spots them from laps much slower than the field.'} Your usual lap: ${tmFmt(v.med)}.</div>`;
-  const k=Math.max(0,Math.min(v.cpos-3,v.mates.length-5)), rows=v.mates.slice(k,k+5);
-  h+=`<div class="tmtable">${rows.map(c=>`<div class="${c===me?'me':''}"><span>${v.mates.indexOf(c)+1}</span><b>#${esc(c.num)} ${esc(tmName(c))}</b><span>${c.laps}</span><span>${tmFmt(c.last)}</span></div>`).join('')}</div>`;
-  return h; }
-function tmFollow(reg){ if(!TIMING) return; TIMING.follow=reg||''; TREPLAY.follow=TIMING.follow; renderTiming(true); renderTmCard(); }
+  h+=`<p class="tmsay"><b>#${esc(me.num)} ${esc(tmName(me))}</b> is <b>${tmOrd(v.cpos)} of ${v.ccount}</b> in ${v.cls?esc(v.cls):'its class'} and ${tmOrd(v.opos)} of ${v.run.length} overall, on lap ${me.laps}.</p>
+    <div class="tmhero"><div><b>P${v.cpos||'–'}</b><small>${v.cls?esc(v.cls)+' · ':''}of ${v.ccount}</small></div><div><b>P${v.opos||'–'}</b><small>overall · of ${v.run.length}</small></div><div><b>${me.laps}</b><small>laps</small></div></div>
+    <div class="tmlines">
+      <div><span>Last lap</span><b>${tmFmt(me.last)}</b></div>
+      <div><span>Best lap</span><b>${tmFmt(me.best)}${me.bestLap?' (lap '+me.bestLap+')':''}</b></div>
+      <div><span>Ahead in class</span><b>${v.ahead?'#'+esc(v.ahead.num)+' '+esc(tmName(v.ahead))+' (+'+tmGap(v.ahead,me)+')':'nobody: leading the class'}</b></div>
+      <div><span>Behind in class</span><b>${v.behind?'#'+esc(v.behind.num)+' '+esc(tmName(v.behind))+' (−'+tmGap(me,v.behind)+')':'nobody'}</b></div>
+      <div><span>Pit stops</span><b>${v.stops.length?`${v.stops.length}, last on lap ${last.lapNo} (${tmFmt(last.lap)}) · ${v.since} laps since`:'No stops yet'}</b></div>
+    </div>`;
+  return h+open; }
+function tmFollow(reg){ if(!TIMING) return; TIMING.follow=reg||''; TREPLAY.follow=TIMING.follow; renderTiming(true); renderTmCard(); renderTV(); }
 // a <select> rebuilt while it's open closes on the user: only rebuild it when the field or the pick changes
 function tmPickInto(box,v,id){ const sig=v.all.length+'|'+v.T.follow; if(box.dataset.sig===sig) return; box.dataset.sig=sig; box.innerHTML=tmPickHTML(v,id); const s=$(id); if(s) s.onchange=()=>tmFollow(s.value); }
 function renderTiming(force){ const box=$('timingCard'); if(!box) return; const v=tmView();
   if(!v){ box.style.display='none'; box.dataset.sig=''; } else { box.style.display='block';
     if(!$('tmMain')){ box.innerHTML='<div id="tmMain"></div><div id="tmPickBox"></div>'; force=true; }
     const sig=[TIMING.at,TIMING.follow,TREPLAY.timer?TREPLAY.speed:0].join('|');
-    if(force||box.dataset.sig!==sig){ box.dataset.sig=sig; $('tmMain').innerHTML=tmCardHTML(v); }
+    if(force||box.dataset.sig!==sig){ box.dataset.sig=sig; $('tmMain').innerHTML=tmCardHTML(v); const b=$('tmTV'); if(b) b.onclick=()=>go('timing'); }
     if(force) $('tmPickBox').dataset.sig=''; tmPickInto($('tmPickBox'),v,'tmFollow'); }
   const cc=$('ccTiming'); if(!cc) return;
   if(!v||!v.me){ cc.style.display='none'; return; } cc.style.display='block'; const me=v.me;
-  cc.innerHTML=`<div class="cc-h"><span><i></i>Timing</span><span class="tmflag ${tmFlagCls(v.T.flag)}">${esc(tmFlagTxt(v.T.flag))}</span></div>
-    <div class="cc-row"><div class="cc-kv"><div class="cc-lbl">${v.cls?esc(v.cls):'Class'}</div><div class="v mono">P${v.cpos||'–'}<small>/${v.ccount}</small></div></div><div class="cc-kv"><div class="cc-lbl">Overall</div><div class="v mono">P${me.pos||'–'}</div></div><div class="cc-kv"><div class="cc-lbl">Laps</div><div class="v mono">${me.laps}</div></div></div>
+  cc.innerHTML=`<div class="cc-h"><span><i></i>Timing</span><span><button class="cc-link" id="ccTmOpen">Open ›</button> <span class="tmflag ${tmFlagCls(v.T.flag)}">${esc(tmFlagTxt(v.T.flag))}</span></span></div>
+    <div class="cc-row"><div class="cc-kv"><div class="cc-lbl">${v.cls?esc(v.cls):'Class'}</div><div class="v mono">P${v.cpos||'–'}<small>/${v.ccount}</small></div></div><div class="cc-kv"><div class="cc-lbl">Overall</div><div class="v mono">P${v.opos||'–'}</div></div><div class="cc-kv"><div class="cc-lbl">Laps</div><div class="v mono">${me.laps}</div></div></div>
     <div class="cc-row"><div class="cc-kv"><div class="cc-lbl">Last</div><div class="v mono">${tmFmt(me.last)}</div></div><div class="cc-kv"><div class="cc-lbl">Best</div><div class="v mono">${tmFmt(me.best)}</div></div><div class="cc-kv"><div class="cc-lbl">Since stop</div><div class="v mono">${v.since}</div></div></div>
-    <div class="cc-sub mono" style="margin-top:6px">${v.ahead?'ahead #'+esc(v.ahead.num)+' +'+tmGap(v.ahead,me):'leading class'}${v.behind?' · behind #'+esc(v.behind.num)+' −'+tmGap(me,v.behind):''}</div>`; }
+    <div class="cc-sub mono" style="margin-top:6px">${v.ahead?'ahead #'+esc(v.ahead.num)+' +'+tmGap(v.ahead,me):'leading class'}${v.behind?' · behind #'+esc(v.behind.num)+' −'+tmGap(me,v.behind):''}</div>`; const o=$('ccTmOpen'); if(o) o.onclick=()=>go('timing'); }
 /* ---- replay a recorded feed: lines "ms<TAB>$…" (tools/orbits_backup.py, or a capture); plain lines play all at once */
 const TREPLAY={lines:[],i:0,t0:0,base:0,speed:60,timer:null,name:'',follow:'',green:0,end:0};
 function tmLoad(text,name){
   const lines=[]; String(text||'').split(/\r?\n/).forEach(l=>{ const m=l.match(/^(\d+)\t(\$.*)$/); if(m) lines.push({ms:+m[1],line:m[2]}); else if(l.trim()[0]==='$') lines.push({ms:0,line:l.trim()}); });
   if(!lines.some(x=>/^\$(A|COMP|G|J)\b/.test(x.line))) return false;
-  tmStop(); Object.assign(TREPLAY,{lines,i:0,base:0,name:String(name||'').slice(0,80)});
+  tmStop(); Object.assign(TREPLAY,{lines,i:0,base:0,name:String(name||'').slice(0,80),fl:[],rts:[],rtEnd:0}); TV.sc={}; TV.trk=''; TV.filter='all';
+  lines.forEach(x=>{ if(!/^\$F,/.test(x.line)) return; const f=rmonCSV(x.line), rt=rmT(f[4]), fl=(f[5]||'').trim(); if(!isFinite(rt)) return;
+    TREPLAY.rts.push([x.ms,rt]); if(rt>TREPLAY.rtEnd) TREPLAY.rtEnd=rt; const pf=TREPLAY.fl[TREPLAY.fl.length-1]; if(!pf||pf.flag!==fl) TREPLAY.fl.push({rt,flag:fl}); });
   const g=lines.find(x=>/^\$F,/.test(x.line)&&/green/i.test(rmonCSV(x.line)[5]||'')); TREPLAY.green=g?Math.max(0,g.ms-5000):0; TREPLAY.end=lines[lines.length-1].ms;
   TIMING=tmNew(); TIMING.src='replay'; TIMING.follow=TREPLAY.follow||''; return true; }
 function tmAt(ms){ // play the feed up to ms (from the start when going back)
   if(ms<TREPLAY.base||TREPLAY.i===0){ TIMING=Object.assign(tmNew(),{src:'replay',follow:TREPLAY.follow||(TIMING&&TIMING.follow)||''}); TREPLAY.i=0; }
-  const L=TREPLAY.lines; while(TREPLAY.i<L.length&&L[TREPLAY.i].ms<=ms){ rmonLine(L[TREPLAY.i].line); TREPLAY.i++; }
+  const L=TREPLAY.lines; while(TREPLAY.i<L.length&&L[TREPLAY.i].ms<=ms){ const x=L[TREPLAY.i]; rmonLine(x.line); if(TIMING&&x.line.startsWith('$F,')) TIMING.rtMs=x.ms; TREPLAY.i++; }
   TREPLAY.base=ms; if(TIMING&&TREPLAY.follow&&!TIMING.follow) TIMING.follow=TREPLAY.follow; }
 function tmPlay(speed){ if(!TREPLAY.lines.length) return; if(speed) TREPLAY.speed=speed;
   if(TREPLAY.base<TREPLAY.green) tmAt(TREPLAY.green);           // nobody wants to watch the warm-up
   TREPLAY.t0=nowMs(); TREPLAY.from=TREPLAY.base; clearInterval(TREPLAY.timer); TREPLAY.timer=setInterval(tmTick,250); tmTick(); }
 function tmTick(){ if(!TREPLAY.timer) return; const ms=TREPLAY.from+(nowMs()-TREPLAY.t0)*TREPLAY.speed; tmAt(Math.min(ms,TREPLAY.end));
-  if(ms>=TREPLAY.end){ clearInterval(TREPLAY.timer); TREPLAY.timer=null; } renderTiming(); renderTmCard(); }
+  if(ms>=TREPLAY.end){ clearInterval(TREPLAY.timer); TREPLAY.timer=null; } renderTiming(); renderTmCard(); if(document.body.dataset.tab==='timing') renderTV(); }
 function tmStop(){ clearInterval(TREPLAY.timer); TREPLAY.timer=null; }
-function tmClose(){ tmStop(); TREPLAY.lines=[]; TREPLAY.i=0; TREPLAY.base=0; TIMING=null; renderTiming(true); renderTmCard(); }
+function tmClose(){ tmStop(); TREPLAY.lines=[]; TREPLAY.i=0; TREPLAY.base=0; TIMING=null; renderTiming(true); renderTmCard(); renderTV(true); }
 // Team tab card: what live timing is, and the replay controls
 function renderTmCard(){ const b=$('tmBody'); if(!b) return;
   if(!TREPLAY.lines.length){ if(b.dataset.sig==='empty') return; b.dataset.sig='empty';
@@ -4391,21 +4438,147 @@ function renderTmCard(){ const b=$('tmBody'); if(!b) return;
     <div class="tmbar"><b id="tmBar" style="width:${pct}%"></b></div>
     <div class="chips" id="tmSpeeds" style="margin-bottom:8px">${[1,10,60,300].map(s=>`<button class="chipbtn ${TREPLAY.speed===s?'sel':''}" data-sp="${s}">×${s}</button>`).join('')}</div>
     <div id="tmPick2"></div>
-    <div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="tmPause" style="flex:1">${TREPLAY.timer?'Pause':'Play'}</button><button class="btn" id="tmRace" style="flex:1">Race tab</button><button class="btn" id="tmEnd" style="flex:1">Close</button></div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="tmPause" style="flex:1">${TREPLAY.timer?'Pause':'Play'}</button><button class="btn pri" id="tmWatch" style="flex:1">Watch</button><button class="btn" id="tmEnd" style="flex:1">Close</button></div>
     <div class="hint" style="margin:10px 0 0">Only on this device. Nothing is saved, and your race log isn’t touched.</div>`;
   b.querySelectorAll('[data-sp]').forEach(x=>x.onclick=()=>tmPlay(+x.dataset.sp));
   $('tmPause').onclick=()=>{ if(TREPLAY.timer) tmStop(); else tmPlay(); renderTmCard(); };
-  $('tmRace').onclick=()=>go('race');
+  $('tmWatch').onclick=()=>go('timing');
   $('tmEnd').onclick=()=>tmClose();
   if(v) tmPickInto($('tmPick2'),v,'tmFollow2'); }
 function tmPickFile(file){ if(!file) return; const rd=new FileReader();
   rd.onload=()=>{ if(!tmLoad(rd.result,file.name)){ alert('That file isn’t a timing feed PitDog can read (RMonitor lines starting with $).'); return; }
     const num=tmTeamNum(); if(num&&TIMING){ /* follow your own car when it's in the feed (after the field is known) */ tmAt(TREPLAY.green); const c=Object.values(TIMING.cars).find(x=>String(x.num)===num); if(c){ TIMING.follow=c.reg; TREPLAY.follow=c.reg; } }
-    tmPlay(); };
+    tmPlay(); go('timing'); };
   rd.readAsText(file); }
 // the race number of the car racing today (or the team's first car with one)
 $('tmFile').onchange=e=>{ tmPickFile(e.target.files[0]); e.target.value=''; };
 function tmTeamNum(){ if(!DB) return ''; const r=activeRace(), c=r&&carById(r.carId); return String((c&&c.num)||(DB.team.cars.find(x=>x.num)||{}).num||''); }
+
+/* ---- Timing view: the whole race on one page. A track map with a dot per car, the running order (every car, one class or
+one car), a timeline of the flags you can drag through, and one car's laps as a chart. The dots are estimates: the feed
+only says when a car crosses the start/finish line, so each dot moves round the map at that car's recent lap pace. A car
+well overdue (not under red) is shown in the pit lane. The start/finish line is put beside the middle of the pit lane. */
+const TV={filter:'all',trk:'',geo:null,geoKey:'',raf:0,sc:{},sk:0,pend:0,drag:false};
+const TV_CC=[1,3,5,6,7,4];   // class colours: the team palette without its red (red means a red flag here)
+function tvClsCol(T,cls){ const ks=Object.keys(T.cls).sort((a,b)=>(parseInt(a)||0)-(parseInt(b)||0)), i=ks.indexOf(String(cls)); return COLORS[TV_CC[(i<0?0:i)%TV_CC.length]]; }
+const TV_ALIAS={ctmp:/canadian tire|mosport/,cota:/americas/,ncm:/corvette/,msrh:/motorsport ranch/,njmp:/new jersey|thunderbolt|lightning/,vir:/virginia international/,ump:/utah motorsports/,ecr:/eagles canyon/,glen:/watkins/,roadatlanta:/road atlanta/,midohio:/mid-ohio|mid ohio/,pacific:/pacific raceways/,daytona:/daytona/};
+function tvTrackKey(T){ if(TV.trk&&TRACKMAP[TV.trk]) return TV.trk; const n=String(T.track||'').toLowerCase().trim();
+  if(!n){ const r=S&&S.race&&S.race.track; return TRACKMAP[r]?r:''; }
+  for(const [k,re] of Object.entries(TV_ALIAS)) if(TRACKMAP[k]&&re.test(n)) return k;
+  for(const k of Object.keys(TRACKMAP)){ const names=String((TRACKS[k]||[''])[0]).toLowerCase().split(/\s*[()]\s*/).filter(x=>x.length>3); if(names.some(x=>n.includes(x)||x.includes(n))) return k; }
+  return ''; }
+const tvPts=s=>s?s.split(' ').map(q=>q.split(',').map(Number)):[];
+function tvCum(p){ const c=[0]; for(let i=1;i<p.length;i++) c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])); return c; }
+function tvAt(p,c,d){ const L=c[c.length-1]; if(!(L>0)) return p[0]; d=((d%L)+L)%L; let lo=1,hi=c.length-1; while(lo<hi){ const m=(lo+hi)>>1; if(c[m]<d) lo=m+1; else hi=m; }
+  const a=p[lo-1],b=p[lo],f=(d-c[lo-1])/((c[lo]-c[lo-1])||1); return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]; }
+function tvGeo(k){ if(TV.geoKey===k) return TV.geo; TV.geoKey=k; TV.geo=null; const t=TRACKMAP[k]; if(!t) return null;
+  const l=tvPts(t.l), pit=tvPts(t.p); if(l.length<2) return null; const z=l[l.length-1]; if(z[0]===l[0][0]&&z[1]===l[0][1]) l.pop();
+  let ring=l;
+  if(t.c&&pit.length>1){ const pc=tvCum(pit), pm=tvAt(pit,pc,pc[pc.length-1]/2); let sf=0,bd=Infinity;
+    l.forEach((q,i)=>{ const d=(q[0]-pm[0])**2+(q[1]-pm[1])**2; if(d<bd){ bd=d; sf=i; } });
+    // cars run the way the pit lane runs (drawn entry → exit)
+    const n=l.length, a=l[(sf-1+n)%n], b=l[(sf+1)%n], dx=pit[pit.length-1][0]-pit[0][0], dy=pit[pit.length-1][1]-pit[0][1];
+    ring=l.slice(sf).concat(l.slice(0,sf)); if((b[0]-a[0])*dx+(b[1]-a[1])*dy<0) ring=[ring[0]].concat(ring.slice(1).reverse()); }
+  if(t.c) ring=ring.concat([ring[0]]);
+  const all=ring.concat(pit), xs=all.map(q=>q[0]), ys=all.map(q=>q[1]), pad=50, x0=Math.min(...xs)-pad, y0=Math.min(...ys)-pad;
+  return TV.geo={k,ring,rc:tvCum(ring),pit,pc:pit.length>1?tvCum(pit):null,vb:[x0,y0,Math.max(...xs)-x0+pad,Math.max(...ys)-y0+pad]}; }
+// a car's usual lap (median of its recent green laps), cached until it does another lap
+function tvPace(c){ const s=TV.sc[c.reg]||(TV.sc[c.reg]={}); if(s.pn===c.pass.length&&s.pt===TIMING) return s.pace; s.pn=c.pass.length; s.pt=TIMING;
+  const g=c.pass.filter(p=>/green/i.test(p.flag)).map(p=>p.lap).slice(-12), xs=(g.length>=3?g:c.pass.map(p=>p.lap).slice(-12)).sort((a,b)=>a-b);
+  return s.pace=xs.length?xs[xs.length>>1]:0; }
+function tvStopsOf(c){ const s=TV.sc[c.reg]||(TV.sc[c.reg]={}); if(s.sn===c.pass.length&&s.st===TIMING) return s.stops; const pace=tvPace(c); s.sn=c.pass.length; s.st=TIMING; return s.stops=tmStops(TIMING,c,pace); }
+// where a car is now: a fraction of the lap, in the pit lane, or gone (no time for half an hour)
+function tvWhere(c,now,red){ const ps=c.pass; if(!ps.length) return {f:0};
+  const since=Math.max(0,now-ps[ps.length-1].t), pace=tvPace(c), exp=(c.last&&c.last<=pace*1.6?c.last:pace)||pace;
+  if(!(exp>0)) return {f:0};
+  if(since>exp+120&&!red) return since>1800?{out:true}:{pit:true};
+  return {f:Math.min(since/exp,.985)}; }
+const tvNowMs=()=>TREPLAY.timer?Math.min(TREPLAY.end,TREPLAY.from+(nowMs()-TREPLAY.t0)*TREPLAY.speed):TREPLAY.base;
+function tvNowRt(){ const T=TIMING; if(!T) return 0; if(T.rtMs==null) return T.raceTime;
+  return T.raceTime+Math.min(Math.max(5,TREPLAY.timer?TREPLAY.speed*.5:0),Math.max(0,(tvNowMs()-T.rtMs)/1000)); }
+function tvRtToMs(rt){ const a=TREPLAY.rts; if(!a.length) return 0; let lo=0,hi=a.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(a[m][1]<=rt) lo=m; else hi=m-1; } return a[lo][0]; }
+function tvSeek(ms){ const on=!!TREPLAY.timer; tmAt(Math.max(0,Math.min(ms,TREPLAY.end))); if(on){ TREPLAY.t0=nowMs(); TREPLAY.from=TREPLAY.base; } renderTV(); renderTiming(); renderTmCard(); }
+const tvIn=(c,v)=>TV.filter==='all'||(TV.filter==='one'?c===v.me:String(c.cls)===TV.filter);
+function tvFrame(){ TV.raf=0; if(document.body.dataset.tab!=='timing'||!TIMING) return; const T=TIMING, g=TV.geo, now=tvNowRt(), red=/red/i.test(T.flag);
+  const hd=$('tvHead'); if(hd&&TREPLAY.rtEnd) hd.style.left=Math.min(100,now/TREPLAY.rtEnd*100)+'%';
+  if(g) document.querySelectorAll('#tvDots .tvd').forEach(el=>{ const c=T.cars[el.dataset.reg]; if(!c) return; const w=tvWhere(c,now,red);
+    if(w.out){ el.style.display='none'; return; } el.style.display='';
+    let p; if(w.pit&&g.pc){ const h=[...c.reg].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7)%100/100; p=tvAt(g.pit,g.pc,g.pc[g.pc.length-1]*(.25+.5*h)); }
+    else p=tvAt(g.ring,g.rc,g.rc[g.rc.length-1]*(w.f||0));
+    el.setAttribute('transform',`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`); el.classList.toggle('pit',!!w.pit); });
+  if(TREPLAY.timer) TV.raf=requestAnimationFrame(tvFrame); }
+function tvMapHTML(v,k,g){ const T=v.T;
+  if(!g) return `<div class="hint" style="margin:0 0 8px">No map for ${T.track?'“'+esc(T.track)+'”':'this track'} yet. Pick the track to see the cars on it:</div><select id="tvTrk">${trackOptsHTML(k,{mapped:true,builtin:true})}</select>`;
+  const d=q=>'M'+q.map(x=>x[0].toFixed(1)+','+x[1].toFixed(1)).join('L'), sf=g.ring[0];
+  return `<svg class="tvmap" viewBox="${g.vb.map(x=>x.toFixed(0)).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Track map with every car"><path class="tl" d="${d(g.ring)}" vector-effect="non-scaling-stroke"/>${g.pit.length>1?`<path class="tp" d="${d(g.pit)}" vector-effect="non-scaling-stroke"/>`:''}<rect class="tvsf" x="${(sf[0]-9).toFixed(1)}" y="${(sf[1]-9).toFixed(1)}" width="18" height="18" rx="3"/><g id="tvDots"></g></svg>`; }
+function tvDotsBuild(v){ const box=$('tvDots'); if(!box) return; const T=v.T, me=v.me, sig=v.all.length+'|'+T.follow+'|'+TV.filter; if(box.dataset.sig===sig) return; box.dataset.sig=sig;
+  const order=[...v.all].sort((a,b)=>(tvIn(a,v)-tvIn(b,v))||((a===me)-(b===me)));   // dimmed underneath, your car on top
+  box.innerHTML=order.map(c=>`<g class="tvd${c===me?' me':''}${tvIn(c,v)?'':' dim'}" data-reg="${esc(c.reg)}" style="--k:${tvClsCol(T,c.cls)}"><circle r="${c===me?24:15}" vector-effect="non-scaling-stroke"/>${c===me||(TV.filter!=='all'&&TV.filter!=='one'&&tvIn(c,v)&&String(c.num).length<=4)?`<text y="${c===me?-34:-24}">${esc(c.num)}</text>`:''}</g>`).join('');
+  box.querySelectorAll('.tvd').forEach(el=>el.onclick=()=>{ TV.filter='one'; tmFollow(el.dataset.reg); }); }
+function tvTLHTML(v){ const F=TREPLAY.fl||[], tot=TREPLAY.rtEnd||1, pc=x=>Math.max(0,Math.min(100,x/tot*100)).toFixed(2);
+  const bands=F.map((f,i)=>{ const a=f.rt, b=i+1<F.length?F[i+1].rt:tot; return b>a?`<i class="${tmFlagCls(f.flag)}" style="left:${pc(a)}%;width:${(pc(b)-pc(a)).toFixed(2)}%"></i>`:''; }).join('');
+  const mk=v.me?v.stops.map(s=>`<b class="mk" style="left:${pc(s.t)}%" title="Stop on lap ${s.lapNo}"></b>`).join(''):'';
+  return bands+mk+'<em id="tvHead" class="hd"></em>'; }
+function tvLapChart(c,stops,pace){ const ps=c.pass; if(!ps.length) return '<div class="hint" style="margin:0">No laps yet.</div>';
+  const n=ps.length, bw=6, W=Math.max(n,40)*bw, H=120, lo=Math.min(...ps.map(p=>p.lap))*.85, hi=Math.max(pace*1.6,lo+10), sl=new Set(stops.map(s=>s.lapNo));
+  const y=l=>H-Math.max(2,Math.min(1,(l-lo)/(hi-lo))*H);
+  const bars=ps.map((p,i)=>{ const k=sl.has(i+1)?'s':/red/i.test(p.flag)?'r':/yellow/i.test(p.flag)?'y':c.bestLap===i+1?'b':''; const t=y(p.lap);
+    return `<rect class="${k}" x="${i*bw}" y="${t.toFixed(1)}" width="${bw-1}" height="${(H-t).toFixed(1)}"><title>Lap ${i+1}: ${tmFmt(p.lap)}</title></rect>`; }).join('');
+  return `<svg class="tvchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Lap times">${bars}${pace?`<line x1="0" x2="${W}" y1="${y(pace).toFixed(1)}" y2="${y(pace).toFixed(1)}"/>`:''}</svg>
+    <div class="tvleg"><span><i class="s"></i>pit stop</span><span><i class="y"></i>yellow</span><span><i class="r"></i>red</span><span><i class="b"></i>best lap</span><span>dashed line: usual lap ${tmFmt(pace)}</span></div>
+    <div class="hint" style="margin:6px 0 0">Each bar is one lap: taller means slower. Laps over ${tmFmt(hi)} are cut off at the top.</div>`; }
+function tvOneHTML(v){ const me=v.me, st=v.stops, pace=tvPace(me);
+  return `${tmCardHTML(v).replace(/^[\s\S]*?(<p class="tmsay">)/,'$1').replace(/<button[^>]*id="tmTV"[\s\S]*$/,'')}
+    <h3 class="tvh3">Laps</h3>${tvLapChart(me,st,pace)}
+    <h3 class="tvh3">Pit stops</h3>${st.length?`<div class="tmlines">${st.map((x,i)=>`<div><span>Stop ${i+1} · lap ${x.lapNo}</span><b>${fmt(x.t/60)} into the race · that lap took ${tmFmt(x.lap)}${pace?' (+'+tmFmt(x.lap-pace)+')':''}</b></div>`).join('')}</div>`:'<div class="hint" style="margin:0">No stops yet.</div>'}
+    <div class="hint" style="margin:8px 0 0">The timing loop is only at the start/finish line, so PitDog spots a stop from a lap at least 2½ minutes slower than the rest of the field at the same moment. Under a yellow or red everyone is slow together, so those laps don't count.</div>`; }
+function tvListHTML(v){ const T=v.T, rows=v.run.filter(c=>tvIn(c,v)), lead=rows[0], now=tvNowRt(), red=/red/i.test(T.flag);
+  if(!rows.length) return '<div class="hint" style="margin:0">No cars have crossed the line yet.</div>';
+  return `<div class="tvlist"><div class="r hd"><span>${TV.filter==='all'?'Pos':'Cls'}</span><span>Car</span><span>Laps</span><span>Gap</span><span>Last</span></div>${rows.map((c,i)=>{ const st=tvStopsOf(c), w=tvWhere(c,now,red);
+    return `<div class="r${c===v.me?' me':''}" data-reg="${esc(c.reg)}" style="--k:${tvClsCol(T,c.cls)}"><span>${i+1}</span><span><b><i class="tvsw"></i>#${esc(c.num)} ${esc(tmName(c))}</b><small>${[T.cls[c.cls]?esc(T.cls[c.cls]):'',st.length+' stop'+(st.length===1?'':'s'),w.pit?'<em class="tvpit">IN PITS?</em>':''].filter(Boolean).join(' · ')}</small></span><span>${c.laps}</span><span>${c===lead?'leader':'+'+tmGap(lead,c)}</span><span>${tmFmt(c.last)}</span></div>`; }).join('')}</div>
+    <div class="hint" style="margin:8px 0 0">Tap a car to see its laps and stops.</div>`; }
+function renderTV(force){ const b=$('tvBody'); if(!b) return; const v=TREPLAY.lines.length?tmView():null;
+  if(!v){ cancelAnimationFrame(TV.raf); TV.raf=0; if(b.dataset.sig==='empty'&&!force) return; b.dataset.sig='empty';
+    b.innerHTML=`<div class="card"><div class="sub" style="margin:0 0 12px">Watch a race from its timing feed: every car on the track map, the running order, the flags, and any car's laps and pit stops.</div><button class="btn pri full" id="tvOpen">Replay a recorded feed…</button></div>`;
+    $('tvOpen').onclick=()=>$('tmFile').click(); return; }
+  const T=v.T; if(TV.filter==='one'&&!v.me) TV.filter='all'; if(TV.filter!=='all'&&TV.filter!=='one'&&!(TV.filter in T.cls)) TV.filter='all';
+  const k=tvTrackKey(T), g=k?tvGeo(k):null; TV.geo=g;
+  const skel=TREPLAY.name+'|'+k;
+  if(force||b.dataset.sig!==skel||!$('tvMap')){ b.dataset.sig=skel;
+    b.innerHTML=`<div class="tvgrid"><div class="tvcol">
+      <div class="card"><div class="tvtop"><span class="tmflag" id="tvFlag"></span><b id="tvClock"></b><span id="tvWhat" class="sub" style="margin:0"></span></div>
+        <div class="tvtl" id="tvTL"></div><div class="tvtlx"><span>start</span><span>tap or drag to jump</span><span>${fmt((TREPLAY.rtEnd||0)/60)}</span></div>
+        <div class="tvctl"><button class="btn" id="tvPlay"></button><div class="chips" id="tvSpeeds">${[1,10,60,300].map(x=>`<button class="chipbtn" data-sp="${x}">×${x}</button>`).join('')}</div></div></div>
+      <div class="card"><div id="tvMap">${tvMapHTML(v,k,g)}</div><div class="tvleg" id="tvLeg"></div><div class="hint" style="margin:6px 0 0">Dots are estimates from each car's lap times (the timing loop is only at the start/finish line, the square). Tap a dot to follow that car.</div></div>
+    </div><div class="card tvcol"><div class="chips" id="tvFilt"></div><div class="tvpick" id="tvPick"></div><div id="tvList"></div></div></div>`;
+    $('tvPlay').onclick=()=>{ if(TREPLAY.timer) tmStop(); else tmPlay(); renderTV(); renderTmCard(); };
+    b.querySelectorAll('#tvSpeeds [data-sp]').forEach(x=>x.onclick=()=>{ tmPlay(+x.dataset.sp); renderTV(); renderTmCard(); });
+    const ts=$('tvTrk'); if(ts) ts.onchange=()=>{ TV.trk=ts.value; renderTV(true); };
+    const tl=$('tvTL'), seekE=e=>{ const r=tl.getBoundingClientRect(); TV.pend=Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1)));
+      if(!TV.sk) TV.sk=requestAnimationFrame(()=>{ TV.sk=0; tvSeek(tvRtToMs(TV.pend*TREPLAY.rtEnd)); }); };
+    tl.onpointerdown=e=>{ TV.drag=true; try{ tl.setPointerCapture(e.pointerId); }catch(_){} seekE(e); }; tl.onpointermove=e=>{ if(TV.drag) seekE(e); }; tl.onpointerup=tl.onpointercancel=()=>{ TV.drag=false; };
+    b.dataset.fs=''; b.dataset.ls=''; }
+  // the header: flag, race time, what's playing
+  const fe=$('tvFlag'); fe.className='tmflag '+tmFlagCls(T.flag); fe.textContent=tmFlagTxt(T.flag);
+  $('tvClock').textContent=T.raceTime>0?fmt(T.raceTime/60):'0:00'; $('tvWhat').innerHTML=[T.track,T.run].filter(Boolean).map(esc).join(' · ');
+  $('tvPlay').textContent=TREPLAY.timer?'Pause':'Play'; b.querySelectorAll('#tvSpeeds [data-sp]').forEach(x=>x.classList.toggle('sel',+x.dataset.sp===TREPLAY.speed));
+  $('tvTL').innerHTML=tvTLHTML(v);
+  // filters: every car, each class, your car
+  const cnt={}; v.run.forEach(c=>cnt[c.cls]=(cnt[c.cls]||0)+1);
+  const fs=[TV.filter,T.follow,JSON.stringify(cnt)].join('|');
+  if(b.dataset.fs!==fs){ b.dataset.fs=fs;
+    $('tvFilt').innerHTML=`<button class="chipbtn" data-f="all">All ${v.run.length}</button>`+Object.keys(T.cls).filter(c=>cnt[c]).map(c=>`<button class="chipbtn" data-f="${esc(c)}"><i class="tvsw" style="--k:${tvClsCol(T,c)}"></i>${esc(T.cls[c])} ${cnt[c]}</button>`).join('')+`<button class="chipbtn" data-f="one">${v.me?'#'+esc(v.me.num):'One car'}</button>`;
+    $('tvFilt').querySelectorAll('[data-f]').forEach(x=>{ x.classList.toggle('sel',x.dataset.f===TV.filter); x.onclick=()=>{ TV.filter=x.dataset.f; renderTV(); }; });
+    $('tvLeg').innerHTML=Object.keys(T.cls).filter(c=>cnt[c]).map(c=>`<span><i style="--k:${tvClsCol(T,c)}"></i>${esc(T.cls[c])}</span>`).join('')+(v.me?`<span>big dot: #${esc(v.me.num)}</span>`:''); }
+  // the list, or one car's laps
+  const ls=[T.at,T.follow,TV.filter].join('|');
+  if(force||b.dataset.ls!==ls){ b.dataset.ls=ls; const L=$('tvList');
+    if(TV.filter==='one'&&v.me) L.innerHTML=tvOneHTML(v);
+    else if(TV.filter==='one') L.innerHTML='<div class="hint" style="margin:8px 0 0">Pick a car, or tap one on the map.</div>';
+    else { L.innerHTML=tvListHTML(v); L.querySelectorAll('.r[data-reg]').forEach(r=>r.onclick=()=>{ TV.filter='one'; tmFollow(r.dataset.reg); }); } }
+  const pk=$('tvPick'); pk.style.display=TV.filter==='one'?'':'none'; if(TV.filter==='one') tmPickInto(pk,v,'tvFollow');
+  tvDotsBuild(v);
+  if(TREPLAY.timer){ if(!TV.raf) TV.raf=requestAnimationFrame(tvFrame); } else tvFrame(); }
 
 /* ================= CAR SERVICE ================= */
 // Each car has a service plan (car.svc, in the team doc: the owner and pit wall edit it) of things to do every so many races,

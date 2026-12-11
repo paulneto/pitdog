@@ -2,7 +2,8 @@
 // @budget 8000
 // Live timing from a replayed Orbits scoreboard feed (RMonitor): the team's car is found by its race number, and the
 // Race tab, command center and Team card show position in class and overall, laps, last/best lap, the cars around it,
-// the flag and stops spotted from long laps. A made-up feed (no real teams): 4 cars in 2 classes, a yellow, a red, one
+// the flag and stops spotted from slow laps. The Timing view shows the race: a dot per car on the map, the running order
+// (all, a class, one car), a timeline to drag through, and one car's laps as bars. A made-up feed (no real teams): 4 cars in 2 classes, a yellow, a red, one
 // 6-minute stop for #55, and a team name with a comma in it. Replay is display-only: nothing saved, no race log change.
 __run(() => {});
 setTimeout(async () => {
@@ -41,6 +42,24 @@ setTimeout(async () => {
   const before = JSON.stringify(activeRace().events), stored = localStorage.getItem('pitdog_db');
   tmPickFile(new File([feed], 'test-park.rmon')); await new Promise(r => setTimeout(r, 60));
   expect(TREPLAY.lines.length > 1000 && TIMING.follow === '55' && TREPLAY.base >= 50000 && TREPLAY.timer, 'loaded, playing from the green, following #55');
+  // the Timing view opens on load: no map for "Test Park", so it asks for the track; then every car is a dot on it
+  tmStop(); tmAt(15 * 60 * 1000); renderTV(true);
+  expect(document.body.dataset.tab === 'timing' && __vis($('tvBody')) && $('tvTrk') && !$('tvDots'), 'Timing view opens on load; no map for an unknown track, so it asks which');
+  expect(tvTrackKey({ track: 'Canadian Tire Motorsport Park' }) === 'ctmp' && tvTrackKey({ track: 'Shannonville Motorsport Park' }) === 'shannonville', 'track names from the feed find their maps');
+  $('tvTrk').value = 'ctmp'; $('tvTrk').onchange(); tvFrame();
+  expect(document.querySelectorAll('#tvDots .tvd').length === 4 && document.querySelector('#tvDots .tvd.me[data-reg="55"]') && [...document.querySelectorAll('#tvDots .tvd')].every(d => /translate\(/.test(d.getAttribute('transform') || '')), 'four dots on the CTMP map, ours marked');
+  expect(document.querySelectorAll('.tvlist .r[data-reg]').length === 4 && /Our Team/.test(txt('tvList')) && /leader/.test(txt('tvList')), 'the running order: all four cars');
+  [...document.querySelectorAll('#tvFilt [data-f]')].find(x => x.dataset.f === '2').click();
+  expect(document.querySelectorAll('.tvlist .r[data-reg]').length === 2 && document.querySelectorAll('#tvDots .tvd.dim').length === 2, 'GT2 only: two rows, the other class dimmed on the map');
+  expect(TREPLAY.fl.some(f => /yellow/i.test(f.flag)) && TREPLAY.fl.some(f => /red/i.test(f.flag)) && $('tvTL').querySelector('i.y') && $('tvTL').querySelector('i.r'), 'the timeline shows the yellow and the red');
+  // drag the timeline to the middle of #55's stop: it's shown in the pit lane, #66 isn't
+  tvSeek(tvRtToMs(1240)); expect(Math.abs(TIMING.raceTime - 1240) < 6, 'seeking jumps the race to that time: ' + TIMING.raceTime);
+  expect(tvWhere(TIMING.cars['55'], tvNowRt(), false).pit && !tvWhere(TIMING.cars['66'], tvNowRt(), false).pit, 'mid-stop, #55 is in the pit lane; #66 on track');
+  tvSeek(tvRtToMs(32 * 60)); document.querySelector('.tvlist .r[data-reg="55"]').click();
+  const bars = document.querySelectorAll('.tvchart rect');
+  expect(TV.filter === 'one' && bars.length === TIMING.cars['55'].pass.length && document.querySelectorAll('.tvchart rect.s').length === 1 && /Stop 1 · lap 10/.test(txt('tvList')), 'tap a car: its laps as bars, the stop highlighted and listed');
+  expect(/is 2nd of 2/.test(txt('tvList')) && $('tvFollow') && $('tvTL').querySelector('.mk'), 'one car: a plain sentence, a car picker, the stop marked on the timeline');
+  TV.filter = 'all';
   tmStop(); tmAt(15 * 60 * 1000); go('race'); renderTiming(true);
   const v = tmView();
   expect(__vis($('timingCard')) && v.me.num === '55' && v.cpos === 1 && v.ccount === 2 && v.me.pos === 3, 'Race tab: P1 in GT2, P3 overall: ' + txt('timingCard').slice(0, 120));
@@ -60,6 +79,7 @@ setTimeout(async () => {
   $('tmFollow').value = '55'; $('tmFollow').onchange();
   // command center shows it too
   document.body.classList.add('cc-on'); renderTiming(true); expect($('ccTiming').style.display === 'block' && /P\d/.test($('ccTiming').textContent) && /Since stop/.test($('ccTiming').textContent), 'command center: the Timing panel'); document.body.classList.remove('cc-on');
+  expect($('tmTV') && (click('tmTV'), document.body.dataset.tab === 'timing'), 'the Race tab card opens the Timing view'); go('race');
   // replay pacing: ×60 plays a minute of the feed per real second; the end stops it at the chequered flag
   tmPlay(60); const b0 = TREPLAY.base; OFF += 10000; tmTick(); expect(Math.abs(TREPLAY.base - b0 - 600000) < 2000, '×60: 10 s plays 10 min of the feed');
   OFF += 3600000; tmTick(); expect(!TREPLAY.timer && /CHEQUERED/.test(txt('timingCard')), 'the end: the chequered flag, replay stopped');
